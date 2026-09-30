@@ -1,0 +1,10 @@
+<p style="color: green"><%= notice %></p>
+
+<%= render @event_post %>
+
+<div>
+  <%= link_to "Edit this event post", edit_event_post_path(@event_post) %> |
+  <%= link_to "Back to event posts", event_posts_path %>
+
+  <%= button_to "Destroy this event post", @event_post, method: :delete %>
+</div>

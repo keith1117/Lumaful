@@ -1,0 +1,11 @@
+<% content_for :title, "New event rsvp" %>
+
+<h1>New event rsvp</h1>
+
+<%= render "form", event_rsvp: @event_rsvp %>
+
+<br>
+
+<div>
+  <%= link_to "Back to event rsvps", event_rsvps_path %>
+</div>

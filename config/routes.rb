@@ -1,4 +1,8 @@
 Rails.application.routes.draw do
+  resources :event_posts
+  resources :event_rsvps
+  resources :events
+  resources :users
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

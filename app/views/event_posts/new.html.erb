@@ -1,0 +1,11 @@
+<% content_for :title, "New event post" %>
+
+<h1>New event post</h1>
+
+<%= render "form", event_post: @event_post %>
+
+<br>
+
+<div>
+  <%= link_to "Back to event posts", event_posts_path %>
+</div>
