@@ -1,0 +1,16 @@
+<p style="color: green"><%= notice %></p>
+
+<% content_for :title, "Event rsvps" %>
+
+<h1>Event rsvps</h1>
+
+<div id="event_rsvps">
+  <% @event_rsvps.each do |event_rsvp| %>
+    <%= render event_rsvp %>
+    <p>
+      <%= link_to "Show this event rsvp", event_rsvp %>
+    </p>
+  <% end %>
+</div>
+
+<%= link_to "New event rsvp", new_event_rsvp_path %>
