@@ -68,4 +68,5 @@ group :test do
   gem "cucumber-rails", require: false
   gem "database_cleaner-active_record"
   gem "rspec-expectations", require: false
+  gem "webmock", require: false
 end

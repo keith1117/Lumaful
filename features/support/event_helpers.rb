@@ -46,12 +46,14 @@ module EventHelpers
   end
 
   # Creates an upcoming event hosted by +host+. Pass +skip_validation+ for
-  # events in the past, which the model would otherwise reject.
+  # events in the past, which the model would otherwise reject. Any other
+  # keyword, such as online: true, is set as an attribute.
   def create_hosted_event(host, title:, visibility: "public",
                           starts_at: 3.days.from_now, ends_at: nil,
-                          skip_validation: false)
+                          location: DEFAULT_LOCATION, skip_validation: false,
+                          **attributes)
     event = Event.new(title: title, user_id: host.id, starts_at: starts_at,
-                      location: DEFAULT_LOCATION, visibility: visibility)
+                      location: location, visibility: visibility, **attributes)
     # ends_at is added by the event management feature; skip it until it exists
     # so features that only need an event can reach their own steps.
     event.ends_at = ends_at || starts_at + 2.hours if event.respond_to?(:ends_at=)
