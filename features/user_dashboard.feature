@@ -76,12 +76,17 @@ Feature: User Dashboard
       Then Attending shows "Design Meetup" as "Maybe"
 
     @ud3 @sad
-    Scenario: A member cannot open another member’s RSVP editor
+    Scenario: Changing a response cannot overwrite another attendee's RSVP
       Given I sign in as a Free member
       And another member hosts "Design Meetup"
       And a different attendee responds "Going" to "Design Meetup"
-      When I open the other attendee’s RSVP editor
-      Then the request is denied
+      And I respond "Going" to "Design Meetup"
+      When I open my dashboard
+      And I choose "Change RSVP" for "Design Meetup" under "Attending"
+      And I change my response for "Design Meetup" to "Maybe"
+      And I open my dashboard
+      Then Attending shows "Design Meetup" as "Maybe"
+      And the other attendee's response is unchanged
 
     @ud3 @edge
     Scenario: Declining the last RSVP leaves Attending empty

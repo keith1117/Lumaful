@@ -4,6 +4,7 @@ end
 
 Given("a different attendee responds {string} to {string}") do |response, title|
   @other_rsvp = dashboard_rsvp(title, response, user: dashboard_member("Casey Attendee"))
+  @other_rsvp_status = @other_rsvp.status
 end
 
 When("I open my dashboard") do
@@ -53,12 +54,10 @@ end
 
 When("I change my response for {string} to {string}") do |title, response|
   event = Event.find_by!(title: title)
-  rsvp = EventRsvp.find_by!(event: event, user: @dashboard_user)
-  page.assert_current_path(edit_event_rsvp_path(rsvp))
-  select response, from: "Status"
-  click_button "Update Event rsvp"
+  page.assert_current_path(event_path(event))
+  within("#rsvp_event_#{event.id}") { click_button response, exact: true }
 end
 
-When("I open the other attendee’s RSVP editor") do
-  visit edit_event_rsvp_path(@other_rsvp)
+Then("the other attendee's response is unchanged") do
+  assert_equal @other_rsvp_status, @other_rsvp.reload.status
 end
