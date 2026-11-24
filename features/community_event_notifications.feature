@@ -1,3 +1,4 @@
+@community_event_notifications
 Feature: Event Reminders and Notifications
   As a Lumaful attendee
   I want to receive updates through the channels I choose
@@ -315,15 +316,15 @@ Feature: Event Reminders and Notifications
         | Art Walk Canceled     | SMS     | April 6, 2027 at 2:00 PM       |
       And "UserB" has a notification named "Poetry Reading Updated"
       When I open my notification history
-      Then I should see "Art Walk Canceled" before "Game Night Confirmed"
-      And I should not see "Poetry Reading Updated"
+      Then the page should show "Art Walk Canceled" before "Game Night Confirmed"
+      And the page should not show "Poetry Reading Updated"
       And neither of my messages should appear as an alert in the app
 
     @edge @en_ac_16
     Scenario: Show a message when the member has no notifications
       Given I am signed in as "UserA" and my notification history is empty
       When I open my notification history
-      Then I should see "No notifications yet."
+      Then the page should show "No notifications yet."
 
     @happy @en_ac_17
     Scenario: Show the notification details and the recorded delivery status
@@ -336,8 +337,8 @@ Feature: Event Reminders and Notifications
         | Time            | April 6, 2027 at 2:00 PM             |
         | Delivery status | Sent                                |
       When I open that notification
-      Then I should see "Campus Game Night" and the type "Event update"
-      And I should see "The location changed to Room 310." and "April 6, 2027 at 2:00 PM"
+      Then the page should show "Campus Game Night" and the type "Event update"
+      And the page should show "The location changed to Room 310." and "April 6, 2027 at 2:00 PM"
       And the delivery status for email should be "Sent"
       And the notification should be shown as unread
 
