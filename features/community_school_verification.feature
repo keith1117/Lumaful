@@ -1,3 +1,4 @@
+@community_school_verification
 Feature: School Verification and Community Access
   As a student with a Lumaful account
   I want to verify my school email and manage my school community memberships
@@ -33,7 +34,7 @@ Feature: School Verification and Community Access
       Then I should be on the school confirmation page
       And my school should still be unverified
       When I confirm from the verification page
-      Then I should see "School email verified."
+      Then the page should show "School email verified."
       And my school settings should show "Example University" as verified after I reload them
       And my role should still be "User"
       And I should not have joined any school communities
@@ -50,8 +51,15 @@ Feature: School Verification and Community Access
       Examples:
         | link condition                |
         | after its token is changed    |
-        | exactly when it expires       |
         | after it expires              |
+
+    @edge @sv_ac_03
+    Scenario: A link stops working at its expiration time
+      Given I am signed in as "UserA"
+      And I have a pending school verification request and an existing community membership
+      When I try to confirm my verification link exactly when it expires
+      Then I should be told I can request a new link
+      And my school verification and community memberships should be unchanged
 
     @sad @sv_ac_04
     Scenario Outline: Reject the school email address "<address>"
@@ -145,7 +153,7 @@ Feature: School Verification and Community Access
         | Location    | Screening Room                   |
         | Description | A campus film and discussion     |
       When I open the event list
-      Then I should see "Film Club Screening" in the results
+      Then the page should show "Film Club Screening" in the results
       When I request the JSON event list
       Then the results should include "Film Club Screening"
       When I open the details for "Film Club Screening"
@@ -212,9 +220,9 @@ Feature: School Verification and Community Access
       Then I should see that the first link is no longer usable
       And my school should still be unverified
       When I confirm with the new link before it expires
-      Then I should see "School email verified."
+      Then the page should show "School email verified."
 
-    @edge @sv_ac_17
+    @sad @sv_ac_17
     Scenario: A verification link can be confirmed only once
       Given I am signed in as "UserA"
       And I already used my verification link to confirm my school
@@ -232,7 +240,7 @@ Feature: School Verification and Community Access
       Then I should be on the school confirmation page
       And my school should still be unverified
       When I confirm from the verification page
-      Then I should see "School email verified."
+      Then the page should show "School email verified."
 
     @edge @sv_ac_19
     Scenario: The request limit protects a link that is still valid
@@ -244,7 +252,7 @@ Feature: School Verification and Community Access
       And I should be told to try again later
       And no additional verification email should be sent
       When I confirm with the last permitted link before it expires
-      Then I should see "School email verified."
+      Then the page should show "School email verified."
 
     @edge @sv_ac_19
     Scenario: The school settings page explains when the request limit is reached
@@ -255,4 +263,4 @@ Feature: School Verification and Community Access
       Then I should be told to try again later
       And no additional verification email should be sent
       When I confirm with the last permitted link before it expires
-      Then I should see "School email verified."
+      Then the page should show "School email verified."
