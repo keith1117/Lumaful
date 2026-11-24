@@ -1,3 +1,4 @@
+@community_saved_events
 Feature: Saved Events
   As a member who is signed in
   I want to save events and manage my saved list
@@ -13,7 +14,7 @@ Feature: Saved Events
       Given I am signed in as "UserA"
       And a public event "Campus Game Night" exists
       When I save "Campus Game Night" from its details page
-      Then I should see "Event saved."
+      Then the page should show "Event saved."
       When I open my Saved Events list
       Then it should show "Campus Game Night" exactly once
 
@@ -106,7 +107,7 @@ Feature: Saved Events
       Given I am signed in as "UserA"
       And I have <saved events>
       When I open my Saved Events list
-      Then I should see "No saved events yet."
+      Then the page should show "No saved events yet."
       And I should see a link to browse events
 
       Examples:
@@ -114,7 +115,7 @@ Feature: Saved Events
         | no saved events                    |
         | only saves for events I cannot view |
 
-    @edge @se_ac_09
+    @sad @se_ac_09
     Scenario: A former community member cannot see the saved event
       Given I am signed in as "UserA"
       And I have saved the school community event "Film Club Screening" as a member of its community
@@ -140,7 +141,7 @@ Feature: Saved Events
       Given I am signed in as "UserA"
       And I have saved the public events "Campus Game Night" and "Poetry Reading"
       When I remove "Campus Game Night" from my Saved Events list
-      Then I should see "Event removed from saved events."
+      Then the page should show "Event removed from saved events."
       And the list should show only "Poetry Reading"
       When I reload my Saved Events list
       Then the list should still show only "Poetry Reading"
@@ -156,7 +157,7 @@ Feature: Saved Events
       Given I am signed in as "UserA"
       And my only visible saved event is "Campus Game Night"
       When I remove "Campus Game Night" from my Saved Events list
-      Then I should see "No saved events yet."
+      Then the page should show "No saved events yet."
 
     @sad @se_ac_13
     Scenario: Another account cannot remove a member's save
@@ -209,11 +210,13 @@ Feature: Saved Events
         | published    | Ended    | Canceled    |
         | canceled     | Canceled | Ended       |
 
-    @edge @se_ac_17
-    Scenario: A permanently deleted event leaves no entry or link
+    @sad @se_ac_17 @allow-rescue
+    Scenario: A deleted event disappears from the list and its old link returns 404
       Given I am signed in as "UserA"
       And I have saved the public events "Campus Game Night" and "Poetry Reading"
       And the event "Campus Game Night" was permanently deleted by an authorized process
       When I open my Saved Events list
       Then it should show only "Poetry Reading"
       And it should not link to the old details page for "Campus Game Night"
+      When I open the old event details URL
+      Then the response status should be 404
