@@ -2,6 +2,14 @@ When("I edit {string}") do |title|
   visit edit_event_path(Event.find_by!(title: title))
 end
 
+Then("I am redirected from the edit page for {string}") do |title|
+  page.assert_no_current_path(edit_event_path(Event.find_by!(title: title)), ignore_query: true)
+end
+
+Then("I cannot submit an event update") do
+  page.assert_no_selector(:button, "Update Event")
+end
+
 When("I save it as Featured") do
   check "Featured"
   click_button "Update Event"

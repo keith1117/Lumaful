@@ -25,7 +25,9 @@ Feature: Featured Events
       Given I sign in as a Premium member
       And another member hosts "Campus Mixer"
       When I edit "Campus Mixer"
-      Then the request is denied
+      Then I am redirected from the edit page for "Campus Mixer"
+      And I see "You are not authorized to manage this event."
+      And I cannot submit an event update
       And I cannot select Featured
 
   Rule: Browse a feed ordered by date
