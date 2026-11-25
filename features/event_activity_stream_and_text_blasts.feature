@@ -13,7 +13,7 @@ Feature: Event Activity Stream and Text Blasts
         | Alex RSVP'd Going | 30 |
         | Room changed to 205 | 20 |
         | Is there a dress code? | 10 |
-      When I open the event "Club Showcase"
+      When I visit the event details for "Club Showcase"
       Then the stream lists these entries in order:
         | Is there a dress code? |
         | Room changed to 205 |
@@ -22,7 +22,7 @@ Feature: Event Activity Stream and Text Blasts
     @as1 @sad
     Scenario: A guest cannot read private activity
       Given a private event "Club Showcase" has a post "Members only update"
-      When I open the event "Club Showcase"
+      When I visit the event details for "Club Showcase"
       Then the request is denied
       And I do not see "Members only update"
 
@@ -33,7 +33,7 @@ Feature: Event Activity Stream and Text Blasts
       And "Board Game Night" has these recorded entries:
         | text | minutes ago |
         | Games start soon | 10 |
-      When I open the event "Club Showcase"
+      When I visit the event details for "Club Showcase"
       Then the stream says "No activity yet."
       And I do not see "Games start soon"
 
@@ -44,15 +44,15 @@ Feature: Event Activity Stream and Text Blasts
       Given I sign in as a Free member
       And another member hosts "Club Showcase"
       And I respond "Going" to "Club Showcase"
-      When I open the event "Club Showcase"
+      When I visit the event details for "Club Showcase"
       And I post the comment "Can I bring a guest?"
-      And I open the event "Club Showcase"
+      And I visit the event details for "Club Showcase"
       Then the stream shows my comment "Can I bring a guest?"
 
     @as2 @sad
     Scenario: A guest must sign in to post
       Given another member hosts "Club Showcase"
-      When I open the event "Club Showcase"
+      When I visit the event details for "Club Showcase"
       Then the stream says "Sign in to comment."
       And I cannot post a comment
 
@@ -61,7 +61,7 @@ Feature: Event Activity Stream and Text Blasts
       Given I sign in as a Free member
       And another member hosts "Club Showcase"
       And I respond "Going" to "Club Showcase"
-      When I open the event "Club Showcase"
+      When I visit the event details for "Club Showcase"
       And I post a comment containing only spaces
       Then I see "Comment can't be blank"
       And "Club Showcase" has no saved comments
@@ -72,14 +72,17 @@ Feature: Event Activity Stream and Text Blasts
     Scenario: Only eligible attendees get a queued text
       Given I sign in as a Free member
       And I host "Club Showcase"
-      And "Club Showcase" has these SMS recipients:
-        | attendee | response | enabled | phone |
-        | Alex | Going | yes | yes |
-        | Casey | Going | yes | yes |
-        | Jamie | Going | no | yes |
-        | Robin | Can't Go | yes | yes |
-        | Sam | Going | yes | no |
-      When I open the event "Club Showcase"
+      And "Club Showcase" has these attendees and SMS preferences:
+        | attendee | response | admission  | SMS opt-in | phone   |
+        | Alex     | Going    | confirmed  | yes        | valid   |
+        | Casey    | Going    | confirmed  | yes        | valid   |
+        | Jamie    | Going    | confirmed  | no         | valid   |
+        | Robin    | Can't Go | confirmed  | yes        | valid   |
+        | Sam      | Going    | confirmed  | yes        | missing |
+        | Taylor   | Going    | pending    | yes        | valid   |
+        | Jordan   | Going    | waitlisted | yes        | valid   |
+        | Drew     | Going    | confirmed  | yes        | invalid |
+      When I visit the event details for "Club Showcase"
       And I send the text "Meet at the main entrance."
       Then I see "Text blast queued."
       And exactly these attendees have a queued text "Meet at the main entrance." for "Club Showcase":
@@ -91,7 +94,7 @@ Feature: Event Activity Stream and Text Blasts
       Given I sign in as a Free member
       And another member hosts "Club Showcase"
       And I respond "Going" to "Club Showcase"
-      When I open the event "Club Showcase"
+      When I visit the event details for "Club Showcase"
       Then I cannot send a text blast
       And no text blast deliveries are queued
 
@@ -99,11 +102,12 @@ Feature: Event Activity Stream and Text Blasts
     Scenario: A host has RSVPs but none are eligible
       Given I sign in as a Free member
       And I host "Club Showcase"
-      And "Club Showcase" has these SMS recipients:
-        | attendee | response | enabled | phone |
-        | Jamie | Going | no | yes |
-        | Sam | Going | yes | no |
-      When I open the event "Club Showcase"
+      And "Club Showcase" has these attendees and SMS preferences:
+        | attendee | response | admission  | SMS opt-in | phone   |
+        | Jamie    | Going    | confirmed  | no         | valid   |
+        | Sam      | Going    | confirmed  | yes        | missing |
+        | Jordan   | Going    | waitlisted | yes        | valid   |
+      When I visit the event details for "Club Showcase"
       And I send the text "Meet at the main entrance."
       Then I see "No attendees can receive this text."
       And no text blast deliveries are queued

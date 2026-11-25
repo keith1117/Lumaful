@@ -48,14 +48,16 @@ Then("{string} has no saved comments") do |title|
   assert_empty Event.find_by!(title: title).event_posts
 end
 
-Given("{string} has these SMS recipients:") do |title, table|
+Given("{string} has these attendees and SMS preferences:") do |title, table|
   table.hashes.each_with_index do |row, i|
     member = dashboard_member(row.fetch("attendee"))
+    phone_number = { "valid" => format("+1212555%04d", 100 + i), "invalid" => "123", "missing" => nil }.fetch(row.fetch("phone"))
     DashboardBddFixtures.member_states[member.id] = {
-      sms_enabled: row.fetch("enabled") == "yes",
-      phone_number: row.fetch("phone") == "yes" ? format("+1212555%04d", 100 + i) : nil
+      sms_enabled: row.fetch("SMS opt-in") == "yes",
+      phone_number: phone_number
     }
-    dashboard_rsvp(title, row.fetch("response"), user: member)
+    rsvp = dashboard_rsvp(title, row.fetch("response"), user: member)
+    DashboardBddAdmissionState.set(rsvp, row.fetch("admission"))
   end
 end
 
