@@ -9,7 +9,7 @@ Feature: Featured Events
       And I host "Campus Mixer"
       When I edit "Campus Mixer"
       And I save it as Featured
-      When I open the event "Campus Mixer"
+      When I visit the event details for "Campus Mixer"
       Then I see the Featured badge
 
     @fe1 @sad

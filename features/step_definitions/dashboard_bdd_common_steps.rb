@@ -16,7 +16,7 @@ Given("I respond {string} to {string}") do |response, title|
   dashboard_rsvp(title, response, user: @dashboard_user)
 end
 
-When("I open the event {string}") do |title|
+When("I visit the event details for {string}") do |title|
   visit event_path(Event.find_by!(title: title))
 end
 
