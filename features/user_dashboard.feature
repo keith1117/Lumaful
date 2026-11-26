@@ -33,14 +33,17 @@ Feature: User Dashboard
       Given I sign in as a Free member
       And another member hosts "Film Night" 12 days from now
       And another member hosts "Running Club" 10 days from now
+      And another member's event "Alumni Panel" ended 2 days ago
       And I respond "Going" to "Film Night"
       And I respond "Going" to "Running Club"
+      And I respond "Going" to "Alumni Panel"
       When I open my dashboard
       Then Attending lists these events in order:
         | Running Club |
         | Film Night |
       And Attending shows "Running Club" as "Going"
       And Attending shows "Film Night" as "Going"
+      And Attending does not list "Alumni Panel"
 
     @ud2 @sad
     Scenario: Other members’ responses and declined events are excluded

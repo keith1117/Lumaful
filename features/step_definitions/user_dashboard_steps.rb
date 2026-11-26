@@ -2,6 +2,10 @@ Given("another member hosts {string} {int} days from now") do |title, day|
   dashboard_event(title, day: day)
 end
 
+Given("another member's event {string} ended {int} days ago") do |title, days|
+  dashboard_event(title, day: -days)
+end
+
 Given("a different attendee responds {string} to {string}") do |response, title|
   @other_rsvp = dashboard_rsvp(title, response, user: dashboard_member("Casey Attendee"))
   @other_rsvp_status = @other_rsvp.status
