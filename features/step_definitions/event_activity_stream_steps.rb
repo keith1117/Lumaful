@@ -1,8 +1,12 @@
 Given("{string} has these recorded entries:") do |title, table|
   event = Event.find_by!(title: title)
   table.hashes.each do |row|
-    event.event_posts.create!(user: event.user, body: row.fetch("text"),
-                              created_at: row.fetch("minutes ago").to_i.minutes.ago)
+    post = event.event_posts.create!(
+      user: dashboard_member(row.fetch("actor")),
+      body: row.fetch("text"),
+      created_at: row.fetch("minutes ago").to_i.minutes.ago
+    )
+    DashboardBddActivityKind.set(post, row.fetch("kind"))
   end
 end
 
@@ -13,7 +17,11 @@ end
 
 Then("the stream lists these entries in order:") do |table|
   within("#event-activity-stream") do
-    assert_equal table.raw.flatten, all("[data-activity-body]").map(&:text)
+    expected = table.hashes.map { |row| row.values_at("kind", "text") }
+    actual = all("[data-activity-entry]").map do |entry|
+      [ entry["data-activity-kind"], entry.find("[data-activity-body]").text ]
+    end
+    assert_equal expected, actual
   end
 end
 

@@ -9,15 +9,16 @@ Feature: Event Activity Stream and Text Blasts
       And another member hosts "Club Showcase"
       And I respond "Going" to "Club Showcase"
       And "Club Showcase" has these recorded entries:
-        | text | minutes ago |
-        | Alex RSVP'd Going | 30 |
-        | Room changed to 205 | 20 |
-        | Is there a dress code? | 10 |
+        | kind        | actor        | text                   | minutes ago |
+        | rsvp_update | Alex         | Alex RSVP'd Going      | 30          |
+        | host_update | Morgan Host  | Room changed to 205    | 20          |
+        | comment     | Avery Member | Is there a dress code? | 10          |
       When I visit the event details for "Club Showcase"
       Then the stream lists these entries in order:
-        | Is there a dress code? |
-        | Room changed to 205 |
-        | Alex RSVP'd Going |
+        | kind        | text                   |
+        | comment     | Is there a dress code? |
+        | host_update | Room changed to 205    |
+        | rsvp_update | Alex RSVP'd Going      |
 
     @as1 @sad
     Scenario: A guest cannot read private activity
@@ -31,8 +32,8 @@ Feature: Event Activity Stream and Text Blasts
       Given another member hosts "Club Showcase"
       And another member hosts "Board Game Night"
       And "Board Game Night" has these recorded entries:
-        | text | minutes ago |
-        | Games start soon | 10 |
+        | kind    | actor | text             | minutes ago |
+        | comment | Alex  | Games start soon | 10          |
       When I visit the event details for "Club Showcase"
       Then the stream says "No activity yet."
       And I do not see "Games start soon"
