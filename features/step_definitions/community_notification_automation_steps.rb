@@ -248,8 +248,8 @@ When(/^the app processes (?:the cancellation notices and the due reminder|event 
   run_due_notification_jobs
 end
 
-When("the app processes that same change twice") do
-  jobs = remember_pending_jobs do
+When("the app processes the notification for that change") do
+  @change_jobs = remember_pending_jobs do
     case @notification_trigger
     when "confirmed RSVP transition"
       @notification_kind = CommunityNotifications::CONFIRMATION
@@ -263,7 +263,10 @@ When("the app processes that same change twice") do
     end
   end
   bdd_queue_now
-  jobs.each { |job| ActiveJob::Base.execute(job) }
+end
+
+When("the app replays the notification work for that change") do
+  @change_jobs.each { |job| ActiveJob::Base.execute(job) }
   bdd_queue_now
 end
 
@@ -420,7 +423,14 @@ Then("I should get no event update for {string}") do |title|
 end
 
 Then("{string} should have exactly one history entry for that change") do |name|
-  expect(notices(account: bdd_account(name), event: @notice_event, kind: @notification_kind).count).to eq(1)
+  entries = notices(account: bdd_account(name), event: @notice_event, kind: @notification_kind)
+  expect(entries.count).to eq(1)
+  @original_change_notice_id = entries.sole.id
+end
+
+Then("{string} should still have only the original entry for that change") do |name|
+  entries = notices(account: bdd_account(name), event: @notice_event, kind: @notification_kind)
+  expect(entries.pluck(:id)).to eq([ @original_change_notice_id ])
 end
 
 Then("{string} should still have only the original update") do |name|

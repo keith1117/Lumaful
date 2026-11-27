@@ -220,8 +220,10 @@ Feature: Event Reminders and Notifications
     @edge @en_ac_10
     Scenario Outline: Processing the same "<change>" twice keeps one history entry
       Given "UserA" qualifies for a notification for a "<change>"
-      When the app processes that same change twice
+      When the app processes the notification for that change
       Then "UserA" should have exactly one history entry for that change
+      When the app replays the notification work for that change
+      Then "UserA" should still have only the original entry for that change
 
       Examples:
         | change                    |
