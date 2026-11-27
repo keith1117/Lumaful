@@ -42,6 +42,7 @@ Feature: Saved Events
       When I request to save "Campus Game Night" again
       And I open my Saved Events list
       Then it should show "Campus Game Night" exactly once
+      And my original save for "Campus Game Night" should still be the only saved record
 
     @edge @se_ac_04
     Scenario: Two members can save the same event

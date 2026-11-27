@@ -78,8 +78,9 @@ Given("{string} has saved the public event {string}") do |member, title|
 end
 
 Given("my RSVP for the public event {string} is {string}") do |title, status|
-  rsvp = seed_lumaful_rsvp(@bdd_member, lumaful_bdd_event(title), status)
-  rsvp.update!(admission_state: "confirmed") if status == "Going" && rsvp.has_attribute?(:admission_state)
+  admission = "confirmed" if status == "Going"
+  rsvp = seed_lumaful_rsvp(@bdd_member, lumaful_bdd_event(title), status, admission_state: admission)
+  @rsvp_before_save = rsvp.attributes.slice("id", "status", "admission_state")
 end
 
 Given("{string} has {int} open spots") do |title, count|
@@ -257,8 +258,9 @@ Then("my school verification should still be valid") do
 end
 
 Then("my RSVP for {string} should still be {string}") do |title, status|
-  rsvp = EventRsvp.find_by!(user: @bdd_member, event: lumaful_bdd_event(title))
+  rsvp = EventRsvp.find_by!(user: @bdd_member, event: Event.find_by!(title: title))
   expect(rsvp.status).to eq(bdd_rsvp_status(status))
+  expect(rsvp.attributes.slice("id", "status", "admission_state")).to eq(@rsvp_before_save)
 end
 
 Then("{string} should still have {int} open spots") do |title, count|
