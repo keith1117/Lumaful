@@ -67,7 +67,7 @@ Given("{string} has RSVP eligibility {string} for {string}") do |email, state, t
   rsvp = bdd_rsvp(title, email)
   case state
   when "waitlisted", "pending approval"
-    rsvp.update!(admission_state: state == "waitlisted" ? "waitlisted" : "pending")
+    DashboardBddAdmissionState.set(rsvp, state == "waitlisted" ? "waitlisted" : "pending")
   else
     rsvp.update!(status: AccountBddHelpers::RSVP_STATUSES.fetch(state))
   end
@@ -104,6 +104,7 @@ Given("saving check-in for {string} at {string} will fail") do |email, title|
 end
 
 After("@check_in") do
+  Thread.current[:dashboard_bdd_admission_states] = nil
   if @check_in_failure_callback
     EventRsvp.skip_callback(:save, :before, @check_in_failure_callback)
   end
