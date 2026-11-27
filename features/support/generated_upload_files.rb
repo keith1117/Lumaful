@@ -30,7 +30,7 @@ module GeneratedUploadFiles
   # Insert valid JPEG comment segments after the first metadata segment.
   # This brings the file above 5 MB without corrupting its image data.
   JPEG_METADATA_END = 4 + JPEG_BYTES.byteslice(4, 2).unpack1("n")
-  JPEG_COMMENT = "\xff\xfe".b + [65_535].pack("n") + (" " * 65_533).b
+  JPEG_COMMENT = "\xff\xfe".b + [ 65_535 ].pack("n") + (" " * 65_533).b
 
   CONTENTS = {
     "cover.png" => -> { PNG_BYTES },
