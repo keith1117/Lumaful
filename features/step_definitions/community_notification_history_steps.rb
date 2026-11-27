@@ -1,7 +1,7 @@
 Given("my notification history contains these messages") do |table|
   @owned_notifications = table.hashes.map do |row|
     message = row.fetch("Message")
-    event = bdd_event(message.include?("Game Night") ? "Campus Game Night" : "Campus Art Walk")
+    event = lumaful_bdd_event(message.include?("Game Night") ? "Campus Game Night" : "Campus Art Walk")
     kind = message.include?("Confirmed") ? CommunityNotifications::CONFIRMATION : CommunityNotifications::CANCELLATION
     notification = seed_notification(account: @bdd_member, event: event, kind: kind, body: message,
       created_at: bdd_time(row.fetch("Created at")))
@@ -11,18 +11,18 @@ Given("my notification history contains these messages") do |table|
 end
 
 Given("{string} has a notification named {string}") do |name, message|
-  seed_notification(account: bdd_account(name), event: bdd_event("Poetry Reading"),
+  seed_notification(account: bdd_account(name), event: lumaful_bdd_event("Poetry Reading"),
     kind: CommunityNotifications::UPDATE, body: message)
 end
 
 Given("I am signed in as {string} and my notification history is empty") do |name|
-  bdd_sign_in bdd_account(name)
+  sign_in_lumaful_member bdd_account(name)
   model = "Notification".safe_constantize
   expect(model.exists?(user: @bdd_member)).to be(false) if model&.table_exists?
 end
 
 Given("I am signed in as {string} and can view {string}") do |name, title|
-  bdd_sign_in bdd_account(name)
+  sign_in_lumaful_member bdd_account(name)
   notice_event(title)
 end
 
@@ -38,7 +38,7 @@ end
 Given("I have two unread notifications in the app") do
   @shown_notification = seed_notification(account: @bdd_member, event: notice_event,
     kind: CommunityNotifications::CONFIRMATION, body: "Campus Game Night confirmed.")
-  @other_notification = seed_notification(account: @bdd_member, event: bdd_event("Campus Art Walk"),
+  @other_notification = seed_notification(account: @bdd_member, event: lumaful_bdd_event("Campus Art Walk"),
     kind: CommunityNotifications::UPDATE, body: "Campus Art Walk moved.")
   [ @shown_notification, @other_notification ].each do |notification|
     seed_delivery(notification, "in_app", "delivered")
@@ -46,7 +46,7 @@ Given("I have two unread notifications in the app") do
 end
 
 Given("{string} has an unread notification for {string}") do |name, title|
-  @protected_notification = seed_notification(account: bdd_account(name), event: bdd_event(title),
+  @protected_notification = seed_notification(account: bdd_account(name), event: lumaful_bdd_event(title),
     kind: CommunityNotifications::UPDATE, body: "#{title} moved to Room 310.")
 end
 

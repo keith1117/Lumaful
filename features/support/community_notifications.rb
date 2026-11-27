@@ -103,18 +103,18 @@ module CommunityNotifications
   end
 
   def notice_event(title = GAME)
-    @notice_event = bdd_event(title)
+    @notice_event = lumaful_bdd_event(title)
   end
 
   def seed_attending(account, title = GAME)
     queued = enqueued_jobs.dup
-    bdd_rsvp(account, notice_event(title), "Going")
+    seed_lumaful_rsvp(account, notice_event(title), "Going", admission_state: "confirmed")
   ensure
     enqueued_jobs.replace(queued)
   end
 
   def sign_in_attending(name, title = GAME)
-    account = bdd_sign_in(bdd_account(name))
+    account = sign_in_lumaful_member(bdd_account(name))
     seed_attending(account, title)
     account
   end
@@ -135,11 +135,11 @@ module CommunityNotifications
     previous_account = @bdd_member
     return yield if previous_account == account
 
-    bdd_sign_in(account)
+    sign_in_lumaful_member(account)
     yield
   ensure
     if previous_account != account
-      previous_account ? bdd_sign_in(previous_account) : bdd_sign_out
+      previous_account ? sign_in_lumaful_member(previous_account) : bdd_sign_out
     end
   end
 
@@ -157,24 +157,34 @@ module CommunityNotifications
     expect(event.status).to eq("canceled"), "Expected the event to stay in storage with Canceled status."
   end
 
-  def set_actual_rsvp(event, status, account: @bdd_member, actor: account)
-    old = EventRsvp.find_by(user: account, event: event)
-    method = old ? :patch : :post
-    path = old ? event_rsvp_path(old) : event_rsvps_path
-    for_notice_account(actor) do
-      bdd_request(method, path, { event_rsvp: { user_id: account.id, event_id: event.id, status: bdd_rsvp_status(status) } })
-      expect(page.status_code).to be_between(200, 399)
+  def change_notice_rsvp(event, status, account: @bdd_member)
+    response = bdd_rsvp_status(status)
+    for_notice_account(account) do
+      bdd_request(:put, "/api/v1/events/#{event.id}/rsvp", { status: response }, json: true)
+      expect(page.status_code).to be_between(200, 299)
     end
-    expect(EventRsvp.find_by!(user: account, event: event).status).to eq(bdd_rsvp_status(status))
+    rsvp = EventRsvp.find_by!(user: account, event: event)
+    expect(rsvp.status).to eq(response)
+    rsvp
+  end
+
+  def confirm_notice_rsvp(event, account: @bdd_member)
+    rsvp = change_notice_rsvp(event, "Going", account: account)
+    expect(rsvp.admission_state).to eq("confirmed")
+  end
+
+  def approve_pending_notice_rsvp(event)
+    rsvp = EventRsvp.find_by!(user: @bdd_member, event: event)
+    expect(rsvp.admission_state).to eq("pending")
+    for_notice_account(event.user) do
+      bdd_request(:patch, "/api/v1/events/#{event.id}/guests/#{rsvp.id}", { admission_state: "confirmed" }, json: true)
+      expect(page.status_code).to be_between(200, 299)
+    end
+    expect(rsvp.reload.admission_state).to eq("confirmed")
   end
 
   def withdraw_actual_rsvp(event, account: @bdd_member)
-    rsvp = EventRsvp.find_by!(user: account, event: event)
-    for_notice_account(account) do
-      bdd_request(:delete, event_rsvp_path(rsvp))
-      expect(page.status_code).to be_between(200, 399)
-    end
-    expect(EventRsvp.exists?(id: rsvp.id)).to be(false)
+    change_notice_rsvp(event, "Can't Go", account: account)
   end
 
   def member_leaves_event_community(account)
@@ -259,6 +269,7 @@ module CommunityNotifications
     when "in_app"
       open_notification_history
       expect(notification_row(@shown_notification)).to have_css("[data-notification-unread]")
+      expect(page).to have_css("[data-notification-alert='#{@shown_notification.id}']", count: 1)
     end
   end
 

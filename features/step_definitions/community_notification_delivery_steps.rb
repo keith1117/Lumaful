@@ -35,12 +35,12 @@ end
 World(CommunityDeliverySteps)
 
 Given("I am signed in as {string} with SMS on and a valid phone number") do |name|
-  bdd_sign_in give_sms_number(bdd_account(name))
+  sign_in_lumaful_member give_sms_number(bdd_account(name))
   seed_notice_settings(@bdd_member, channels: [ "sms" ])
 end
 
 Given("a registration confirmation for {string} is waiting to be sent to me") do |title|
-  remember_pending_jobs { set_actual_rsvp(notice_event(title), "Going") }
+  remember_pending_jobs { confirm_notice_rsvp(notice_event(title)) }
 end
 
 Given("the simulated Twilio service will accept it and return a message ID") do
@@ -49,7 +49,7 @@ Given("the simulated Twilio service will accept it and return a message ID") do
 end
 
 Given("I am signed in as {string} and use email at {string}") do |name, address|
-  bdd_sign_in bdd_account(name, email: address)
+  sign_in_lumaful_member bdd_account(name, email: address)
   seed_notice_settings(@bdd_member, channels: [ "email" ])
 end
 
@@ -58,7 +58,7 @@ Given("I qualify for an update for {string}") do |title|
 end
 
 Given("I am signed in as {string} and use email and SMS") do |name|
-  bdd_sign_in give_sms_number(bdd_account(name))
+  sign_in_lumaful_member give_sms_number(bdd_account(name))
   seed_notice_settings(@bdd_member, channels: %w[ email sms ])
 end
 

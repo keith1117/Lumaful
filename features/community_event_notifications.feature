@@ -70,7 +70,7 @@ Feature: Event Reminders and Notifications
     Scenario Outline: A member cannot update another account's preferences through "<entry point>"
       Given "UserA" uses only notifications in the app
       And "UserB" uses only email notifications
-      And I am signed in as "UserA"
+      And I am signed in to my Lumaful account as "UserA"
       When I submit a notification preference change for "UserB" through "<entry point>"
       Then the response status should be 403
       And the notification preferences of both accounts should be unchanged
@@ -114,25 +114,33 @@ Feature: Event Reminders and Notifications
       And the event can confirm my attendance immediately
       When I choose "Going" for "Campus Game Night"
       And the app sends the registration confirmation
-      Then my notification history should have exactly one confirmation for "Campus Game Night"
+      Then my Going RSVP for "Campus Game Night" should have "confirmed" admission
+      And my notification history should have exactly one confirmation for "Campus Game Night"
       And the message should show "April 8, 2027 at 6:00 PM" and "Room 204"
       And I should have an unread alert in the app for the confirmation
 
     @edge @en_ac_06
-    Scenario Outline: Confirm a "<initial status>" RSVP after "<change>"
+    Scenario: Host approval confirms a pending RSVP and sends one notification
       Given I am signed in as "UserA" with notifications in the app on
-      And my RSVP for "Campus Game Night" is "<initial status>"
-      And my history has no registration confirmation for "Campus Game Night"
+      And my Going RSVP for "Campus Game Night" has "pending" admission
       When the app processes notifications for my RSVP in that state
       Then my history should still have no registration confirmation for "Campus Game Night"
-      When my RSVP becomes confirmed after "<change>"
+      When the event host approves my pending RSVP
       And the app sends the registration confirmation
-      Then my history should have exactly one confirmation for "Campus Game Night"
+      Then my Going RSVP for "Campus Game Night" should have "confirmed" admission
+      And I should get exactly one registration confirmation in the app for "Campus Game Night"
 
-      Examples:
-        | initial status | change          |
-        | pending        | host approval  |
-        | waitlisted     | a spot opens   |
+    @edge @en_ac_06
+    Scenario: An open spot confirms a waitlisted RSVP and sends one notification
+      Given I am signed in as "UserA" with notifications in the app on
+      And my Going RSVP for "Campus Game Night" has "waitlisted" admission
+      And "UserB" has the only confirmed spot for "Campus Game Night"
+      When the app processes notifications for my RSVP in that state
+      Then my history should still have no registration confirmation for "Campus Game Night"
+      When "UserB" gives up their confirmed spot for "Campus Game Night"
+      And the app sends the registration confirmation
+      Then my Going RSVP for "Campus Game Night" should have "confirmed" admission
+      And I should get exactly one registration confirmation in the app for "Campus Game Night"
 
     @happy @en_ac_07
     Scenario Outline: Tell a confirmed attendee when the event's "<changed detail>" changes
@@ -259,7 +267,7 @@ Feature: Event Reminders and Notifications
       And my RSVP has not been confirmed yet
       When my RSVP is confirmed one minute after the reminder was due
       And the app processes the waiting notifications
-      Then I should get a registration confirmation for "Campus Game Night"
+      Then I should get exactly one registration confirmation in the app for "Campus Game Night"
       And I should get no reminder for "Campus Game Night"
 
     @sad @en_ac_13
@@ -308,7 +316,7 @@ Feature: Event Reminders and Notifications
 
     @happy @en_ac_16
     Scenario: Show the member's notifications from newest to oldest
-      Given I am signed in as "UserA"
+      Given I am signed in to my Lumaful account as "UserA"
       And I use only email and SMS for delivery
       And my notification history contains these messages
         | Message               | Channel | Created at                     |
@@ -381,7 +389,7 @@ Feature: Event Reminders and Notifications
     @sad @en_ac_19
     Scenario Outline: A member cannot "<action>" another member's notification
       Given "UserB" has an unread notification for "Poetry Reading"
-      And I am signed in as "UserA"
+      And I am signed in to my Lumaful account as "UserA"
       When I request to "<action>" UserB's notification
       Then the response status should be 403
       And no details from UserB's notification should be shown
@@ -394,7 +402,7 @@ Feature: Event Reminders and Notifications
 
     @edge @en_ac_20
     Scenario: Hide restricted event details from a member who loses access
-      Given I am signed in as "UserA"
+      Given I am signed in to my Lumaful account as "UserA"
       And I received an unread notification for a school community event I could view
       When I leave that community
       And I open my notification history and the notification

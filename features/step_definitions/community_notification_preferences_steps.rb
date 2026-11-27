@@ -5,7 +5,7 @@ Given("I am signed in as {string} on the {string} plan") do |name, plan|
   elsif plan == "Premium"
     bdd_model("Subscription").create!(user: account, plan: "premium", status: "active")
   end
-  bdd_sign_in(account)
+  sign_in_lumaful_member(account)
 end
 
 Given("I have no saved notification preferences") do
@@ -14,11 +14,11 @@ Given("I have no saved notification preferences") do
 end
 
 Given("I am signed in as {string} with a valid email address and phone number") do |name|
-  bdd_sign_in bdd_update(bdd_account(name), phone_number: CommunityNotifications::PHONE)
+  sign_in_lumaful_member bdd_update(bdd_account(name), phone_number: CommunityNotifications::PHONE)
 end
 
 Given("I am signed in as {string} with only notifications in the app enabled") do |name|
-  bdd_sign_in bdd_account(name)
+  sign_in_lumaful_member bdd_account(name)
   seed_notice_settings(@bdd_member, channels: [ "in_app" ])
 end
 

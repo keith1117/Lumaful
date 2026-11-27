@@ -1,10 +1,10 @@
 Given("I am signed in as {string} with notifications in the app on") do |name|
-  bdd_sign_in bdd_account(name)
+  sign_in_lumaful_member bdd_account(name)
   seed_notice_settings(@bdd_member, channels: [ "in_app" ])
 end
 
 Given("I am signed in as {string} with email and reminders on") do |name|
-  bdd_sign_in bdd_account(name)
+  sign_in_lumaful_member bdd_account(name)
   seed_notice_settings(@bdd_member, channels: [ "email" ], reminders: true)
 end
 
@@ -19,7 +19,7 @@ end
 
 Given("I am signed in as {string} with reminders on for {string}") do |name, title|
   notice_event(title)
-  bdd_sign_in bdd_account(name)
+  sign_in_lumaful_member bdd_account(name)
   seed_notice_settings(@bdd_member, channels: [ "in_app" ], reminders: true)
 end
 
@@ -35,17 +35,18 @@ Given("the event can confirm my attendance immediately") do
   bdd_update(@notice_event, approval_required: false) if @notice_event.has_attribute?(:approval_required)
 end
 
-Given("my RSVP for {string} is {string}") do |title, status|
-  bdd_rsvp(@bdd_member, notice_event(title), status)
+Given("my Going RSVP for {string} has {string} admission") do |title, state|
+  seed_lumaful_rsvp(@bdd_member, notice_event(title), "Going", admission_state: state)
+end
+
+Given("{string} has the only confirmed spot for {string}") do |name, title|
+  bdd_update(notice_event(title), capacity: 1)
+  seed_attending(bdd_account(name), title)
 end
 
 Given("my RSVP has not been confirmed yet") do
-  bdd_rsvp(@bdd_member, @notice_event, "pending")
+  seed_lumaful_rsvp(@bdd_member, @notice_event, "Going", admission_state: "pending")
   schedule_reminder(@notice_event)
-end
-
-Given("my history has no registration confirmation for {string}") do |title|
-  expect(notice_for(title, CommunityNotifications::CONFIRMATION)).to be_empty
 end
 
 Given("{string} has confirmed attendance for {string} and uses notifications in the app") do |name, title|
@@ -93,9 +94,11 @@ Given("my participation in the upcoming event {string} is {string}") do |title, 
   when "saved the event with no RSVP"
     bdd_model("SavedEvent").create!(user: @bdd_member, event: event)
     expect(event.event_rsvps.where(user: @bdd_member)).to be_empty
+  when "Maybe", "Can't Go"
+    seed_lumaful_rsvp(@bdd_member, event, state)
   else
     normalized = { "pending approval" => "pending", "declined by the host" => "declined" }
-    bdd_rsvp(@bdd_member, event, normalized.fetch(state, state))
+    seed_lumaful_rsvp(@bdd_member, event, "Going", admission_state: normalized.fetch(state, state))
   end
   schedule_reminder(event)
 end
@@ -170,18 +173,23 @@ When(/^the host (?:changes the location of|saves a location change for) "([^"]+)
 end
 
 When("my RSVP for {string} becomes confirmed") do |title|
-  set_actual_rsvp(notice_event(title), "Going")
+  confirm_notice_rsvp(notice_event(title))
 end
 
-When("my RSVP becomes confirmed after {string}") do |change|
-  expect(change).to satisfy { |value| [ "host approval", "a spot opens" ].include?(value) }
-  set_actual_rsvp(@notice_event, "Going", actor: @notice_event.user)
+When("the event host approves my pending RSVP") do
+  approve_pending_notice_rsvp(@notice_event)
+end
+
+When("{string} gives up their confirmed spot for {string}") do |name, title|
+  withdraw_actual_rsvp(lumaful_bdd_event(title), account: bdd_account(name))
 end
 
 When("the host saves {string} as the event's {string}") do |value, detail|
   attributes = { "title" => :title, "start time" => :starts_at, "location" => :location }
-  @changed_notice_detail = attributes.fetch(detail)
-  host_saves(@notice_event, @changed_notice_detail => detail == "start time" ? bdd_time(value) : value)
+  attribute = attributes.fetch(detail)
+  saved_value = detail == "start time" ? bdd_time(value) : value
+  host_saves(@notice_event, attribute => saved_value)
+  expect(@notice_event.public_send(attribute)).to eq(saved_value)
 end
 
 When("the host cancels {string} and the event no longer accepts attendance") do |title|
@@ -216,7 +224,7 @@ When("the app processes that same change twice") do
     case @notification_trigger
     when "confirmed RSVP transition"
       @notification_kind = CommunityNotifications::CONFIRMATION
-      set_actual_rsvp(@notice_event, "Going", account: @noticed_account)
+      confirm_notice_rsvp(@notice_event, account: @noticed_account)
     when "saved event update"
       @notification_kind = CommunityNotifications::UPDATE
       host_saves(@notice_event, location: "Room 310")
@@ -249,12 +257,12 @@ end
 
 When("my RSVP is confirmed exactly when the reminder is due and before it is sent") do
   travel_to(reminder_time(@notice_event))
-  set_actual_rsvp(@notice_event, "Going", actor: @notice_event.user)
+  approve_pending_notice_rsvp(@notice_event)
 end
 
 When("my RSVP is confirmed one minute after the reminder was due") do
   travel_to(reminder_time(@notice_event) + 1.minute)
-  set_actual_rsvp(@notice_event, "Going", actor: @notice_event.user)
+  approve_pending_notice_rsvp(@notice_event)
 end
 
 When("{string} happens before the reminder can be sent") do |change|
@@ -326,8 +334,18 @@ Then("I should get a location update for {string} by email") do |title|
   expect(@shown_notification.body).to include(@notice_event.location)
 end
 
-Then(/^I should get a registration confirmation for "([^"]+)"(?: by email)?$/) do |title|
+Then("I should get a registration confirmation for {string} by email") do |title|
   expect_received(title, CommunityNotifications::CONFIRMATION, "email")
+end
+
+Then("I should get exactly one registration confirmation in the app for {string}") do |title|
+  expect_received(title, CommunityNotifications::CONFIRMATION, "in_app")
+end
+
+Then("my Going RSVP for {string} should have {string} admission") do |title, state|
+  rsvp = EventRsvp.find_by!(user: @bdd_member, event: Event.find_by!(title: title))
+  expect(rsvp.status).to eq(bdd_rsvp_status("Going"))
+  expect(rsvp.admission_state).to eq(state)
 end
 
 Then(/^my (?:notification )?history should have exactly one confirmation for "([^"]+)"$/) do |title|
@@ -339,12 +357,13 @@ end
 
 Then("the message should show {string} and {string}") do |time, location|
   inspect_notice_content(@shown_notification, time, location)
+  expect(@shown_notification.body).to include(@shown_notification.event.title, time, location)
 end
 
 Then("I should have an unread alert in the app for the confirmation") do
   open_notification_history
   expect(notification_row(@shown_notification)).to have_css("[data-notification-unread]")
-  expect(page).to have_css("[data-notification-alert='#{@shown_notification.id}']")
+  expect(page).to have_css("[data-notification-alert='#{@shown_notification.id}']", count: 1)
 end
 
 Then("my history should still have no registration confirmation for {string}") do |title|
@@ -356,9 +375,8 @@ Then("I should see an update for the event in my notification history") do
 end
 
 Then("the update should identify the event and show the new {string} as {string}") do |detail, value|
-  expect(@changed_notice_detail).to be_present
   inspect_notice_content(@shown_notification, @notice_event.reload.title, value)
-  expect(@shown_notification.body).to match(/#{Regexp.escape(detail.split.first)}|#{Regexp.escape(value)}/i)
+  expect(@shown_notification.body).to include(value), "Expected the notification body to show #{value} as the new #{detail}."
 end
 
 Then("{string} should have exactly one notification saying {string} was canceled") do |name, title|
