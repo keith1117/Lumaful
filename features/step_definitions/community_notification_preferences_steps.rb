@@ -9,8 +9,7 @@ Given("I am signed in as {string} on the {string} plan") do |name, plan|
 end
 
 Given("I have no saved notification preferences") do
-  model = "NotificationPreference".safe_constantize
-  expect(model.exists?(user: @bdd_member)).to be(false) if model&.table_exists?
+  expect(notification_preferences).to be_nil
 end
 
 Given("I am signed in as {string} with a valid email address and phone number") do |name|

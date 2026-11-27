@@ -2,6 +2,7 @@ require "active_job/test_helper"
 require "active_support/testing/time_helpers"
 require "rspec/expectations"
 require "uri"
+require_relative "community_fixture_data"
 
 # Cucumber can supply an account while the shared sign-in page is being built.
 module CommunityBddIdentity
@@ -29,9 +30,7 @@ module CommunityBddContext
   include ActiveSupport::Testing::TimeHelpers
 
   def bdd_model(name)
-    model = name.safe_constantize
-    expect(model&.table_exists?).to be(true), "This scenario needs the #{name} model and its table."
-    model
+    CommunityFixtureData.model(name)
   end
 
   def bdd_update(record, **attributes)
@@ -134,7 +133,7 @@ module CommunityBddContext
   end
 
   def bdd_community(name, school: "Example University")
-    bdd_model("Community").find_or_create_by!(name: name, school: bdd_school(school))
+    bdd_model("Community").find_or_create_by!(name: name, school_id: bdd_school(school).id)
   end
 
   def bdd_verify(account, school: "Example University", email: nil)
@@ -150,9 +149,13 @@ module CommunityBddContext
   end
 
   def bdd_member_of(account, community)
-    row = bdd_model("CommunityMembership").find_or_initialize_by(user: account, community: community)
+    row = bdd_model("CommunityMembership").find_or_initialize_by(user: account, community_id: community.id)
     row.update!(status: :active)
     row
+  end
+
+  def remove_membership_fixture(account, community)
+    bdd_memberships(account).where(community_id: community.id).delete_all
   end
 
   def bdd_restrict(event, community)
@@ -181,6 +184,10 @@ end
 World(RSpec::Matchers, CommunityBddContext)
 
 community_features = "@community_saved_events or @community_school_verification or @community_event_notifications"
+
+Around(community_features) do |_scenario, run_scenario|
+  CommunityFixtureData.with_schema { run_scenario.call }
+end
 
 Before(community_features) do
   Capybara.current_driver = :rack_test

@@ -182,8 +182,8 @@ Feature: Event Reminders and Notifications
     Scenario: A cancellation notice is skipped when the attendee loses event access
       Given "UserA" had confirmed attendance and access when the host canceled "Film Club Screening"
       And a cancellation notice is waiting to be sent to "UserA"
-      When "UserA" loses access to "Film Club Screening"
-      And the app processes the waiting cancellation notice
+      And "UserA" no longer has access to "Film Club Screening"
+      When the app processes the waiting cancellation notice
       Then no cancellation notice for "Film Club Screening" should be sent to "UserA"
 
     @sad @en_ac_09
@@ -205,17 +205,17 @@ Feature: Event Reminders and Notifications
         | declined by the host         |
 
     @edge @en_ac_09
-    Scenario Outline: Skip an ordinary update if I <change>
+    Scenario Outline: Skip an ordinary update if I have <change>
       Given I am signed in as "UserA" with confirmed attendance for "Film Club Screening"
       And an ordinary update for "Film Club Screening" is waiting to be sent to me
-      When I <change> before the update is sent
-      And the app processes the waiting update
+      And I have <change> since the update was queued
+      When the app processes the waiting update
       Then I should get no event update for "Film Club Screening"
 
       Examples:
-        | change                    |
-        | withdraw my RSVP          |
-        | leave the event community |
+        | change                   |
+        | withdrawn my RSVP        |
+        | left the event community |
 
     @edge @en_ac_10
     Scenario Outline: Processing the same "<change>" twice keeps one history entry
@@ -273,8 +273,8 @@ Feature: Event Reminders and Notifications
     @sad @en_ac_13
     Scenario Outline: Skip a reminder when <change>
       Given a reminder for "Film Club Screening" is due for "UserA" and has not been sent
-      When "<change>" happens before the reminder can be sent
-      And the app processes the queued reminder
+      And "<change>" happens before the reminder can be sent
+      When the app processes the queued reminder
       Then "UserA" should get no reminder for "Film Club Screening"
 
       Examples:
@@ -404,8 +404,8 @@ Feature: Event Reminders and Notifications
     Scenario: Hide restricted event details from a member who loses access
       Given I am signed in to my Lumaful account as "UserA"
       And I received an unread notification for a school community event I could view
-      When I leave that community
-      And I open my notification history and the notification
+      And I have since left the notification's event community
+      When I open my notification history and the notification
       Then both pages should say the event details are unavailable
       And neither page should show the restricted title, location, message text, or event link
       When I mark the notification as read
@@ -499,8 +499,8 @@ Feature: Event Reminders and Notifications
     @edge @en_ac_25
     Scenario Outline: Skip an SMS retry if UserA <change>
       Given "UserA" has an event update with a failed SMS delivery that can be tried again
-      When UserA <change> before the retry
-      And the app processes the retry
+      And before the retry UserA <change>
+      When the app processes the retry
       Then the simulated provider should receive no new SMS for that update
       And UserA's history should still have only the original entry for that update
 

@@ -17,8 +17,7 @@ end
 
 Given("I am signed in as {string} and my notification history is empty") do |name|
   sign_in_lumaful_member bdd_account(name)
-  model = "Notification".safe_constantize
-  expect(model.exists?(user: @bdd_member)).to be(false) if model&.table_exists?
+  expect(notices).to be_empty
 end
 
 Given("I am signed in as {string} and can view {string}") do |name, title|
@@ -54,6 +53,10 @@ Given("I received an unread notification for a school community event I could vi
   event = seed_event_access(@bdd_member)
   @shown_notification = seed_notification(account: @bdd_member, event: event,
     kind: CommunityNotifications::UPDATE, body: "#{event.title} starts in #{event.location}.")
+end
+
+Given("I have since left the notification's event community") do
+  remove_membership_fixture(@bdd_member, event_community)
 end
 
 When("I open my notification history") do
@@ -101,10 +104,6 @@ When("I request to {string} UserB's notification") do |action|
   else
     bdd_request(:patch, "/api/v1/me/notifications/#{@protected_notification.id}", { read: true }, json: true)
   end
-end
-
-When("I leave that community") do
-  member_leaves_event_community(@bdd_member)
 end
 
 When("I open my notification history and the notification") do

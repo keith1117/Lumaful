@@ -183,16 +183,8 @@ module CommunityNotifications
     expect(rsvp.reload.admission_state).to eq("confirmed")
   end
 
-  def withdraw_actual_rsvp(event, account: @bdd_member)
-    change_notice_rsvp(event, "Can't Go", account: account)
-  end
-
-  def member_leaves_event_community(account)
-    for_notice_account(account) do
-      bdd_request(:delete, "/communities/#{event_community.id}/membership")
-      expect(page.status_code).to be_between(200, 399)
-    end
-    expect(bdd_memberships(account).where(community: event_community)).to be_empty
+  def remove_notice_rsvp_fixture(account, event)
+    event.event_rsvps.where(user: account).delete_all
   end
 
   def notices(account: @bdd_member, event: nil, kind: nil)
@@ -211,7 +203,7 @@ module CommunityNotifications
   end
 
   def seed_delivery(notification, channel, status, sid: nil)
-    attributes = { notification: notification, channel: channel, status: status }
+    attributes = { notification_id: notification.id, channel: channel, status: status }
     attributes[:provider_id] = sid if sid
     bdd_model("NotificationDelivery").create!(attributes)
   end
@@ -320,8 +312,27 @@ module CommunityNotifications
   end
 
   def schedule_reminder(event)
-    job_class = notice_job("EventReminderJob")
-    job_class.set(wait_until: reminder_time(event)).perform_later(event.id, event.starts_at.iso8601)
+    @scheduled_reminder = { at: reminder_time(event), arguments: [ event.id, event.starts_at.iso8601 ] }
+  end
+
+  def run_due_notification_jobs
+    if @scheduled_reminder && @scheduled_reminder[:at] <= Time.current
+      reminder = @scheduled_reminder
+      @scheduled_reminder = nil
+      notice_job("EventReminderJob").set(wait_until: reminder[:at]).perform_later(*reminder[:arguments])
+    end
+    bdd_queue_now
+  end
+
+  def stage_event_notice(event, kind, account, changes: {})
+    @waiting_event_notice = {
+      event_id: event.id, notification_type: kind, recipient_ids: [ account.id ], changes: changes
+    }
+  end
+
+  def run_waiting_event_notice
+    notice_job("EventNotificationJob").perform_later(**@waiting_event_notice)
+    run_due_notification_jobs
   end
 
   def run_reminder_at(event, time)

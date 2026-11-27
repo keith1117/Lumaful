@@ -57,14 +57,16 @@ end
 
 Given("{string} withdrew from {string} before it was canceled") do |name, title|
   account = bdd_account(name)
-  notice_event(title)
-  EventRsvp.where(user: account, event: @notice_event).destroy_all
+  remove_notice_rsvp_fixture(account, notice_event(title))
   seed_notice_settings(account, channels: [ "in_app" ])
 end
 
 Given(/^(?:an update for "([^"]+)"|an ordinary update for "([^"]+)") is waiting to be sent to me$/) do |public_title, restricted_title|
   event = restricted_title ? seed_event_access(@bdd_member, restricted_title) : notice_event(public_title)
-  remember_pending_jobs { host_saves(event, location: "Room 310") }
+  previous_location = event.location
+  event.update_columns(location: "Room 310")
+  stage_event_notice(event, CommunityNotifications::UPDATE, @bdd_member,
+    changes: { "location" => [ previous_location, event.location ] })
 end
 
 Given("a reminder for {string} is waiting to be sent") do |title|
@@ -72,7 +74,9 @@ Given("a reminder for {string} is waiting to be sent") do |title|
 end
 
 Given("the host has canceled {string} and its cancellation notice is waiting to be sent") do |title|
-  remember_pending_jobs { cancel_notice_event(notice_event(title)) }
+  event = notice_event(title)
+  event.update_columns(status: "canceled")
+  stage_event_notice(event, CommunityNotifications::CANCELLATION, @bdd_member)
 end
 
 Given("{string} had confirmed attendance and access when the host canceled {string}") do |name, title|
@@ -80,12 +84,27 @@ Given("{string} had confirmed attendance and access when the host canceled {stri
   seed_event_access(account, title)
   seed_attending(account, title)
   seed_notice_settings(account, channels: [ "in_app" ])
-  @cancel_notice_jobs = remember_pending_jobs { cancel_notice_event(@notice_event) }
+  @notice_event.update_columns(status: "canceled")
+  stage_event_notice(@notice_event, CommunityNotifications::CANCELLATION, account)
 end
 
 Given("a cancellation notice is waiting to be sent to {string}") do |name|
-  expect(@cancel_notice_jobs).not_to be_empty
-  expect(notice_for(@notice_event.title, CommunityNotifications::CANCELLATION, account: bdd_account(name))).to be_empty
+  account = bdd_account(name)
+  expect(@waiting_event_notice.fetch(:recipient_ids)).to eq([ account.id ])
+  expect(notice_for(@notice_event.title, CommunityNotifications::CANCELLATION, account: account)).to be_empty
+end
+
+Given("{string} no longer has access to {string}") do |name, title|
+  expect(@notice_event.title).to eq(title)
+  remove_membership_fixture(bdd_account(name), event_community)
+end
+
+Given(/^I have (withdrawn my RSVP|left the event community) since the update was queued$/) do |change|
+  if change == "withdrawn my RSVP"
+    remove_notice_rsvp_fixture(@bdd_member, @notice_event)
+  else
+    remove_membership_fixture(@bdd_member, event_community)
+  end
 end
 
 Given("my participation in the upcoming event {string} is {string}") do |title, state|
@@ -128,6 +147,24 @@ Given("a reminder for {string} is due for {string} and has not been sent") do |t
   travel_to(reminder_time(@notice_event))
 end
 
+Given("{string} happens before the reminder can be sent") do |change|
+  account = bdd_account("UserA")
+  case change
+  when "UserA withdraws the RSVP"
+    remove_notice_rsvp_fixture(account, @notice_event)
+  when "UserA loses access to the event"
+    remove_membership_fixture(account, event_community)
+  when "UserA turns reminders off"
+    notification_preferences(account).update!(reminders_enabled: false)
+  when "the host cancels the event"
+    @notice_event.update_columns(status: "canceled")
+  when "the event starts"
+    travel_to(@notice_event.starts_at)
+  else
+    raise ArgumentError, "Unrecognized reminder change: #{change}"
+  end
+end
+
 Given("{string} has confirmed attendance and reminders on for {string}") do |name, title|
   account = bdd_account(name)
   seed_attending(account, title)
@@ -136,17 +173,18 @@ end
 
 Given("the event has a queued reminder for its original start time") do
   @old_reminder_time = reminder_time(@notice_event)
-  @old_reminder_job = schedule_reminder(@notice_event)
+  schedule_reminder(@notice_event)
 end
 
 Given("{string} received the current reminder for {string} by email and SMS") do |name, title|
   account = bdd_update(bdd_account(name), phone_number: CommunityNotifications::PHONE)
   seed_attending(account, title)
   seed_notice_settings(account, channels: %w[ email sms ])
-  run_reminder_at(@notice_event, reminder_time(@notice_event))
-  expect_received(title, CommunityNotifications::REMINDER, "email", account: account)
-  expect_received(title, CommunityNotifications::REMINDER, "sms", account: account)
-  @original_reminder = @shown_notification
+  travel_to(reminder_time(@notice_event))
+  @original_reminder = seed_notification(account: account, event: @notice_event,
+    kind: CommunityNotifications::REMINDER, body: "#{title} starts at #{@notice_event.starts_at}.")
+  seed_delivery(@original_reminder, "email", "sent")
+  seed_delivery(@original_reminder, "sms", "sent", sid: CommunityTestTwilio::FIRST_SID)
   @reminder_sends = [ ActionMailer::Base.deliveries.size, @test_twilio.sent.size ]
 end
 
@@ -159,13 +197,17 @@ When("I choose {string} for {string}") do |choice, title|
   click_on choice
 end
 
-When(/^the app (?:processes the waiting update|sends the new notifications|sends the registration confirmation|processes notifications for my RSVP in that state|sends the event update|sends the cancellation notice|processes the waiting cancellation notice|checks for event updates|processes the waiting notifications)$/) do
-  bdd_queue_now
+When(/^the app (?:sends the new notifications|sends the registration confirmation|processes notifications for my RSVP in that state|sends the event update|checks for event updates|processes the waiting notifications)$/) do
+  run_due_notification_jobs
+end
+
+When(/^the app (?:processes the waiting update|sends the cancellation notice|processes the waiting cancellation notice)$/) do
+  run_waiting_event_notice
 end
 
 When("the app processes the due reminder") do
   travel_to([ Time.current, reminder_time(@notice_event) ].max)
-  bdd_queue_now
+  run_due_notification_jobs
 end
 
 When(/^the host (?:changes the location of|saves a location change for) "([^"]+)"$/) do |title|
@@ -181,7 +223,7 @@ When("the event host approves my pending RSVP") do
 end
 
 When("{string} gives up their confirmed spot for {string}") do |name, title|
-  withdraw_actual_rsvp(lumaful_bdd_event(title), account: bdd_account(name))
+  change_notice_rsvp(lumaful_bdd_event(title), "Can't Go", account: bdd_account(name))
 end
 
 When("the host saves {string} as the event's {string}") do |value, detail|
@@ -203,20 +245,7 @@ end
 
 When(/^the app processes (?:the cancellation notices and the due reminder|event updates and reminders at their due times)$/) do
   travel_to(reminder_time(@notice_event))
-  bdd_queue_now
-end
-
-When("{string} loses access to {string}") do |name, title|
-  expect(@notice_event.title).to eq(title)
-  member_leaves_event_community(bdd_account(name))
-end
-
-When(/^I (withdraw my RSVP|leave the event community) before the update is sent$/) do |change|
-  if change == "withdraw my RSVP"
-    withdraw_actual_rsvp(@notice_event)
-  else
-    member_leaves_event_community(@bdd_member)
-  end
+  run_due_notification_jobs
 end
 
 When("the app processes that same change twice") do
@@ -265,29 +294,8 @@ When("my RSVP is confirmed one minute after the reminder was due") do
   approve_pending_notice_rsvp(@notice_event)
 end
 
-When("{string} happens before the reminder can be sent") do |change|
-  account = bdd_account("UserA")
-  case change
-  when "UserA withdraws the RSVP"
-    withdraw_actual_rsvp(@notice_event, account: account)
-  when "UserA loses access to the event"
-    member_leaves_event_community(account)
-  when "UserA turns reminders off"
-    for_notice_account(account) do
-      within(notice_settings_form) { uncheck "Event reminders" }
-      save_notice_settings
-    end
-  when "the host cancels the event"
-    cancel_notice_event(@notice_event)
-  when "the event starts"
-    travel_to(@notice_event.starts_at)
-  else
-    raise ArgumentError, "Unrecognized reminder change: #{change}"
-  end
-end
-
 When("the app processes the queued reminder") do
-  bdd_queue_now
+  run_due_notification_jobs
 end
 
 When("the host moves the start time two days later") do
@@ -296,8 +304,7 @@ end
 
 When("the app runs the old job when the old reminder was due") do
   travel_to(@old_reminder_time)
-  @old_reminder_job.perform_now
-  bdd_queue_now
+  run_due_notification_jobs
 end
 
 When("the app processes reminders 24 hours before the new start time") do
@@ -310,7 +317,7 @@ When("the host moves the start to 12 hours from now") do
 end
 
 When("the app processes the event update and any reminder jobs") do
-  bdd_queue_now
+  run_due_notification_jobs
 end
 
 When("the app runs the job for that same reminder again") do

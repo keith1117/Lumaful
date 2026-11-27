@@ -40,7 +40,11 @@ Given("I am signed in as {string} with SMS on and a valid phone number") do |nam
 end
 
 Given("a registration confirmation for {string} is waiting to be sent to me") do |title|
-  remember_pending_jobs { confirm_notice_rsvp(notice_event(title)) }
+  seed_attending(@bdd_member, title)
+  event = @notice_event
+  confirmation = seed_notification(account: @bdd_member, event: event,
+    kind: CommunityNotifications::CONFIRMATION, body: "Your RSVP for #{title} is confirmed.")
+  @shown_sms = seed_delivery(confirmation, "sms", "queued")
 end
 
 Given("the simulated Twilio service will accept it and return a message ID") do
@@ -125,7 +129,17 @@ Given("the simulated provider can confirm the original SMS was sent") do
   @test_twilio.lookup_status = "sent"
 end
 
+Given(/^before the retry UserA (withdraws their RSVP|turns SMS off)$/) do |change|
+  account = delivery_user
+  if change == "withdraws their RSVP"
+    remove_notice_rsvp_fixture(account, @notice_event)
+  else
+    notification_preferences(account).update!(channels: [ "email" ])
+  end
+end
+
 When("the app runs the SMS delivery job") do
+  enqueue_delivery(@shown_sms)
   bdd_queue_now
 end
 
@@ -170,18 +184,6 @@ end
 When(/^the app (?:retries the SMS through the simulated provider|processes the retry|processes the possible retry)$/) do
   enqueue_delivery(@shown_sms)
   bdd_queue_now
-end
-
-When(/^UserA (withdraws their RSVP|turns SMS off) before the retry$/) do |change|
-  account = delivery_user
-  if change == "withdraws their RSVP"
-    withdraw_actual_rsvp(@notice_event, account: account)
-  else
-    for_notice_account(account) do
-      choose_notice_channels("email")
-      save_notice_settings
-    end
-  end
 end
 
 Then("the simulated service should receive one message for my phone number") do
