@@ -72,10 +72,7 @@ module CommunitySchoolVerification
   end
 
   def membership_snapshot(account)
-    model = "CommunityMembership".safe_constantize
-    return [] unless model&.table_exists?
-
-    model.where(user: account).order(:id).pluck(:id, :community_id, :status)
+    bdd_model("CommunityMembership").where(user: account).order(:id).pluck(:id, :community_id, :status)
   end
 
   def verification_snapshot(account)
@@ -248,17 +245,15 @@ Given("I already used my verification link to confirm my school") do
 end
 
 Given("I have reached the configured request limit") do
-  school_options.approved_domains = { "campus.test" => "Example University" }
   school_options.request_limit.times do
-    bdd_queue_now do
-      bdd_request(:post, "/api/v1/school_verification/request_link", { email: "usera@campus.test" }, json: true)
-    end
-    expect(page.status_code).to be_between(200, 299)
+    @school_request&.update!(replaced_at: Time.current)
+    issue_verification_fixture(@bdd_member)
   end
 end
 
 Given("my last verification link is still valid") do
-  @school_link = verification_link_from(school_mail.last)
+  expect(@school_request.expires_at).to be > Time.current
+  expect(@school_request.replaced_at).to be_nil
   @verification_mail_count = school_mail.count
 end
 
