@@ -67,4 +67,5 @@ group :test do
   # BDD acceptance tests [https://github.com/cucumber/cucumber-rails]
   gem "cucumber-rails", require: false
   gem "database_cleaner-active_record"
+  gem "rspec-expectations", require: false
 end
