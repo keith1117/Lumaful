@@ -11,6 +11,10 @@ module NavigationHelpers
       events_path
     when /^the new event page$/
       new_event_path
+    when /^the event page for "(.+)"$/
+      event_path(Event.find_by!(title: $1))
+    when /^the edit page for "(.+)"$/
+      edit_event_path(Event.find_by!(title: $1))
     when /^the users page$/
       users_path
     when /^the sign ?up page$/
