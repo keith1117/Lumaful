@@ -70,6 +70,20 @@ Feature: Event Discovery
         | Jazz in the Park   |
         | AI Reading Group   |
 
+    @ed2 @edge
+    Scenario: Keyword, category and location must all match together
+      Given these Lumaful events exist:
+        | title                | category | location  | visibility | days_from_now | description            |
+        | Trivia Showdown      | Tech     | Brooklyn  | public     | 2             | Tech trivia night      |
+        | Trivia Concert       | Music    | Brooklyn  | public     | 2             | Music trivia and songs |
+        | Trivia Uptown        | Tech     | Manhattan | public     | 2             | Tech trivia uptown     |
+        | Brooklyn Tech Social | Tech     | Brooklyn  | public     | 2             | Meet other developers  |
+      And I am browsing Lumaful as a visitor
+      When I open event discovery
+      And I search discovery for "trivia" with category "Tech" and location "Brooklyn"
+      Then discovery should list only these events:
+        | Trivia Showdown |
+
   Rule: ED3 - Discovery only shows events the viewer may attend
 
     @ed3 @happy

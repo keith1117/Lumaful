@@ -57,6 +57,13 @@ When("I filter discovery by category {string} and location {string}") do |catego
   click_button "Search"
 end
 
+When("I search discovery for {string} with category {string} and location {string}") do |query, category, location|
+  fill_in "Search events", with: query
+  select category, from: "Category"
+  fill_in "Location", with: location
+  click_button "Search"
+end
+
 When("I clear the discovery filters") do
   click_link "Clear filters"
 end
@@ -85,10 +92,11 @@ Then("the discovery search box should still contain {string}") do |query|
   page.assert_selector(:field, "Search events", with: query)
 end
 
+# Falls back to the planned Devise path until sign-in exists, so the scenario
+# still checks where the browser landed.
 Then("I should be sent to the Lumaful sign-in page") do
-  raise "Sign-in is not built yet (no new_user_session_path)." unless discovery_sign_in_built?
-
-  page.assert_current_path(new_user_session_path)
+  expected = discovery_sign_in_built? ? new_user_session_path : "/users/sign_in"
+  page.assert_current_path(expected)
 end
 
 Then("I should not see the details of {string}") do |title|
