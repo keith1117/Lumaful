@@ -12,7 +12,7 @@ module CommunitySavedEvents
   end
 
   def save_fixture(title, owner: @bdd_member)
-    event = bdd_event(title)
+    event = lumaful_bdd_event(title)
     @saved_entry = saved_entries.find_or_create_by!(user: owner, event: event)
     event
   end
@@ -44,7 +44,7 @@ module CommunitySavedEvents
   end
 
   def film_event
-    bdd_restrict(bdd_event("Film Club Screening"), test_community)
+    bdd_restrict(lumaful_bdd_event("Film Club Screening"), test_community)
   end
 
   def fixture_community_access
@@ -52,15 +52,21 @@ module CommunitySavedEvents
     bdd_member_of(@bdd_member, test_community)
   end
 
+  def occupied_spots(event)
+    rsvps = event.event_rsvps.where(status: bdd_rsvp_status("Going"))
+    rsvps = rsvps.where(admission_state: "confirmed") if EventRsvp.column_names.include?("admission_state")
+    rsvps.count
+  end
+
   def saved_open_spots(event)
-    event.reload.capacity - event.event_rsvps.where(status: bdd_rsvp_status("Going")).count
+    event.reload.capacity - occupied_spots(event)
   end
 end
 
 World(CommunitySavedEvents)
 
 Given("I cannot view the school community event {string}") do |title|
-  bdd_restrict(bdd_event(title), test_community)
+  bdd_restrict(lumaful_bdd_event(title), test_community)
 end
 
 Given("I have saved the public event {string}") do |title|
@@ -72,29 +78,29 @@ Given("{string} has saved the public event {string}") do |member, title|
 end
 
 Given("my RSVP for the public event {string} is {string}") do |title, status|
-  bdd_rsvp(@bdd_member, bdd_event(title), status)
+  rsvp = seed_lumaful_rsvp(@bdd_member, lumaful_bdd_event(title), status)
+  rsvp.update!(admission_state: "confirmed") if status == "Going" && rsvp.has_attribute?(:admission_state)
 end
 
 Given("{string} has {int} open spots") do |title, count|
-  event = bdd_event(title)
-  going = event.event_rsvps.where(status: bdd_rsvp_status("Going")).count
-  bdd_update(event, capacity: count + going)
+  event = lumaful_bdd_event(title)
+  bdd_update(event, capacity: count + occupied_spots(event))
 end
 
 Given(/^my Saved Events list (includes|does not include) "([^"]+)"$/) do |state, title|
   if state == "includes"
     save_fixture(title)
   else
-    expect(saved_entries.exists?(user: @bdd_member, event: bdd_event(title))).to be(false)
+    expect(saved_entries.exists?(user: @bdd_member, event: lumaful_bdd_event(title))).to be(false)
   end
 end
 
 Given("I have no RSVP for the public event {string}") do |title|
-  expect(EventRsvp.exists?(user: @bdd_member, event: bdd_event(title))).to be(false)
+  expect(EventRsvp.exists?(user: @bdd_member, event: lumaful_bdd_event(title))).to be(false)
 end
 
 Given("{string} starts on {string} at {string}") do |title, time, location|
-  bdd_update(bdd_event(title), starts_at: bdd_time(time), location: location)
+  bdd_update(lumaful_bdd_event(title), starts_at: bdd_time(time), location: location)
 end
 
 Given("only {string} has saved the public event {string}") do |name, title|
@@ -119,22 +125,8 @@ end
 
 Given("I have saved the school community event {string} as a member of its community") do |title|
   fixture_community_access
-  bdd_restrict(bdd_event(title), test_community)
+  bdd_restrict(lumaful_bdd_event(title), test_community)
   save_fixture(title)
-end
-
-Given("I saved {string} before leaving its school community") do |title|
-  bdd_verify(@bdd_member)
-  bdd_restrict(bdd_event(title), test_community)
-  save_fixture(title)
-end
-
-Given("the event and my save still exist") do
-  expect(@saved_entry.reload.event).to be_persisted
-end
-
-Given("my school verification is still valid") do
-  expect(@bdd_member.reload.verified_school_id).to eq(test_community.school_id)
 end
 
 Given("I have saved the public events {string} and {string}") do |first, second|
@@ -194,7 +186,7 @@ When("I open my Saved Events list") do
 end
 
 When("I sign in as {string} and open my Saved Events list") do |name|
-  bdd_sign_in bdd_account(name)
+  sign_in_lumaful_member bdd_account(name)
   open_saved_list
 end
 
@@ -219,12 +211,14 @@ end
 When("I leave that community and open my Saved Events list") do
   bdd_request(:delete, "/communities/#{test_community.id}/membership")
   expect(page.status_code).to be_between(200, 399)
+  expect(bdd_memberships(@bdd_member).where(community: test_community)).to be_empty
   open_saved_list
 end
 
 When("I join the community again and open my Saved Events list") do
   bdd_request(:post, "/communities/#{test_community.id}/join")
   expect(page.status_code).to be_between(200, 399)
+  expect(bdd_memberships(@bdd_member).where(community: test_community).count).to eq(1)
   open_saved_list
 end
 
@@ -246,24 +240,39 @@ end
 
 Then("the request should create no saved entry for {string}") do |title|
   model = "SavedEvent".safe_constantize
-  expect(model.where(event: bdd_event(title))).to be_empty if model&.table_exists?
+  expect(model.where(event: lumaful_bdd_event(title))).to be_empty if model&.table_exists?
+end
+
+Then("my save for {string} should be {string}") do |title, state|
+  exists = saved_entries.exists?(user: @bdd_member, event: Event.find_by!(title: title))
+  expect(exists).to eq({ "saved" => true, "removed" => false }.fetch(state))
+end
+
+Then("my original save for {string} should still be the only saved record") do |title|
+  records = saved_entries.where(user: @bdd_member, event: Event.find_by!(title: title))
+  expect(records.pluck(:id)).to eq([ @saved_entry.id ])
+end
+
+Then("my school verification should still be valid") do
+  expect(@bdd_member.reload.verified_school_id).to eq(test_community.school_id)
+  expect(@bdd_member.school_verified_at).to be_present
 end
 
 Then("my RSVP for {string} should still be {string}") do |title, status|
-  rsvp = EventRsvp.find_by!(user: @bdd_member, event: bdd_event(title))
+  rsvp = EventRsvp.find_by!(user: @bdd_member, event: lumaful_bdd_event(title))
   expect(rsvp.status).to eq(bdd_rsvp_status(status))
 end
 
 Then("{string} should still have {int} open spots") do |title, count|
-  expect(saved_open_spots(bdd_event(title))).to eq(count)
+  expect(saved_open_spots(lumaful_bdd_event(title))).to eq(count)
 end
 
 Then("I should still have no RSVP for {string}") do |title|
-  expect(EventRsvp.exists?(user: @bdd_member, event: bdd_event(title))).to be(false)
+  expect(EventRsvp.exists?(user: @bdd_member, event: lumaful_bdd_event(title))).to be(false)
 end
 
 Then("the guest list for {string} should not show {string}") do |title, name|
-  bdd_page(event_path(bdd_event(title)))
+  bdd_page(event_path(lumaful_bdd_event(title)))
   within("[data-guest-list]") { expect(page).to have_no_text(name) }
 end
 

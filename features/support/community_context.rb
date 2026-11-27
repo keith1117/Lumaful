@@ -3,13 +3,27 @@ require "active_support/testing/time_helpers"
 require "rspec/expectations"
 require "uri"
 
+# Cucumber can supply an account while the shared sign-in page is being built.
+module CommunityBddIdentity
+  HEADER = "X-Community-Bdd-Account".freeze
+
+  def current_user
+    account_id = request.headers[HEADER]
+    return User.find(account_id) if account_id.present?
+
+    super if defined?(super)
+  end
+end
+
+if Rails.env.test?
+  ApplicationController.prepend(CommunityBddIdentity)
+  ApplicationController.helper_method(:current_user)
+end
+
 module CommunityBddContext
   PASSWORD = "CampusExample123!".freeze
   ZONE = "America/New_York".freeze
-  RSVP_VALUES = {
-    "going" => 1, "maybe" => 2, "can't go" => 3, "pending" => 4,
-    "waitlisted" => 5, "declined" => 6, "withdrawn" => 7
-  }.freeze
+  RSVP_VALUES = { "going" => 0, "maybe" => 1, "can't go" => 2 }.freeze
 
   include ActiveJob::TestHelper
   include ActiveSupport::Testing::TimeHelpers
@@ -39,10 +53,15 @@ module CommunityBddContext
     )
   end
 
-  def bdd_sign_in(account)
+  def sign_in_lumaful_member(account)
     bdd_sign_out
-    bdd_page(bdd_login_path)
-    bdd_submit_sign_in(account)
+    if Rails.application.routes.url_helpers.respond_to?(:new_user_session_path)
+      bdd_page(bdd_login_path)
+      bdd_submit_sign_in(account)
+    else
+      page.driver.header(CommunityBddIdentity::HEADER, account.id.to_s)
+      @bdd_member = account
+    end
   end
 
   def bdd_submit_sign_in(account)
@@ -57,13 +76,12 @@ module CommunityBddContext
 
   def bdd_sign_out
     Capybara.reset_sessions!
+    page.driver.header(CommunityBddIdentity::HEADER, nil)
     @bdd_member = nil
   end
 
   def bdd_login_path
-    routes = Rails.application.routes.url_helpers
-    expect(routes).to respond_to(:new_user_session_path), "Expected a sign-in route for this scenario."
-    routes.new_user_session_path
+    bdd_path(:new_user_session_path, "/users/sign_in")
   end
 
   def bdd_path(helper, fallback, *arguments)
@@ -84,7 +102,7 @@ module CommunityBddContext
     expect(page.status_code).to eq(200), "Expected #{path} to open (HTTP 200), got HTTP #{page.status_code}."
   end
 
-  def bdd_event(title)
+  def lumaful_bdd_event(title)
     Event.find_by(title: title) || Event.create!(
       title: title,
       user: bdd_account("Event Host"),
@@ -96,20 +114,19 @@ module CommunityBddContext
 
   def bdd_rsvp_status(status)
     key = status.downcase
-    key = "going" if key == "confirmed"
     values = EventRsvp.defined_enums["status"]
     return RSVP_VALUES.fetch(key) if values.nil?
 
-    alternatives = { "going" => %w[confirmed going], "can't go" => %w[cant_go declined], "pending" => %w[pending pending_approval] }
+    alternatives = { "going" => %w[going attending], "can't go" => %w[not_going cant_go] }
     alternatives.fetch(key, [ key ]).find { |name| values.key?(name) } ||
       raise(KeyError, "The RSVP model needs a status for #{status}.")
   end
 
-  def bdd_rsvp(account, event, status)
+  def seed_lumaful_rsvp(account, event, status, admission_state: nil)
     record = EventRsvp.find_or_initialize_by(user: account, event: event)
-    record.status = bdd_rsvp_status(status)
-    record.save!
-    record
+    attributes = { status: bdd_rsvp_status(status) }
+    attributes[:admission_state] = admission_state if admission_state
+    bdd_update(record, **attributes)
   end
 
   def bdd_school(name)
@@ -176,6 +193,7 @@ Before(community_features) do
 end
 
 After(community_features) do
+  bdd_sign_out
   travel_back
   clear_enqueued_jobs
   clear_performed_jobs
