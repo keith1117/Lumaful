@@ -52,7 +52,9 @@ module EventHelpers
                           skip_validation: false)
     event = Event.new(title: title, user_id: host.id, starts_at: starts_at,
                       location: DEFAULT_LOCATION, visibility: visibility)
-    event.ends_at = ends_at || starts_at + 2.hours
+    # ends_at is added by the event management feature; skip it until it exists
+    # so features that only need an event can reach their own steps.
+    event.ends_at = ends_at || starts_at + 2.hours if event.respond_to?(:ends_at=)
     skip_validation ? event.save!(validate: false) : event.save!
     remember_event_snapshot(event)
     event
