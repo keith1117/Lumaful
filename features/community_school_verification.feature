@@ -10,7 +10,7 @@ Feature: School Verification and Community Access
 
     @happy @sv_ac_01 @sv_ac_04
     Scenario Outline: Send one verification email to "<address>"
-      Given I am signed in as "UserA"
+      Given I am signed in to my Lumaful account as "UserA"
       And my school is unverified
       And "campus.test" is an approved domain for "Example University"
       When I request a school verification link for "<address>"
@@ -42,7 +42,7 @@ Feature: School Verification and Community Access
 
     @sad @sv_ac_03
     Scenario Outline: Reject confirmation <link condition>
-      Given I am signed in as "UserA"
+      Given I am signed in to my Lumaful account as "UserA"
       And I have a pending school verification request and an existing community membership
       When I try to confirm my verification link <link condition>
       Then I should be told I can request a new link
@@ -55,7 +55,7 @@ Feature: School Verification and Community Access
 
     @edge @sv_ac_03
     Scenario: A link stops working at its expiration time
-      Given I am signed in as "UserA"
+      Given I am signed in to my Lumaful account as "UserA"
       And I have a pending school verification request and an existing community membership
       When I try to confirm my verification link exactly when it expires
       Then I should be told I can request a new link
@@ -63,7 +63,7 @@ Feature: School Verification and Community Access
 
     @sad @sv_ac_04
     Scenario Outline: Reject the school email address "<address>"
-      Given I am signed in as "UserA"
+      Given I am signed in to my Lumaful account as "UserA"
       And the only approved school domain is "campus.test"
       When I request a school verification link for "<address>"
       Then I should see a validation message for the school email
@@ -79,14 +79,14 @@ Feature: School Verification and Community Access
     @sad @sv_ac_05
     Scenario: A different account cannot confirm a student's link
       Given "UserA" has a valid pending link for their school email
-      And I am signed in as "UserB"
+      And I am signed in to my Lumaful account as "UserB"
       When I try to confirm the verification link issued to "UserA"
       Then I should see a general message that the link is invalid
       And the school verification and memberships of both accounts should be unchanged
 
     @sad @sv_ac_05
     Scenario: A link for an old email cannot confirm a new request
-      Given I am signed in as "UserA"
+      Given I am signed in to my Lumaful account as "UserA"
       And I have an unused verification link for "usera@campus.test"
       And I requested a new verification link for "usera.study@campus.test"
       When I try to confirm the link for the old address
@@ -167,7 +167,7 @@ Feature: School Verification and Community Access
     Scenario Outline: Deny a restricted event when access is "<access>"
       Given I am signed in as "UserA" and my access to "Example University Film Club" is "<access>"
       And "Film Club Screening" is restricted to "Example University Film Club"
-      And a public event "Campus Game Night" exists
+      And there is a public Lumaful event called "Campus Game Night"
       When I open the details URL for "Film Club Screening" directly
       Then the response status should be 403
       And the response should show no restricted event details
@@ -210,9 +210,21 @@ Feature: School Verification and Community Access
 
   Rule: Students can replace a link and finish verification later
 
+    @happy @sv_ac_16 @sv_ac_20
+    Scenario: Finish school verification using a replacement link
+      Given I am signed in as "UserA" with a new account registered with "usera@campus.test"
+      And "campus.test" is an approved domain for "Example University"
+      When I request a school verification link for "usera@campus.test"
+      Then I should receive one email with my verification link
+      When I request another verification link for "usera@campus.test"
+      Then the school settings page should confirm that the email was sent
+      When I confirm with the new link before it expires
+      Then the page should show "School email verified."
+      And my school settings should show "Example University" as verified after I reload them
+
     @edge @sv_ac_16
     Scenario: A new request for the same address replaces the old link
-      Given I am signed in as "UserA"
+      Given I am signed in to my Lumaful account as "UserA"
       And I have a valid verification link for "usera@campus.test"
       And I am allowed to make another request
       When I request another verification link for "usera@campus.test"
@@ -221,10 +233,11 @@ Feature: School Verification and Community Access
       And my school should still be unverified
       When I confirm with the new link before it expires
       Then the page should show "School email verified."
+      And my school settings should show "Example University" as verified after I reload them
 
     @sad @sv_ac_17
     Scenario: A verification link can be confirmed only once
-      Given I am signed in as "UserA"
+      Given I am signed in to my Lumaful account as "UserA"
       And I already used my verification link to confirm my school
       When I try to confirm my school with the same link again
       Then I should see that the link is no longer usable
@@ -244,7 +257,7 @@ Feature: School Verification and Community Access
 
     @edge @sv_ac_19
     Scenario: The request limit protects a link that is still valid
-      Given I am signed in as "UserA"
+      Given I am signed in to my Lumaful account as "UserA"
       And I have reached the configured request limit
       And my last verification link is still valid
       When I try to request another verification link through the API
@@ -256,7 +269,7 @@ Feature: School Verification and Community Access
 
     @edge @sv_ac_19
     Scenario: The school settings page explains when the request limit is reached
-      Given I am signed in as "UserA"
+      Given I am signed in to my Lumaful account as "UserA"
       And I have reached the configured request limit
       And my last verification link is still valid
       When I request another link from my school settings

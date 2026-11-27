@@ -104,7 +104,7 @@ module CommunitySchoolVerification
   end
 
   def community_event(title, community_name)
-    bdd_restrict(bdd_event(title), school_community(community_name))
+    bdd_restrict(lumaful_bdd_event(title), school_community(community_name))
   end
 end
 
@@ -129,7 +129,7 @@ Given("{string} is an approved domain for {string}") do |domain, school|
 end
 
 Given("I am signed in as {string} with a new account registered with {string}") do |name, address|
-  bdd_sign_in bdd_account(name, email: address)
+  sign_in_lumaful_member bdd_account(name, email: address)
 end
 
 Given("I received a valid verification link for my {string} email") do |school|
@@ -138,7 +138,7 @@ Given("I received a valid verification link for my {string} email") do |school|
 end
 
 Given("I already have an RSVP for the public event {string}") do |title|
-  @existing_school_rsvp = bdd_rsvp(@bdd_member, bdd_event(title), "Going")
+  @existing_school_rsvp = seed_lumaful_rsvp(@bdd_member, lumaful_bdd_event(title), "Going")
   @school_rsvp_before = @existing_school_rsvp.attributes
 end
 
@@ -173,7 +173,7 @@ Given("I requested a new verification link for {string}") do |address|
 end
 
 Given("I am signed in as {string} and verified for {string}") do |name, school|
-  bdd_sign_in bdd_verify(bdd_account(name), school: school)
+  sign_in_lumaful_member bdd_verify(bdd_account(name), school: school)
 end
 
 Given("{string} is a community for students verified for {string}") do |name, school|
@@ -188,7 +188,7 @@ end
 Given("I am signed in as {string} and my school status is {string}") do |name, status|
   account = bdd_account(name)
   bdd_verify(account, school: status.delete_prefix("verified for ")) unless status == "unverified"
-  bdd_sign_in(account)
+  sign_in_lumaful_member(account)
 end
 
 Given("{string} is verified for {string}") do |name, school|
@@ -224,7 +224,7 @@ Given("I am signed in as {string} and my access to {string} is {string}") do |na
   else
     raise ArgumentError, "Unknown school access state: #{access}"
   end
-  bdd_sign_in(account)
+  sign_in_lumaful_member(account)
 end
 
 Given("{string} is restricted to {string}") do |title, community|
@@ -337,7 +337,7 @@ When("I open the event list") do
 end
 
 When("I request the JSON event list") do
-  bdd_page(events_path(format: :json))
+  bdd_page("/api/v1/events")
   @json_event_titles = JSON.parse(page.body).map { |event| event.fetch("title") }
 end
 
@@ -348,12 +348,13 @@ end
 When("I open the event list and request its JSON response") do
   bdd_page(events_path)
   @school_list_page = Capybara.string(page.html)
-  bdd_page(events_path(format: :json))
+  bdd_page("/api/v1/events")
   @json_event_titles = JSON.parse(page.body).map { |event| event.fetch("title") }
 end
 
 When("I request the details of {string} from the events API") do |title|
-  visit event_path(Event.find_by!(title: title), format: :json)
+  event = Event.find_by!(title: title)
+  visit "/api/v1/events/#{event.id}"
 end
 
 When("I join {string} again and open {string}") do |community, title|
@@ -364,8 +365,11 @@ end
 
 When("I request another verification link for {string}") do |address|
   @old_school_link = @school_link
+  email_count = school_mail.count
   request_school_link(address)
+  expect(school_mail.count).to eq(email_count + 1)
   @school_link = verification_link_from(school_mail.last)
+  expect(@school_link).not_to eq(@old_school_link)
 end
 
 When("I try to confirm with the first link") do
@@ -404,6 +408,11 @@ Then("the school settings page should confirm that the email was sent") do
   expect(page).to have_text(/verification (?:email|link) (?:was )?sent/i)
 end
 
+Then("I should receive one email with my verification link") do
+  expect(school_mail.size).to eq(1)
+  @school_link = verification_link_from(school_mail.first)
+end
+
 Then("exactly one verification email with a link that expires should go to {string}, ignoring case in the domain") do |address|
   messages = school_mail
   expect(messages.size).to eq(1)
@@ -430,7 +439,7 @@ Then("my school should still be unverified") do
 end
 
 Then("they should show that my school is unverified") do
-  expect(page).to have_text("Unverified")
+  expect(find("[data-school-verification-status]")).to have_text("Unverified", exact: true)
   unverified_school
 end
 
@@ -440,8 +449,8 @@ end
 
 Then(/^my school settings should (?:still )?show "([^"]+)" as verified(?: after I reload them)?$/) do |school|
   bdd_page(school_settings_path)
-  expect(page).to have_text(school)
-  expect(page).to have_text(/\bverified\b/i)
+  expect(find("[data-school-verification-status]")).to have_text("Verified", exact: true)
+  expect(find("[data-verified-school]")).to have_text(school, exact: true)
   expect(@bdd_member.reload.verified_school_id).to eq(bdd_school(school).id)
   expect(@bdd_member.school_verified_at).to be_present
 end
@@ -516,10 +525,10 @@ end
 
 Then("{string} should still see {string} in their joined communities") do |name, community|
   first_account = @bdd_member
-  bdd_sign_in bdd_account(name)
+  sign_in_lumaful_member bdd_account(name)
   bdd_page(my_communities_path)
   expect(page).to have_link(community, exact: true)
-  bdd_sign_in(first_account)
+  sign_in_lumaful_member(first_account)
 end
 
 Then("the page should show {string} in the results") do |title|

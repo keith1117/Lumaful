@@ -1,5 +1,5 @@
-Given("I am signed in as {string}") do |name|
-  bdd_sign_in bdd_account(name)
+Given("I am signed in to my Lumaful account as {string}") do |name|
+  sign_in_lumaful_member bdd_account(name)
 end
 
 Given("I am visiting without signing in") do
@@ -10,8 +10,8 @@ Given("the current time is {string} in New York") do |time|
   travel_to bdd_time(time)
 end
 
-Given("a public event {string} exists") do |title|
-  bdd_event(title)
+Given("there is a public Lumaful event called {string}") do |title|
+  lumaful_bdd_event(title)
 end
 
 When("I open the details URL for {string} directly") do |title|
