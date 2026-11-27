@@ -28,12 +28,12 @@ Given("I have RSVPed {string} to {string}") do |response, title|
 end
 
 Given("I am not school-verified") do
-  current_user_record.update!(school_verified_at: nil)
+  current_user_record.update!(verified_school_id: nil, school_verified_at: nil)
 end
 
 Given("I am school-verified at {string}") do |school_name|
-  current_user_record.update!(school: School.find_or_create_by!(name: school_name),
-                              school_verified_at: Time.current)
+  school = School.find_or_create_by!(name: school_name)
+  current_user_record.update!(verified_school_id: school.id, school_verified_at: Time.current)
 end
 
 # --- Actions -----------------------------------------------------------------

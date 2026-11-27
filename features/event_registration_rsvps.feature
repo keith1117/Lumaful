@@ -40,8 +40,7 @@ Feature: Event registration and RSVPs
   @sad @edge
   Scenario: A visitor must sign in before RSVPing
     When I go to the event page for "Board Game Night"
-    Then I should see "No one has RSVPed yet. Be the first!"
-    When I press "Going"
+    And I press "Going"
     Then I should be asked to sign in
     And I should see "You need to sign in to RSVP."
     And no RSVPs should exist for "Board Game Night"
@@ -76,8 +75,8 @@ Feature: Event registration and RSVPs
   # Story 3: See who else is going
   # ---------------------------------------------------------------------------
 
-  @happy @sad
-  Scenario: Signed-in users see who is going, visitors see only the counts
+  @happy
+  Scenario: Signed-in users see who is going
     Given "alice@example.com" has RSVPed "Going" to "Board Game Night"
     And "bob@example.com" has RSVPed "Going" to "Board Game Night"
     And "carol@example.com" has RSVPed "Maybe" to "Board Game Night"
@@ -87,12 +86,29 @@ Feature: Event registration and RSVPs
     Then I should see "2 Going · 1 Maybe"
     And I should see "Alice"
     And I should see "Bob"
+    And I should not see "Carol"
     And I should not see "Dave"
-    When I sign out
-    And I go to the event page for "Board Game Night"
+
+  @sad
+  Scenario: Visitors see counts without attendee names
+    Given "alice@example.com" has RSVPed "Going" to "Board Game Night"
+    And "bob@example.com" has RSVPed "Going" to "Board Game Night"
+    And "carol@example.com" has RSVPed "Maybe" to "Board Game Night"
+    When I go to the event page for "Board Game Night"
     Then I should see "2 Going · 1 Maybe"
     And I should not see "Alice"
+    And I should not see "Bob"
+    And I should not see "Carol"
     And I should see "Sign in to see who's going"
+
+  @edge
+  Scenario: The guest list shows the empty state when nobody is Going
+    Given "carol@example.com" has RSVPed "Maybe" to "Board Game Night"
+    And I am signed in as "alex@example.com"
+    When I go to the event page for "Board Game Night"
+    Then I should see "0 Going · 1 Maybe"
+    And I should see "No one has RSVPed yet. Be the first!"
+    And I should not see "Carol"
 
   # ---------------------------------------------------------------------------
   # Story 4: RSVP only to events I'm allowed to attend
@@ -112,10 +128,15 @@ Feature: Event registration and RSVPs
       | verification        | message                                         | count |
       | not school-verified | Verify your school email to RSVP to this event. | 0     |
 
-    @edge
+    @happy
     Examples: Verified at the event's school
       | verification             | message       | count |
       | school-verified at "Example University" | You're going! | 1     |
+
+    @edge
+    Examples: Verified at a different school
+      | verification                  | message                                         | count |
+      | school-verified at "Columbia" | Verify your school email to RSVP to this event. | 0     |
 
   @sad
   Scenario: A user without access cannot RSVP to a private event
