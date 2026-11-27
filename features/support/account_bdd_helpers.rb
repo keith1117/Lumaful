@@ -3,7 +3,8 @@
 # receive real passwords; authentication is always performed through the UI.
 module AccountBddHelpers
   BDD_PASSWORD = "CampusPass123!".freeze
-  RSVP_STATUSES = { "attending" => 0, "maybe" => 1, "can't go" => 2 }.freeze
+  # Matches the EventRsvp enum in the RSVP feature (going/maybe/not_going).
+  RSVP_STATUSES = { "Going" => 0, "Maybe" => 1, "Can't Go" => 2 }.freeze
 
   def bdd_user(email, name: "Test User")
     User.find_by!(email: email)

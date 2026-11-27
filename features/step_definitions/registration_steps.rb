@@ -30,12 +30,11 @@ When("I clear the registration field {string}") do |field|
   fill_in field, with: ""
 end
 
-When("I press {string}") do |button|
+# Named "click" rather than "press" so it does not collide with the generic
+# web_steps.rb from the event-creation branch. Content checks reuse the shared
+# `I see {string}` step on main.
+When("I click {string}") do |button|
   click_button button
-end
-
-Then("I should see {string}") do |message|
-  expect(page).to have_content(message)
 end
 
 Then("exactly {int} account should exist for {string}") do |count, email|
@@ -79,9 +78,9 @@ When("I open the event {string}") do |title|
   visit event_path(bdd_event(title))
 end
 
-Then("{string} should have an attending RSVP for {string}") do |email, title|
+Then("{string} should have a Going RSVP for {string}") do |email, title|
   rsvp = bdd_rsvp(title, email)
-  expect(rsvp.read_attribute_before_type_cast(:status)).to eq(AccountBddHelpers::RSVP_STATUSES.fetch("attending"))
+  expect(rsvp.read_attribute_before_type_cast(:status)).to eq(AccountBddHelpers::RSVP_STATUSES.fetch("Going"))
 end
 
 When("I visit the protected dashboard") do
@@ -97,8 +96,8 @@ Then("the account {string} should not have verified school affiliation") do |ema
   expect(User.find_by!(email: email).school_verified_at).to be_nil
 end
 
-Then("I should not see an RSVP button") do
-  expect(page).not_to have_button("RSVP")
+Then("I should not be offered a {string} button") do |label|
+  expect(page).not_to have_button(label)
 end
 
 Then("the event {string} should have no RSVPs") do |title|
