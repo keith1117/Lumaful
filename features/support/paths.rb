@@ -18,7 +18,7 @@ module NavigationHelpers
     when /^the users page$/
       users_path
     when /^the sign ?up page$/
-      new_user_path
+      respond_to?(:new_user_registration_path) ? new_user_registration_path : new_user_path
     else
       raise "Can't find mapping from \"#{page_name}\" to a path.\n" \
             "Add a mapping in #{__FILE__}"
