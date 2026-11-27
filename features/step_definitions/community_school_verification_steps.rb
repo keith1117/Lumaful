@@ -500,7 +500,7 @@ end
 
 Then("my list should show {string} exactly once") do |community|
   expect(page).to have_link(community, exact: true, count: 1)
-  expect(bdd_memberships(@bdd_member).where(community: school_community(community)).count).to eq(1)
+  expect(bdd_memberships(@bdd_member).where(community_id: school_community(community).id).count).to eq(1)
 end
 
 Then(/^my list should not (?:show|contain) "([^"]+)"$/) do |community|
@@ -512,7 +512,7 @@ Then("I should see an explanation of the school requirement") do
 end
 
 Then("the request should create no membership for me in {string}") do |community|
-  memberships = bdd_model("CommunityMembership").where(user: @bdd_member, community: school_community(community))
+  memberships = bdd_model("CommunityMembership").where(user: @bdd_member, community_id: school_community(community).id)
   expect(memberships).to be_empty
 end
 
