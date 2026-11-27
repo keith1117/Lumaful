@@ -97,7 +97,8 @@ Feature: Saved Events
     Scenario: A saved event remains on the list between visits
       Given I am signed in to my Lumaful account as "UserA"
       And I have saved the public event "Campus Game Night"
-      And I have opened my Saved Events list
+      When I open my Saved Events list
+      Then it should show "Campus Game Night" exactly once
       When I reload my Saved Events list
       Then it should show "Campus Game Night" exactly once
       When I leave and open my Saved Events list again
@@ -120,7 +121,8 @@ Feature: Saved Events
     Scenario: A former community member cannot see the saved event
       Given I am signed in to my Lumaful account as "UserA"
       And I have saved the school community event "Film Club Screening" as a member of its community
-      When I leave that community and open my Saved Events list
+      And I am no longer a member of the community for that save
+      When I open my Saved Events list
       Then it should show no title, time, location, or details link for "Film Club Screening"
       When I open the details URL for "Film Club Screening" directly
       Then the response status should be 403
@@ -130,6 +132,8 @@ Feature: Saved Events
     Scenario: Regaining access brings back the original save
       Given I am signed in to my Lumaful account as "UserA"
       And I have saved the school community event "Film Club Screening" as a member of its community
+      When I open my Saved Events list
+      Then it should show "Film Club Screening" exactly once
       When I leave that community and open my Saved Events list
       Then it should show no title, time, location, or details link for "Film Club Screening"
       And my original save for "Film Club Screening" should still be the only saved record

@@ -109,13 +109,8 @@ Given("only {string} has saved the public event {string}") do |name, title|
   expect(saved_entries.where(event: event).pluck(:user_id)).to eq([ owner.id ])
 end
 
-Given("I have opened my Saved Events list") do
-  open_saved_list
-end
-
 Given("I have no saved events") do
-  model = "SavedEvent".safe_constantize
-  expect(model.where(user: @bdd_member)).to be_empty if model&.table_exists?
+  expect(saved_entries.where(user: @bdd_member)).to be_empty
 end
 
 Given("I have only saves for events I cannot view") do
@@ -127,6 +122,10 @@ Given("I have saved the school community event {string} as a member of its commu
   fixture_community_access
   bdd_restrict(lumaful_bdd_event(title), test_community)
   save_fixture(title)
+end
+
+Given("I am no longer a member of the community for that save") do
+  remove_membership_fixture(@bdd_member, test_community)
 end
 
 Given("I have saved the public events {string} and {string}") do |first, second|
@@ -239,8 +238,7 @@ Then("it should show {string} exactly once") do |title|
 end
 
 Then("the request should create no saved entry for {string}") do |title|
-  model = "SavedEvent".safe_constantize
-  expect(model.where(event: lumaful_bdd_event(title))).to be_empty if model&.table_exists?
+  expect(saved_entries.where(event: Event.find_by!(title: title))).to be_empty
 end
 
 Then("my save for {string} should be {string}") do |title, state|
