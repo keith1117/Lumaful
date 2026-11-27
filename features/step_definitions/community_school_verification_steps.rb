@@ -101,7 +101,9 @@ module CommunitySchoolVerification
   end
 
   def community_event(title, community_name)
-    bdd_restrict(lumaful_bdd_event(title), school_community(community_name))
+    event = bdd_restrict(lumaful_bdd_event(title), school_community(community_name))
+    bdd_update(event, starts_at: bdd_time("April 9, 2027 at 7:00 PM"),
+      location: "Example University Screening Room", description: "A screening reserved for the film club.")
   end
 end
 
@@ -333,7 +335,7 @@ end
 
 When("I request the JSON event list") do
   bdd_page("/api/v1/events")
-  @json_event_titles = JSON.parse(page.body).map { |event| event.fetch("title") }
+  @json_event_rows = JSON.parse(page.body)
 end
 
 When("I open the details for {string}") do |title|
@@ -344,7 +346,7 @@ When("I open the event list and request its JSON response") do
   bdd_page(events_path)
   @school_list_page = Capybara.string(page.html)
   bdd_page("/api/v1/events")
-  @json_event_titles = JSON.parse(page.body).map { |event| event.fetch("title") }
+  @json_event_rows = JSON.parse(page.body)
 end
 
 When("I request the details of {string} from the events API") do |title|
@@ -527,11 +529,13 @@ Then("{string} should still see {string} in their joined communities") do |name,
 end
 
 Then("the page should show {string} in the results") do |title|
-  expect(page).to have_link(title, exact: true)
+  event = Event.find_by!(title: title)
+  expect(page).to have_text(title)
+  expect(page).to have_link(href: event_path(event))
 end
 
 Then("the results should include {string}") do |title|
-  expect(@json_event_titles).to include(title)
+  expect(@json_event_rows).to include(a_hash_including("title" => title))
 end
 
 Then("I should see these event details") do |table|
@@ -540,12 +544,15 @@ end
 
 Then("both results should show {string}") do |title|
   expect(@school_list_page).to have_text(title)
-  expect(@json_event_titles).to include(title)
+  expect(@json_event_rows).to include(a_hash_including("title" => title))
 end
 
 Then("neither result should show {string}") do |title|
-  expect(@school_list_page).to have_no_text(title)
-  expect(@json_event_titles).not_to include(title)
+  event = Event.find_by!(title: title)
+  bdd_expect_hidden(@school_list_page, event)
+  identifiers = @json_event_rows.map { |row| row["id"].to_s }
+  expect(identifiers).not_to include(event.id.to_s)
+  expect(@json_event_rows).not_to include(a_hash_including("title" => title))
 end
 
 Then(/^I should see that the (?:first )?link is no longer usable$/) do
