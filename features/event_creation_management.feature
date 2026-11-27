@@ -63,6 +63,8 @@ Feature: Event creation and management
     When I go to "the new event page"
     Then I should see "You've reached the <plan> plan's limit of <limit> active events."
     And I should not see a "Create Event" button
+    When I submit a valid event creation request for "Extra Event"
+    Then I should see "You've reached the <plan> plan's limit of <limit> active events."
     And I should still host <limit> events
 
     Examples:

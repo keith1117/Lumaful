@@ -76,6 +76,16 @@ When("I fill in the event form with valid details for {string}") do |title|
   fill_in_valid_event_form(title)
 end
 
+When("I submit a valid event creation request for {string}") do |title|
+  starts_at = 3.days.from_now
+  page.driver.submit :post, events_path, {
+    event: {
+      title: title, location: EventHelpers::DEFAULT_LOCATION, visibility: "public",
+      starts_at: datetime_field_value(starts_at), ends_at: datetime_field_value(starts_at + 2.hours)
+    }
+  }
+end
+
 # --- Canceling -------------------------------------------------------------
 
 # Sends the cancel request without using the page's button, the way a user
