@@ -3,7 +3,18 @@ Given("another member hosts {string} {int} days from now") do |title, day|
 end
 
 Given("another member's event {string} ended {int} days ago") do |title, days|
-  dashboard_event(title, day: -days)
+  ended_at = days.days.ago
+  visibility = Event.respond_to?(:visibilities) ? "public" : DashboardBddFixtures::VISIBILITIES.fetch("public")
+  event = Event.new(
+    title: title,
+    user: dashboard_member("Morgan Host"),
+    starts_at: ended_at - 2.hours,
+    location: "Campus Center",
+    visibility: visibility
+  )
+  event.ends_at = ended_at if event.has_attribute?(:ends_at)
+  # This fixture represents an event that was scheduled before it took place.
+  event.save!(validate: false)
 end
 
 Given("a different attendee responds {string} to {string}") do |response, title|
