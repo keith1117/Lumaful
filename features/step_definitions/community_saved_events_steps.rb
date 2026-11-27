@@ -211,14 +211,14 @@ end
 When("I leave that community and open my Saved Events list") do
   bdd_request(:delete, "/communities/#{test_community.id}/membership")
   expect(page.status_code).to be_between(200, 399)
-  expect(bdd_memberships(@bdd_member).where(community: test_community)).to be_empty
+  expect(bdd_memberships(@bdd_member).where(community_id: test_community.id)).to be_empty
   open_saved_list
 end
 
 When("I join the community again and open my Saved Events list") do
   bdd_request(:post, "/communities/#{test_community.id}/join")
   expect(page.status_code).to be_between(200, 399)
-  expect(bdd_memberships(@bdd_member).where(community: test_community).count).to eq(1)
+  expect(bdd_memberships(@bdd_member).where(community_id: test_community.id).count).to eq(1)
   open_saved_list
 end
 
