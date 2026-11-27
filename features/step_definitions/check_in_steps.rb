@@ -11,13 +11,11 @@ Given("the event {string} has these Going RSVPs:") do |title, table|
 end
 
 Given("I am signed in as the host {string}") do |email|
-  bdd_sign_in(email)
-  expect(page).to have_content("Signed in successfully.")
+  sign_in_for_check_in(email)
 end
 
 Given("I am signed in as the attendee {string}") do |email|
-  bdd_sign_in(email)
-  expect(page).to have_content("Signed in successfully.")
+  sign_in_for_check_in(email)
 end
 
 When("I open check-in for {string}") do |title|
@@ -127,11 +125,7 @@ When("the host {string} submits two simultaneous check-ins for {string} to {stri
   rsvp_id = bdd_rsvp(title, email).id
   sessions = Array.new(2) do
     browser = Capybara::Session.new(:rack_test, Capybara.app)
-    browser.visit "/users/sign_in"
-    browser.fill_in "Email", with: host
-    browser.fill_in "Password", with: AccountBddHelpers::BDD_PASSWORD
-    browser.click_button "Log in"
-    expect(browser).to have_content("Signed in successfully.")
+    sign_in_for_check_in(host, browser: browser)
     browser
   end
   ready = Queue.new
