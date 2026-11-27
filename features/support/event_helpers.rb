@@ -77,11 +77,19 @@ module EventHelpers
     time.strftime("%Y-%m-%dT%H:%M")
   end
 
-  def fill_in_valid_event_form(title)
+  def fill_in_valid_event_form(title, allow_scaffold: false)
     fill_in "Title", with: title
     fill_in "Starts at", with: datetime_field_value(3.days.from_now)
     fill_in "Location", with: DEFAULT_LOCATION
-    select "Public", from: "Visibility"
+    if allow_scaffold && page.has_field?("Visibility", type: "number", wait: 0)
+      fill_in "Visibility", with: 0
+      fill_in "User", with: current_user_record.id
+    else
+      select "Public", from: "Visibility"
+    end
+    if allow_scaffold && page.has_field?("Ends at", wait: 0)
+      fill_in "Ends at", with: datetime_field_value(3.days.from_now + 2.hours)
+    end
   end
 end
 

@@ -5,6 +5,7 @@
 EVENT_MAP_SELECTOR = %([data-controller~="map"][data-map-latitude-value]).freeze
 EVENTS_MAP_SELECTOR = %([data-controller~="map"][data-map-pins-value]).freeze
 COORDINATE_TOLERANCE = 0.0001
+MAP_VISIBILITIES = { "public" => 0, "private" => 1, "school_only" => 2 }.freeze
 
 # --- Mapbox ------------------------------------------------------------------
 
@@ -26,18 +27,64 @@ Then("Mapbox should not have been asked to geocode anything") do
   expect(a_request(:get, MapboxStubs::FORWARD_GEOCODE_URL)).not_to have_been_made
 end
 
+Then("Mapbox should have been asked to geocode {string}") do |address|
+  request = a_request(:get, MapboxStubs::FORWARD_GEOCODE_URL).with(query: hash_including("q" => address))
+  expect(request).to have_been_made.once
+end
+
 # --- Setting up events -------------------------------------------------------
 
+Given("I am signed in to manage event maps as {string}") do |email|
+  if Rails.application.routes.url_helpers.respond_to?(:new_user_session_path)
+    sign_in_through_ui(email)
+  else
+    @current_user = find_or_create_user(email)
+    page.driver.header("X-Dashboard-Bdd-Member", @current_user.id.to_s)
+  end
+end
+
+When("I switch to the map as a visitor") do
+  Capybara.reset_sessions!
+end
+
+def create_map_event(title, visibility: "public", **attributes)
+  visibility_name = visibility.tr("-", "_")
+  visibility_value = Event.respond_to?(:visibilities) ? visibility_name : MAP_VISIBILITIES.fetch(visibility_name)
+  create_hosted_event(current_user_record, title: title, visibility: visibility_value, **attributes)
+end
+
 Given("I have created a(n) {word} event {string} at {string}") do |visibility, title, address|
-  create_hosted_event(current_user_record, title: title, visibility: visibility, location: address)
+  create_map_event(title, visibility: visibility, location: address)
+end
+
+Given("I have created a(n) {word} event {string} with map coordinates {float}, {float}") do |visibility, title, lat, lng|
+  event = create_map_event(title, visibility: visibility)
+  event.update_columns(latitude: lat, longitude: lng)
 end
 
 Given("I have created an event {string} that is online") do |title|
-  create_hosted_event(current_user_record, title: title, online: true)
+  create_map_event(title, online: true)
 end
 
-Given("I have created an event {string} that has been canceled") do |title|
-  create_hosted_event(current_user_record, title: title).cancel!
+Given("I have created an in-person event {string} without venue details") do |title|
+  event = create_map_event(title)
+  event.update_columns(location: nil, latitude: nil, longitude: nil)
+end
+
+Given("I have created a canceled event {string} with map coordinates") do |title|
+  status = Event.respond_to?(:statuses) ? :canceled : 1
+  event = create_map_event(title, status: status, canceled_at: Time.current)
+  event.update_columns(latitude: 40.7295, longitude: -73.9972)
+end
+
+Given("I have created a past event {string} with map coordinates") do |title|
+  ends_at = 2.days.ago
+  event = create_map_event(title, starts_at: ends_at - 2.hours, ends_at: ends_at, skip_validation: true)
+  event.update_columns(latitude: 40.7290, longitude: -73.9985)
+end
+
+When("I fill in the map event form with valid details for {string}") do |title|
+  fill_in_valid_event_form(title, allow_scaffold: true)
 end
 
 # --- A single event's map and directions ---------------------------------------
@@ -46,6 +93,12 @@ Then("the event map should show a pin at {float}, {float}") do |latitude, longit
   map = find(EVENT_MAP_SELECTOR)
   expect(map["data-map-latitude-value"].to_f).to be_within(COORDINATE_TOLERANCE).of(latitude)
   expect(map["data-map-longitude-value"].to_f).to be_within(COORDINATE_TOLERANCE).of(longitude)
+end
+
+Then("the saved coordinates for {string} should be {float}, {float}") do |title, latitude, longitude|
+  event = event_titled(title)
+  expect(event.latitude).to be_within(COORDINATE_TOLERANCE).of(latitude)
+  expect(event.longitude).to be_within(COORDINATE_TOLERANCE).of(longitude)
 end
 
 Then("I should not see an event map") do
