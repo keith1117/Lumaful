@@ -13,6 +13,14 @@ When("I press {string}") do |button|
   click_button button
 end
 
+When("I follow {string}") do |link|
+  click_link link
+end
+
+When("I check {string}") do |checkbox|
+  check checkbox
+end
+
 When("I attach the file {string} to {string}") do |file_name, field|
   attach_file field, generated_upload_path(file_name)
 end
