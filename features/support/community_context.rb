@@ -2,24 +2,8 @@ require "active_job/test_helper"
 require "active_support/testing/time_helpers"
 require "rspec/expectations"
 require "uri"
+require_relative "community_bdd_identity"
 require_relative "community_fixture_data"
-
-# Cucumber can supply an account while the shared sign-in page is being built.
-module CommunityBddIdentity
-  HEADER = "X-Community-Bdd-Account".freeze
-
-  def current_user
-    account_id = request.headers[HEADER]
-    return User.find(account_id) if account_id.present?
-
-    super if defined?(super)
-  end
-end
-
-if Rails.env.test?
-  ApplicationController.prepend(CommunityBddIdentity)
-  ApplicationController.helper_method(:current_user)
-end
 
 module CommunityBddContext
   PASSWORD = "CampusExample123!".freeze
