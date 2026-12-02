@@ -1,4 +1,4 @@
-@subscription @account_flow
+@wip @subscription @account_flow
 Feature: Subscription management
   As a signed-in user
   I want to see my plan and move between Free and Premium

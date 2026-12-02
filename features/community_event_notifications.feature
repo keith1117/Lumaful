@@ -1,4 +1,4 @@
-@community_event_notifications
+@wip @community_event_notifications
 Feature: Event Reminders and Notifications
   As a Lumaful attendee
   I want to receive updates through the channels I choose

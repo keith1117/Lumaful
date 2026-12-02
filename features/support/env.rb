@@ -5,6 +5,9 @@
 # files.
 
 
+# Start coverage before the app boots (settings live in .simplecov).
+require "simplecov"
+SimpleCov.start { command_name "Cucumber" }
 require 'cucumber/rails'
 
 # By default, any exception happening in your Rails application will bubble up

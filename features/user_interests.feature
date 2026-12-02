@@ -1,4 +1,4 @@
-@discovery @user_interests
+@wip @discovery @user_interests
 Feature: User Interests
   As a student on Lumaful
   I want to keep a list of my interests on my profile

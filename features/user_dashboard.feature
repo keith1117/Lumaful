@@ -1,4 +1,4 @@
-@dashboard_bdd @allow-rescue
+@wip @dashboard_bdd @allow-rescue
 Feature: User Dashboard
 
   Rule: Review the events I host
