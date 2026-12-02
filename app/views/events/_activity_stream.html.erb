@@ -1,0 +1,13 @@
+<section id="event-activity-stream">
+  <h2>Activity</h2>
+  <% if activities.empty? %>
+    <p>No activity yet.</p>
+  <% else %>
+    <% activities.each do |activity| %>
+      <article data-activity-entry data-activity-kind="<%= activity.activity_kind %>">
+        <span><%= activity.activity_kind.humanize %></span>
+        <p data-activity-body><%= activity.body %></p>
+      </article>
+    <% end %>
+  <% end %>
+</section>

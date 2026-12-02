@@ -1,12 +1,12 @@
 Given("{string} has these recorded entries:") do |title, table|
   event = Event.find_by!(title: title)
   table.hashes.each do |row|
-    post = event.event_posts.create!(
+    event.event_posts.create!(
       user: dashboard_member(row.fetch("actor")),
       body: row.fetch("text"),
+      activity_kind: row.fetch("kind"),
       created_at: row.fetch("minutes ago").to_i.minutes.ago
     )
-    DashboardBddActivityKind.set(post, row.fetch("kind"))
   end
 end
 

@@ -3,20 +3,7 @@
 <%= render @event %>
 
 <% if @event.visibility == 0 %>
-  <% activities = @event.event_posts.order(created_at: :desc, id: :desc).to_a %>
-  <section id="event-activity-stream">
-    <h2>Activity</h2>
-    <% if activities.empty? %>
-      <p>No activity yet.</p>
-    <% else %>
-      <% activities.each do |activity| %>
-        <article data-activity-entry data-activity-kind="<%= activity.activity_kind %>">
-          <span><%= activity.activity_kind.humanize %></span>
-          <p data-activity-body><%= activity.body %></p>
-        </article>
-      <% end %>
-    <% end %>
-  </section>
+  <%= render "activity_stream", activities: @event.activity_entries.to_a %>
 <% end %>
 
 <div>
