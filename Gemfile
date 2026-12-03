@@ -52,6 +52,12 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+
+  # Unit, model, and request specs [https://github.com/rspec/rspec-rails]
+  gem "rspec-rails", "~> 8.0"
+
+  # Test data factories [https://github.com/thoughtbot/factory_bot_rails]
+  gem "factory_bot_rails"
 end
 
 group :development do
@@ -69,4 +75,10 @@ group :test do
   gem "database_cleaner-active_record"
   gem "rspec-expectations", require: false
   gem "webmock", require: false
+
+  # Line coverage report for RSpec and Cucumber [https://github.com/simplecov-ruby/simplecov]
+  gem "simplecov", require: false
+
+  # One-line matchers for validations and associations [https://github.com/thoughtbot/shoulda-matchers]
+  gem "shoulda-matchers"
 end

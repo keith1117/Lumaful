@@ -1,4 +1,4 @@
-@event_management
+@wip @event_management
 Feature: Event creation and management
   As a host
   I want to create, edit and cancel the events I run

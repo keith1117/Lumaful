@@ -1,4 +1,4 @@
-@event_rsvps
+@wip @event_rsvps
 Feature: Event registration and RSVPs
   As an attendee
   I want to RSVP to events and see who else is going

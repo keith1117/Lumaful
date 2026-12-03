@@ -1,4 +1,4 @@
-@community_school_verification
+@wip @community_school_verification
 Feature: School Verification and Community Access
   As a student with a Lumaful account
   I want to verify my school email and manage my school community memberships

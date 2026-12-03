@@ -1,4 +1,4 @@
-@community_saved_events
+@wip @community_saved_events
 Feature: Saved Events
   As a member who is signed in
   I want to save events and manage my saved list

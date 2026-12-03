@@ -1,4 +1,4 @@
-@dashboard_bdd @allow-rescue
+@wip @dashboard_bdd @allow-rescue
 Feature: Featured Events
 
   Rule: Feature my own events

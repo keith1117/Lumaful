@@ -8,11 +8,12 @@
 DISCOVERY_RSVP_STATUSES = { "Going" => 0, "Maybe" => 1, "Can't Go" => 2 }.freeze
 
 def discovery_rsvp(user, title, label = "Going")
-  status = if EventRsvp.respond_to?(:statuses)
-             label.parameterize(separator: "_").sub("can_t", "not")
-           else
-             DISCOVERY_RSVP_STATUSES.fetch(label)
-           end
+  status =
+    if EventRsvp.respond_to?(:statuses)
+      label.parameterize(separator: "_").sub("can_t", "not")
+    else
+      DISCOVERY_RSVP_STATUSES.fetch(label)
+    end
   EventRsvp.create!(user: user, event: discovery_find_event(title), status: status)
 end
 
