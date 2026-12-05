@@ -40,7 +40,7 @@ class EventAttendance
       next unless rsvp.status == EventRsvp::GOING && %w[ pending waitlisted ].include?(rsvp.admission_state) && room_available?
       next unless Event.visible_to(rsvp.user).exists?(@event.id)
 
-      rsvp.update!(admission_state: "confirmed", confirmed_at: Time.current)
+      confirm(rsvp)
       :confirmed
     end
     EventNotificationJob.confirm_attendance(rsvp) if result == :confirmed
@@ -76,7 +76,11 @@ class EventAttendance
     candidate = @event.event_rsvps.going.where(admission_state: "waitlisted").includes(:user).order(:created_at, :id).find do |rsvp|
       Event.visible_to(rsvp.user).exists?(@event.id)
     end
-    candidate&.update!(admission_state: "confirmed", confirmed_at: Time.current)
-    candidate
+    confirm(candidate) if candidate
+  end
+
+  def confirm(rsvp)
+    rsvp.update!(admission_state: "confirmed", confirmed_at: Time.current)
+    rsvp
   end
 end

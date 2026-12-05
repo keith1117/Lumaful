@@ -74,14 +74,14 @@ class EventRsvpsController < ApplicationController
       status = EventRsvp.response_status(event_rsvp_params[:status])
       if status && event && event.user_id != current_user.id && Event.visible_to(current_user).exists?(event.id)
         saved = EventAttendance.new(event).respond(current_user, status)
-        if saved
-          @event_rsvp = saved
-          return true
-        end
+      end
+      unless saved
+        @event_rsvp.errors.add(:base, "Choose a valid response for an event that accepts RSVPs.")
+        return false
       end
 
-      @event_rsvp.errors.add(:base, "Choose a valid response for an event that accepts RSVPs.")
-      false
+      @event_rsvp = saved
+      true
     end
 
     # Only allow a list of trusted parameters through.
