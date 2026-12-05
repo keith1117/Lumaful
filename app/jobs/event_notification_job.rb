@@ -26,21 +26,23 @@ class EventNotificationJob < ApplicationJob
     body = EventNotificationMessage.body(notification_type, event_details || EventNotificationMessage.details(event), changes)
     return unless body
 
-    User.where(id: recipient_ids).find_each do |member|
-      notification = member.notifications.find_or_initialize_by(event: event,
-        notification_type: notification_type, source_key: job_id)
-      next unless notification.eligible_for_delivery?
+    identity = { event: event, notification_type: notification_type, source_key: job_id }
+    User.where(id: recipient_ids).find_each { |member| notify_member(member, identity, body) }
+  end
 
-      preferences = NotificationPreference.for(member)
-      channels = NotificationPreference::CHANNEL_LABELS.keys.select { |channel| preferences.channel_available?(channel) }
-      next if channels.empty?
+  private
 
-      notification = member.notifications.find_or_create_by!(event: event,
-        notification_type: notification_type, source_key: job_id) { |entry| entry.body = body }
-      channels.each do |channel|
-        delivery = notification.deliveries.find_or_create_by!(channel: channel)
-        NotificationDeliveryJob.perform_later(delivery.id) if delivery.ready_for_attempt? || delivery.uncertain_sms?
-      end
+  def notify_member(member, identity, body)
+    return unless Notification.new(user: member, **identity).eligible_for_delivery?
+
+    preferences = NotificationPreference.for(member)
+    channels = NotificationPreference::CHANNEL_LABELS.keys.select { |channel| preferences.channel_available?(channel) }
+    return if channels.empty?
+
+    notification = member.notifications.find_or_create_by!(identity) { |entry| entry.body = body }
+    channels.each do |channel|
+      delivery = notification.deliveries.find_or_create_by!(channel: channel)
+      NotificationDeliveryJob.perform_later(delivery.id) if delivery.ready_for_attempt? || delivery.uncertain_sms?
     end
   end
 end
