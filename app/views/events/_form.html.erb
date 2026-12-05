@@ -32,6 +32,11 @@
   </div>
 
   <div>
+    <%= form.check_box :online %>
+    <%= form.label :online, "Online event" %>
+  </div>
+
+  <div>
     <%= form.label :visibility, style: "display: block" %>
     <%= form.number_field :visibility %>
   </div>

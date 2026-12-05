@@ -2,4 +2,28 @@ class Event < ApplicationRecord
   belongs_to :user
   has_many :event_rsvps, dependent: :destroy
   has_many :event_posts, dependent: :destroy
+
+  # Result of the last geocoding attempt (:found, :not_found or :error), so the
+  # controller can warn the host. Not stored in the database.
+  attr_reader :geocode_result
+
+  before_save :geocode_location, if: -> { will_save_change_to_location? || will_save_change_to_online? }
+
+  def mappable?
+    !online? && latitude.present? && longitude.present?
+  end
+
+  private
+
+  def geocode_location
+    if online?
+      self.latitude = self.longitude = nil
+      return
+    end
+
+    result = MapboxGeocoder.geocode(location)
+    @geocode_result = result.status
+    self.latitude = result.latitude
+    self.longitude = result.longitude
+  end
 end

@@ -1,0 +1,23 @@
+<section id="event-location">
+  <h2>Location</h2>
+
+  <% if event.online? %>
+    <p>Online event</p>
+  <% else %>
+    <% if event.location.present? %>
+      <p><%= event.location %></p>
+    <% end %>
+
+    <% if event.mappable? %>
+      <%= tag.div class: "event-map", style: "height: 300px",
+            data: { controller: "map", map_token_value: MapboxGeocoder.access_token,
+                    map_latitude_value: event.latitude.to_f, map_longitude_value: event.longitude.to_f } %>
+    <% end %>
+
+    <% if (url = directions_url(event)) %>
+      <%= link_to "Get Directions", url, target: "_blank", rel: "noopener" %>
+    <% else %>
+      <p>Venue address unavailable.</p>
+    <% end %>
+  <% end %>
+</section>

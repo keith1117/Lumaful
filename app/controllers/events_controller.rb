@@ -25,7 +25,7 @@ class EventsController < ApplicationController
 
     respond_to do |format|
       if @event.save
-        format.html { redirect_to @event, notice: "Event was successfully created." }
+        format.html { redirect_to @event, notice: "Event was successfully created.", alert: geocode_alert }
         format.json { render :show, status: :created, location: @event }
       else
         format.html { render :new, status: :unprocessable_content }
@@ -38,7 +38,7 @@ class EventsController < ApplicationController
   def update
     respond_to do |format|
       if @event.update(event_params)
-        format.html { redirect_to @event, notice: "Event was successfully updated.", status: :see_other }
+        format.html { redirect_to @event, notice: "Event was successfully updated.", alert: geocode_alert, status: :see_other }
         format.json { render :show, status: :ok, location: @event }
       else
         format.html { render :edit, status: :unprocessable_content }
@@ -65,6 +65,10 @@ class EventsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def event_params
-      params.expect(event: [ :title, :user_id, :starts_at, :location, :visibility ])
+      params.expect(event: [ :title, :user_id, :starts_at, :location, :visibility, :online ])
+    end
+
+    def geocode_alert
+      "We couldn't find that address on the map. Check the address and try again." if @event.geocode_result == :not_found
     end
 end

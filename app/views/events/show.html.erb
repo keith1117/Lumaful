@@ -1,6 +1,9 @@
 <p style="color: green"><%= notice %></p>
+<p style="color: red"><%= alert %></p>
 
 <%= render @event %>
+
+<%= render "location", event: @event %>
 
 <div>
   <%= link_to "Edit this event", edit_event_path(@event) %> |
