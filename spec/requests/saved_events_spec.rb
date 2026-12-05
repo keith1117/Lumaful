@@ -58,6 +58,31 @@ RSpec.describe "Saving events", type: :request do
     expect(SavedEvent.where(event: event).pluck(:user_id)).to match_array([ member.id, other_member.id ])
   end
 
+  it "keeps the existing RSVP and number of open spots when saving" do
+    event.update!(capacity: 5)
+    rsvp = event.event_rsvps.create!(user: member, status: 0, admission_state: "confirmed")
+    log_in(member)
+
+    expect { post save_path }.not_to change { rsvp.reload.attributes }
+    expect(response).to redirect_to(event_path(event))
+    occupied_spots = event.event_rsvps.where(status: 0, admission_state: "confirmed").count
+    expect(event.reload.capacity - occupied_spots).to eq(4)
+  end
+
+  it "leaves a member who only saves off the event guest list" do
+    event.event_rsvps.create!(user: other_member, status: 0, admission_state: "confirmed")
+    log_in(member)
+
+    expect { post save_path }.not_to change(EventRsvp, :count)
+    expect(response).to redirect_to(event_path(event))
+    follow_redirect!
+
+    guest_list = Nokogiri::HTML(response.body).at_css("[data-guest-list]")
+    expect(guest_list).to be_present
+    expect(guest_list.text).to include(other_member.name)
+    expect(guest_list.text).not_to include(member.name)
+  end
+
   context "with a school community event" do
     let(:school) { School.create!(name: "Example University") }
     let(:community) { Community.create!(school: school, name: "Film Club") }
