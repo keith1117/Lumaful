@@ -1,6 +1,11 @@
 Rails.application.routes.draw do
   devise_for :users, only: :sessions
 
+  resource :school_verification, only: %i[ new create ] do
+    get :confirm, action: :confirmation
+    post :confirm, as: :submit_confirmation
+  end
+
   resources :event_posts
   resources :event_rsvps
   resources :events do

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_034116) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_034804) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -79,10 +79,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_034116) do
     t.index ["user_id", "event_id"], name: "index_saved_events_on_user_id_and_event_id", unique: true
   end
 
+  create_table "school_verification_requests", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "email", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "used_at"
+    t.datetime "replaced_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "created_at"], name: "index_school_verification_requests_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_school_verification_requests_on_pending_user", unique: true, where: "((used_at IS NULL) AND (replaced_at IS NULL))"
+  end
+
   create_table "schools", force: :cascade do |t|
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_schools_on_name", unique: true
   end
 
   create_table "users", force: :cascade do |t|
@@ -93,6 +106,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_034116) do
     t.string "encrypted_password", default: "", null: false
     t.bigint "verified_school_id"
     t.datetime "school_verified_at"
+    t.string "verified_school_email"
     t.index ["verified_school_id"], name: "index_users_on_verified_school_id"
   end
 
@@ -107,5 +121,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_034116) do
   add_foreign_key "events", "users"
   add_foreign_key "saved_events", "events"
   add_foreign_key "saved_events", "users"
+  add_foreign_key "school_verification_requests", "users"
   add_foreign_key "users", "schools", column: "verified_school_id"
 end
