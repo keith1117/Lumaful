@@ -15,10 +15,13 @@ RSpec.describe "Saving events", type: :request do
   end
   let(:save_path) { "/events/#{event.id}/saved_event" }
 
-  it "creates a saved event for the member who is signed in" do
-    post "/users/sign_in", params: { user: { email: member.email, password: password } }
+  def log_in(account)
+    post user_session_path, params: { user: { email: account.email, password: password } }
     expect(response).to have_http_status(:redirect)
+  end
 
+  it "creates a saved event for the member who is signed in" do
+    log_in(member)
     expect { post save_path }.to change { SavedEvent.where(user: member, event: event).count }.by(1)
     expect(response).to redirect_to(event_path(event))
     follow_redirect!
@@ -35,5 +38,57 @@ RSpec.describe "Saving events", type: :request do
     follow_redirect!
     expect(response).to have_http_status(:ok)
     expect(response.body).to include('name="user[email]"')
+  end
+
+  context "with a school community event" do
+    let(:school) { School.create!(name: "Example University") }
+    let(:community) { Community.create!(school: school, name: "Film Club") }
+    let(:school_event) do
+      event.update!(title: "Film Club Screening", community: community, visibility: 2)
+      event
+    end
+
+    it "denies saving and viewing for a verified student without membership" do
+      member.update!(verified_school: school, school_verified_at: Time.current)
+      log_in(member)
+
+      expect { post event_saved_event_path(school_event) }.not_to change(SavedEvent, :count)
+      expect(response).to have_http_status(:forbidden)
+      expect(response.body).not_to include(school_event.title, school_event.location)
+
+      get event_path(school_event)
+      expect(response).to have_http_status(:forbidden)
+      expect(response.body).not_to include(school_event.title)
+
+      get events_path(format: :json)
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to include(school_event.title)
+    end
+
+    it "denies saving for a member verified at a different school" do
+      member.update!(verified_school: School.create!(name: "Example College"), school_verified_at: Time.current)
+      community.community_memberships.create!(user: member, status: "active")
+      log_in(member)
+
+      expect { post event_saved_event_path(school_event) }.not_to change(SavedEvent, :count)
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "lets a verified student with active membership view and save the event" do
+      member.update!(verified_school: school, school_verified_at: Time.current)
+      community.community_memberships.create!(user: member, status: "active")
+      log_in(member)
+
+      get event_path(school_event)
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Save event")
+
+      expect { post event_saved_event_path(school_event) }.to change(member.saved_events, :count).by(1)
+      expect(response).to redirect_to(event_path(school_event))
+
+      get saved_events_path
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(school_event.title)
+    end
   end
 end
