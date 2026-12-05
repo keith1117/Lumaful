@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_034900) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_040338) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -71,6 +71,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_034900) do
     t.index ["user_id"], name: "index_events_on_user_id"
   end
 
+  create_table "notification_preferences", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.jsonb "channels", default: ["in_app"], null: false
+    t.boolean "reminders_enabled", default: true, null: false
+    t.boolean "sms_consent", default: false, null: false
+    t.string "email_address"
+    t.string "phone_number"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_notification_preferences_on_user_id", unique: true
+  end
+
   create_table "saved_events", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "event_id", null: false
@@ -108,6 +120,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_034900) do
     t.bigint "verified_school_id"
     t.datetime "school_verified_at"
     t.string "verified_school_email"
+    t.string "phone_number"
     t.index ["verified_school_id"], name: "index_users_on_verified_school_id"
   end
 
@@ -120,6 +133,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_034900) do
   add_foreign_key "event_rsvps", "users"
   add_foreign_key "events", "communities"
   add_foreign_key "events", "users"
+  add_foreign_key "notification_preferences", "users"
   add_foreign_key "saved_events", "events"
   add_foreign_key "saved_events", "users"
   add_foreign_key "school_verification_requests", "users"
