@@ -1,0 +1,5 @@
+<h1><%= @community.name %></h1>
+<p><%= @community.school.name %></p>
+
+<%= button_to "Join community", community_join_path(@community, format: :html) %>
+<%= link_to "School communities", communities_path %>

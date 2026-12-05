@@ -9,6 +9,11 @@ Rails.application.routes.draw do
   scope "/api/v1", as: :api_v1, defaults: { format: :json } do
     post "school_verification/request_link", to: "school_verifications#create", as: :school_verification_request_link
     post "school_verification/confirm", to: "school_verifications#confirm", as: :school_verification_confirm
+    get "me/communities", to: "communities#joined", as: :my_communities
+    resources :communities, only: %i[ index show ] do
+      post :join, to: "community_memberships#create"
+      resource :membership, only: :destroy, controller: "community_memberships"
+    end
   end
 
   resources :event_posts
@@ -17,7 +22,8 @@ Rails.application.routes.draw do
     resource :saved_event, only: :create
   end
   resources :saved_events, only: %i[ index destroy ]
-  resources :communities, only: [] do
+  get "me/communities", to: "communities#joined", as: :my_communities
+  resources :communities, only: %i[ index show ] do
     post :join, to: "community_memberships#create"
     resource :membership, only: :destroy, controller: "community_memberships"
   end

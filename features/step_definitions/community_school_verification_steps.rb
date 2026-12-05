@@ -304,11 +304,8 @@ When("I find {string} in the list of communities I can join") do |name|
 end
 
 When(/^I join "([^"]+)"( again)?$/) do |name, again|
-  if again
-    send_community_join(name)
-  else
-    click_on "Join community"
-  end
+  bdd_page(community_path(school_community(name))) if again
+  click_on "Join community"
 end
 
 When("I reload my joined communities") do

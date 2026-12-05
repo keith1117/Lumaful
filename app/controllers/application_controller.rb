@@ -7,6 +7,14 @@ class ApplicationController < ActionController::Base
 
   private
 
+  def deny_access(message)
+    if request.format.json?
+      render json: { error: message }, status: :forbidden
+    else
+      render plain: message, status: :forbidden
+    end
+  end
+
   def deny_event_access
     return authenticate_user! unless current_user
 
