@@ -13,6 +13,7 @@ Rails.application.routes.draw do
 
   scope "/api/v1", as: :api_v1, defaults: { format: :json } do
     resource :notification_preference, only: %i[ edit update ], path: "me/notification_preference"
+    resources :notifications, only: %i[ index show update ], path: "me/notifications"
     post "school_verification/request_link", to: "school_verifications#create", as: :school_verification_request_link
     post "school_verification/confirm", to: "school_verifications#confirm", as: :school_verification_confirm
     get "me/communities", to: "communities#joined", as: :my_communities
@@ -22,6 +23,7 @@ Rails.application.routes.draw do
 
   resources :event_posts
   resource :notification_preference, only: %i[ edit update ], path: :notification_preferences
+  resources :notifications, only: %i[ index show update ]
   resources :event_rsvps
   resources :events do
     resource :saved_event, only: :create

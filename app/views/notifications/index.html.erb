@@ -1,0 +1,25 @@
+<h1>Notifications</h1>
+<p>Unread <span data-notification-unread-count><%= @unread_count %></span></p>
+
+<% if @notifications.empty? %>
+  <p>No notifications yet.</p>
+<% else %>
+  <ul>
+    <% @notifications.each do |notification| %>
+      <% visible = @visible_event_ids.include?(notification.event_id) %>
+      <li data-notification-id="<%= notification.id %>">
+        <%= link_to(visible ? notification.body : Notification::UNAVAILABLE, notification_path(notification)) %>
+        <% if notification.read_at %>
+          <span data-notification-read>Read</span>
+        <% else %>
+          <span data-notification-unread>Unread</span>
+        <% end %>
+        <% if visible && @in_app && notification.unread_in_app? %>
+          <%= tag.span("Alert", data: { notification_alert: notification.id }) %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+
+<%= link_to "Notification preferences", edit_notification_preference_path %>

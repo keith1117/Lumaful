@@ -1,0 +1,28 @@
+<h1><%= @notification.notification_type.humanize %></h1>
+<article data-notification-id="<%= @notification.id %>" data-notification-details>
+  <% if @visible_event_ids.include?(@notification.event_id) %>
+    <p><%= link_to @notification.event.title, event_path(@notification.event) %></p>
+    <p><%= @notification.body %></p>
+  <% else %>
+    <p><%= Notification::UNAVAILABLE %></p>
+  <% end %>
+  <p><%= event_time_tag(@notification.created_at) %></p>
+  <% if @notification.read_at %>
+    <span data-notification-read>Read</span>
+  <% else %>
+    <span data-notification-unread>Unread</span>
+    <%= button_to "Mark as read", notification_path(@notification), method: :patch, params: { read: true } %>
+  <% end %>
+
+  <% if @notification.deliveries.any? %>
+    <ul>
+      <% @notification.deliveries.each do |delivery| %>
+        <li data-delivery-channel="<%= delivery.channel %>">
+          <%= NotificationPreference::CHANNEL_LABELS.fetch(delivery.channel) %> <%= delivery.status.humanize %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</article>
+
+<%= link_to "Notifications", notifications_path %>

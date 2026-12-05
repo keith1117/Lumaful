@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_040338) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_040500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -71,6 +71,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_040338) do
     t.index ["user_id"], name: "index_events_on_user_id"
   end
 
+  create_table "notification_deliveries", force: :cascade do |t|
+    t.bigint "notification_id", null: false
+    t.string "channel", null: false
+    t.string "status", default: "queued", null: false
+    t.string "provider_id"
+    t.boolean "retryable", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["notification_id", "channel"], name: "index_notification_deliveries_on_notification_id_and_channel", unique: true
+    t.index ["provider_id"], name: "index_notification_deliveries_on_provider_id", unique: true, where: "(provider_id IS NOT NULL)"
+  end
+
   create_table "notification_preferences", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.jsonb "channels", default: ["in_app"], null: false
@@ -81,6 +93,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_040338) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_notification_preferences_on_user_id", unique: true
+  end
+
+  create_table "notifications", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "event_id"
+    t.string "notification_type", null: false
+    t.text "body", null: false
+    t.string "source_key"
+    t.datetime "scheduled_start"
+    t.datetime "read_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_notifications_on_event_id"
+    t.index ["user_id", "event_id", "notification_type", "source_key"], name: "index_notifications_on_recipient_and_trigger", unique: true
+    t.index ["user_id"], name: "index_notifications_on_user_id"
   end
 
   create_table "saved_events", force: :cascade do |t|
@@ -133,7 +160,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_040338) do
   add_foreign_key "event_rsvps", "users"
   add_foreign_key "events", "communities"
   add_foreign_key "events", "users"
+  add_foreign_key "notification_deliveries", "notifications"
   add_foreign_key "notification_preferences", "users"
+  add_foreign_key "notifications", "events", on_delete: :nullify
+  add_foreign_key "notifications", "users"
   add_foreign_key "saved_events", "events"
   add_foreign_key "saved_events", "users"
   add_foreign_key "school_verification_requests", "users"
