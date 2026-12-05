@@ -19,24 +19,28 @@ class EventNotificationJob < ApplicationJob
       changes: changes, event_details: EventNotificationMessage.details(event))
   end
 
-  def perform(event_id:, notification_type:, recipient_ids:, changes: {}, event_details: nil)
+  def perform(event_id:, notification_type:, recipient_ids:, changes: {}, event_details: nil, scheduled_start: nil)
     event = Event.find_by(id: event_id)
     return unless event
 
     body = EventNotificationMessage.body(notification_type, event_details || EventNotificationMessage.details(event), changes)
     return unless body
 
-    identity = { event: event, notification_type: notification_type, source_key: job_id }
+    source_key = scheduled_start ? Notification.reminder_source_key(scheduled_start) : job_id
+    identity = { event: event, notification_type: notification_type, source_key: source_key, scheduled_start: scheduled_start }
     User.where(id: recipient_ids).find_each { |member| notify_member(member, identity, body) }
   end
 
   private
 
   def notify_member(member, identity, body)
-    return unless Notification.new(user: member, **identity).eligible_for_delivery?
+    candidate = Notification.new(user: member, **identity)
+    return unless candidate.eligible_for_delivery?
 
     preferences = NotificationPreference.for(member)
-    channels = NotificationPreference::CHANNEL_LABELS.keys.select { |channel| preferences.channel_available?(channel) }
+    channels = NotificationPreference::CHANNEL_LABELS.keys.select do |channel|
+      preferences.channel_available?(channel, reminder: candidate.reminder?)
+    end
     return if channels.empty?
 
     notification = member.notifications.find_or_create_by!(identity) { |entry| entry.body = body }

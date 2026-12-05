@@ -34,7 +34,9 @@ class NotificationDeliveryJob < ApplicationJob
   def eligible_preferences(delivery)
     notification = delivery.notification
     preferences = NotificationPreference.for(notification.user)
-    preferences if notification.eligible_for_delivery? && preferences.channel_available?(delivery.channel)
+    if notification.eligible_for_delivery? && preferences.channel_available?(delivery.channel, reminder: notification.reminder?)
+      preferences
+    end
   end
 
   def send_through_channel(delivery, preferences)

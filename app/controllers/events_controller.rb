@@ -29,6 +29,7 @@ class EventsController < ApplicationController
 
     respond_to do |format|
       if @event.save
+        EventReminderJob.schedule(@event)
         format.html { redirect_to @event, notice: "Event was successfully created." }
         format.json { render :show, status: :created, location: @event }
       else
@@ -45,7 +46,10 @@ class EventsController < ApplicationController
       @notice_recipients = notification_recipient_ids
       @event.save
     end
-    EventNotificationJob.event_changed(@event, @notice_recipients) if updated
+    if updated
+      EventNotificationJob.event_changed(@event, @notice_recipients)
+      EventReminderJob.schedule(@event) if @event.saved_change_to_starts_at? || @event.saved_change_to_status?
+    end
 
     respond_to do |format|
       if updated

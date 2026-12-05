@@ -32,7 +32,8 @@ class NotificationPreference < ApplicationRecord
     sms_consent? && PHONE_PATTERN.match?(delivery_phone.to_s)
   end
 
-  def channel_available?(channel)
+  def channel_available?(channel, reminder: false)
+    return false if reminder && !reminders_enabled?
     return false unless channels.include?(channel)
 
     case channel

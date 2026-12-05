@@ -31,4 +31,8 @@ class Event < ApplicationRecord
   def accepts_rsvps?
     published? && starts_at&.future?
   end
+
+  def reminder_due_at
+    starts_at - 24.hours if starts_at
+  end
 end
