@@ -65,7 +65,7 @@ RSpec.describe "Saving events", type: :request do
 
     expect { post save_path }.not_to change { rsvp.reload.attributes }
     expect(response).to redirect_to(event_path(event))
-    occupied_spots = event.event_rsvps.where(status: 0, admission_state: "confirmed").count
+    occupied_spots = event.event_rsvps.going.where(admission_state: "confirmed").count
     expect(event.reload.capacity - occupied_spots).to eq(4)
   end
 

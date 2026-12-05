@@ -10,7 +10,7 @@ class EventsController < ApplicationController
 
   # GET /events/1 or /events/1.json
   def show
-    @going_attendees = @event.event_rsvps.where(status: 0).includes(:user).map(&:user) if current_user
+    @going_attendees = @event.going_attendees if current_user
   end
 
   # GET /events/new

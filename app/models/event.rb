@@ -6,6 +6,7 @@ class Event < ApplicationRecord
   belongs_to :user
   belongs_to :community, optional: true
   has_many :event_rsvps, dependent: :destroy
+  has_many :going_attendees, -> { merge(EventRsvp.going) }, through: :event_rsvps, source: :user
   has_many :event_posts, dependent: :destroy
   has_many :saved_events, dependent: :delete_all
 

@@ -1,4 +1,4 @@
-@wip @community_saved_events
+@community_saved_events
 Feature: Saved Events
   As a member who is signed in
   I want to save events and manage my saved list
@@ -65,9 +65,13 @@ Feature: Saved Events
       And my RSVP for "Campus Game Night" should still be "Going"
       And "Campus Game Night" should still have 4 open spots
 
-      Examples:
+      Examples: Saving an event
         | starting list    | action | from                      | saved state |
         | does not include | save   | from its details page     | saved       |
+
+      @wip
+      Examples: Removing a saved event
+        | starting list    | action | from                      | saved state |
         | includes         | remove | from my Saved Events list | removed     |
 
     @edge @se_ac_05
@@ -80,6 +84,7 @@ Feature: Saved Events
       And "Campus Game Night" should still have 4 open spots
       And the guest list for "Campus Game Night" should not show "UserA"
 
+  @wip
   Rule: The saved list shows only the member's own events that they can still view
 
     @happy @se_ac_06
@@ -143,6 +148,7 @@ Feature: Saved Events
       Then it should show "Film Club Screening" exactly once
       And my original save for "Film Club Screening" should still be the only saved record
 
+  @wip
   Rule: Members can remove only their own saves
 
     @happy @se_ac_10 @se_ac_11
@@ -178,6 +184,7 @@ Feature: Saved Events
       When I sign in as "UserB" and open my Saved Events list
       Then it should show "Campus Game Night" exactly once
 
+  @wip
   Rule: The saved list follows changes to an event
 
     @happy @se_ac_14
