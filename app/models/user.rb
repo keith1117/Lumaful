@@ -1,6 +1,9 @@
 class User < ApplicationRecord
   devise :database_authenticatable
 
+  belongs_to :verified_school, class_name: "School", optional: true
+
+  has_many :community_memberships, dependent: :delete_all
   has_many :events, dependent: :destroy
   has_many :event_rsvps, dependent: :destroy
   has_many :event_posts, dependent: :destroy

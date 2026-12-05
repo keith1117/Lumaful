@@ -2,9 +2,7 @@
 
 <%= render @event %>
 
-<% if @event.public_event? %>
-  <%= button_to "Save event", event_saved_event_path(@event) %>
-<% end %>
+<%= button_to "Save event", event_saved_event_path(@event) %>
 <%= link_to "Saved Events", saved_events_path if current_user %>
 
 <div>

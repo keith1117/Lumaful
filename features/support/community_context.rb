@@ -146,7 +146,7 @@ module CommunityBddContext
     @bdd_restricted_event = event
     bdd_update(event,
       community_id: community.id,
-      visibility: Event.defined_enums.fetch("visibility", {}).fetch("community", 1))
+      visibility: Event::SCHOOL_VISIBILITY)
   end
 
   def bdd_expect_hidden(container, event)
