@@ -96,8 +96,7 @@ module CommunitySchoolVerification
   end
 
   def send_community_join(name)
-    community = school_community(name)
-    bdd_request(:post, "/communities/#{community.id}/join")
+    bdd_request(:post, community_join_path(school_community(name)))
   end
 
   def community_event(title, community_name)
