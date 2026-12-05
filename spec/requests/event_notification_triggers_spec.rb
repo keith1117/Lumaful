@@ -50,6 +50,34 @@ RSpec.describe "Event notification triggers", type: :request do
     expect(notification.body).to include(event.title, event.location)
   end
 
+  it "confirms attendance when the member saves the existing RSVP form" do
+    log_in(member)
+
+    perform_enqueued_jobs do
+      post event_rsvps_path, params: { event_rsvp: { event_id: event.id, user_id: member.id, status: 0 } }
+      expect(response).to redirect_to(event_rsvp_path(member.event_rsvps.sole))
+    end
+
+    expect(member.event_rsvps.sole).to be_confirmed_attendance
+    expect(member.notifications.sole).to have_attributes(event: event, notification_type: "registration_confirmation")
+  end
+
+  it "confirms the next attendee when the member removes a confirmed RSVP" do
+    next_member = User.create!(name: "UserB", email: "userb@example.test", password: password)
+    event.update!(capacity: 1)
+    rsvp = member.event_rsvps.create!(event: event, status: 0, admission_state: "confirmed")
+    waiting = next_member.event_rsvps.create!(event: event, status: 0, admission_state: "waitlisted")
+    log_in(member)
+
+    perform_enqueued_jobs do
+      delete event_rsvp_path(rsvp)
+      expect(response).to redirect_to(event_rsvps_path)
+    end
+
+    expect(waiting.reload).to be_confirmed_attendance
+    expect(next_member.notifications.sole).to have_attributes(event: event, notification_type: "registration_confirmation")
+  end
+
   it "keeps the saved event details for each update and skips a repeated save with no change" do
     EventRsvp.create!(user: member, event: event, status: 0, admission_state: "confirmed")
     log_in(host)
