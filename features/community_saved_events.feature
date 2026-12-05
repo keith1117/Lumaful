@@ -132,7 +132,7 @@ Feature: Saved Events
       Then the response status should be 403
       And the response should show no restricted event details
 
-    @wip @edge @se_ac_18
+    @edge @se_ac_18
     Scenario: Regaining access brings back the original save
       Given I am signed in to my Lumaful account as "UserA"
       And I have saved the school community event "Film Club Screening" as a member of its community
@@ -181,7 +181,6 @@ Feature: Saved Events
       When I sign in as "UserB" and open my Saved Events list
       Then it should show "Campus Game Night" exactly once
 
-  @wip
   Rule: The saved list follows changes to an event
 
     @happy @se_ac_14

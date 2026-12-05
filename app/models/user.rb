@@ -8,4 +8,8 @@ class User < ApplicationRecord
   has_many :event_rsvps, dependent: :destroy
   has_many :event_posts, dependent: :destroy
   has_many :saved_events, dependent: :delete_all
+
+  def school_verified?
+    verified_school_id.present? && school_verified_at.present?
+  end
 end

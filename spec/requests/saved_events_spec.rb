@@ -321,7 +321,7 @@ RSpec.describe "Saving events", type: :request do
       original_save = member.saved_events.create!(event: school_event)
       log_in(member)
 
-      delete "/communities/#{community.id}/membership"
+      delete community_membership_path(community)
       expect(response).to have_http_status(:no_content)
       expect(member.community_memberships.where(community: community)).to be_empty
       expect(CommunityMembership.exists?(other_membership.id)).to be(true)
@@ -331,7 +331,7 @@ RSpec.describe "Saving events", type: :request do
       expect(response.body).not_to include(school_event.title)
       expect(SavedEvent.exists?(original_save.id)).to be(true)
 
-      post "/communities/#{community.id}/join"
+      post community_join_path(community)
       expect(response).to have_http_status(:no_content)
 
       get saved_events_path
@@ -345,7 +345,7 @@ RSpec.describe "Saving events", type: :request do
       membership = community.community_memberships.create!(user: member, status: "inactive")
       log_in(member)
 
-      post "/communities/#{community.id}/join"
+      post community_join_path(community)
 
       expect(response).to have_http_status(:no_content)
       expect(membership.reload.status).to eq("active")
@@ -355,7 +355,7 @@ RSpec.describe "Saving events", type: :request do
     it "rejects joining without a verified school" do
       log_in(member)
 
-      post "/communities/#{community.id}/join"
+      post community_join_path(community)
 
       expect(response).to have_http_status(:forbidden)
       expect(member.community_memberships).to be_empty
@@ -365,7 +365,7 @@ RSpec.describe "Saving events", type: :request do
       member.update!(verified_school: School.create!(name: "Example College"), school_verified_at: Time.current)
       log_in(member)
 
-      post "/communities/#{community.id}/join"
+      post community_join_path(community)
 
       expect(response).to have_http_status(:forbidden)
       expect(member.community_memberships).to be_empty
