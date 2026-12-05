@@ -1,4 +1,5 @@
 <h1>Saved Events</h1>
+<%= tag.p(notice) if notice %>
 
 <% if @saved_events.empty? %>
   <p>No saved events yet. <%= link_to "Browse events", events_path %></p>
@@ -14,6 +15,7 @@
         <% if event.location.present? %>
           <span><%= event.location %></span>
         <% end %>
+        <%= button_to "Remove", saved_event_path(saved_event), method: :delete %>
       </li>
     <% end %>
   </ul>

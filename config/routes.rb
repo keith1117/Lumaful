@@ -6,7 +6,7 @@ Rails.application.routes.draw do
   resources :events do
     resource :saved_event, only: :create
   end
-  resources :saved_events, only: :index
+  resources :saved_events, only: %i[ index destroy ]
   resources :users
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
