@@ -113,6 +113,19 @@ RSpec.describe "Saving events", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(event.title)
     end
+
+    it "offers a link to browse events when the member has no saves" do
+      other_member.saved_events.create!(event: event)
+      log_in(member)
+
+      get saved_events_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("No saved events yet.")
+      expect(response.body).not_to include(event.title)
+      browse_link = Nokogiri::HTML(response.body).at_css("a[href='#{events_path}']")
+      expect(browse_link&.text).to eq("Browse events")
+    end
   end
 
   context "with a school community event" do
@@ -180,6 +193,7 @@ RSpec.describe "Saving events", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include(school_event.title, school_event.location, event_path(school_event))
       expect(SavedEvent.exists?(save.id)).to be(true)
+      expect(response.body).to include("No saved events yet.")
 
       get event_path(school_event)
       expect(response).to have_http_status(:forbidden)
