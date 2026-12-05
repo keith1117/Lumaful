@@ -9,14 +9,6 @@
   <p data-school-verification-status>Unverified</p>
 <% end %>
 
-<% if @verification_request.errors.any? %>
-  <ul role="alert">
-    <% @verification_request.errors.full_messages.each do |message| %>
-      <li><%= message %></li>
-    <% end %>
-  </ul>
-<% end %>
-
 <%= form_with model: @verification_request, scope: :school_verification, url: school_verification_path do |form| %>
   <%= form.label :email, "School email" %>
   <%= form.email_field :email, required: true %>

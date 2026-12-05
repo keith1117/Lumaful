@@ -6,18 +6,30 @@ class SchoolVerificationsController < ApplicationController
   end
 
   def create
-    email = params.expect(school_verification: [ :email ])[:email]
+    email = if request.format.json?
+      params.permit(:email)[:email]
+    else
+      params.expect(school_verification: [ :email ])[:email]
+    end
+    options = Rails.configuration.x.school_verification
     @verification_request = current_user.school_verification_requests.build(
-      email: email, expires_at: Time.current + Rails.configuration.x.school_verification.link_duration)
-    return render :new, status: :unprocessable_content unless @verification_request.valid?
-
-    current_user.with_lock do
-      current_user.school_verification_requests.pending.update_all(replaced_at: Time.current)
-      @verification_request.save!
+      email: email, expires_at: Time.current + options.link_duration)
+    unless @verification_request.valid?
+      return verification_error(@verification_request.errors.full_messages.to_sentence, :unprocessable_content)
     end
 
+    issued = current_user.with_lock do
+      now = Time.current
+      recent = current_user.school_verification_requests.where(created_at: (now - options.request_window)..now)
+      next false if recent.count >= options.request_limit
+
+      current_user.school_verification_requests.pending.update_all(replaced_at: now)
+      @verification_request.save!
+    end
+    return verification_error("Verification request limit reached. Please try again later.", :too_many_requests) unless issued
+
     SchoolVerificationMailer.with(verification_request: @verification_request).verification_link.deliver_later
-    redirect_to new_school_verification_path, notice: "Verification email sent.", status: :see_other
+    verification_success("Verification email sent.", :accepted)
   end
 
   def confirmation
@@ -42,14 +54,30 @@ class SchoolVerificationsController < ApplicationController
     end
     return invalid_link unless confirmed
 
-    redirect_to new_school_verification_path, notice: "School email verified.", status: :see_other
+    verification_success("School email verified.", :ok)
   end
 
   private
 
   def invalid_link
     @verification_request = SchoolVerificationRequest.new
-    flash.now[:alert] = "This verification link is invalid. You can request a new verification link."
-    render :new, status: :unprocessable_content
+    verification_error("This verification link is invalid. You can request a new verification link.", :unprocessable_content)
+  end
+
+  def verification_success(message, status)
+    respond_to do |format|
+      format.html { redirect_to new_school_verification_path, notice: message, status: :see_other }
+      format.json { render json: { message: message }, status: status }
+    end
+  end
+
+  def verification_error(message, status)
+    respond_to do |format|
+      format.html do
+        flash.now[:alert] = message
+        render :new, status: status
+      end
+      format.json { render json: { error: message }, status: status }
+    end
   end
 end
