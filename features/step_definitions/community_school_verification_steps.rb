@@ -330,7 +330,7 @@ When("I open the event list") do
 end
 
 When("I request the JSON event list") do
-  bdd_page("/api/v1/events")
+  bdd_page(api_v1_events_path)
   @json_event_rows = JSON.parse(page.body)
 end
 
@@ -341,13 +341,13 @@ end
 When("I open the event list and request its JSON response") do
   bdd_page(events_path)
   @school_list_page = Capybara.string(page.html)
-  bdd_page("/api/v1/events")
+  bdd_page(api_v1_events_path)
   @json_event_rows = JSON.parse(page.body)
 end
 
 When("I request the details of {string} from the events API") do |title|
   event = Event.find_by!(title: title)
-  visit "/api/v1/events/#{event.id}"
+  visit api_v1_event_path(event)
 end
 
 When("I join {string} again and open {string}") do |community, title|

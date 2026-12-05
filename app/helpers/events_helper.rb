@@ -1,4 +1,10 @@
 module EventsHelper
+  def event_time_tag(time)
+    return unless time
+
+    time_tag time.in_time_zone("America/New_York"), format: "%B %-d, %Y at %-I:%M %p"
+  end
+
   def event_status_tag(event)
     return tag.span("Canceled") if event.canceled?
 
