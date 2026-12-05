@@ -8,7 +8,7 @@ class MapboxGeocoder
   TIMEOUT_SECONDS = 3
   NETWORK_ERRORS = [ Timeout::Error, SocketError, SystemCallError, OpenSSL::SSL::SSLError, Net::HTTPBadResponse ].freeze
 
-  Result = Data.define(:status, :latitude, :longitude) do
+  Result = Data.define(:status, :latitude, :longitude, :place_name) do
     def found? = status == :found
   end
 
@@ -32,7 +32,8 @@ class MapboxGeocoder
     return result(:not_found) unless feature
 
     longitude, latitude = feature.dig("geometry", "coordinates")
-    result(:found, latitude, longitude)
+    place_name = feature.dig("properties", "full_address") || feature.dig("properties", "name")
+    result(:found, latitude, longitude, place_name)
   rescue *NETWORK_ERRORS, JSON::ParserError
     result(:error)
   end
@@ -48,7 +49,7 @@ class MapboxGeocoder
     end
   end
 
-  def result(status, latitude = nil, longitude = nil)
-    Result.new(status:, latitude:, longitude:)
+  def result(status, latitude = nil, longitude = nil, place_name = nil)
+    Result.new(status:, latitude:, longitude:, place_name:)
   end
 end

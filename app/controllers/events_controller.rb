@@ -29,7 +29,7 @@ class EventsController < ApplicationController
 
     respond_to do |format|
       if @event.save
-        format.html { redirect_to @event, notice: "Event was successfully created.", alert: geocode_alert }
+        format.html { redirect_to @event, notice: "Event was successfully created.", alert: geocode_alert, flash: { location: geocoded_place_notice } }
         format.json { render :show, status: :created, location: @event }
       else
         format.html { render :new, status: :unprocessable_content }
@@ -42,7 +42,7 @@ class EventsController < ApplicationController
   def update
     respond_to do |format|
       if @event.update(event_params)
-        format.html { redirect_to @event, notice: "Event was successfully updated.", alert: geocode_alert, status: :see_other }
+        format.html { redirect_to @event, notice: "Event was successfully updated.", alert: geocode_alert, flash: { location: geocoded_place_notice }, status: :see_other }
         format.json { render :show, status: :ok, location: @event }
       else
         format.html { render :edit, status: :unprocessable_content }
@@ -74,5 +74,9 @@ class EventsController < ApplicationController
 
     def geocode_alert
       t("events.map.address_not_found") if @event.geocode_result == :not_found
+    end
+
+    def geocoded_place_notice
+      t("events.map.mapped_to", place: @event.geocoded_place) if @event.geocode_result == :found
     end
 end

@@ -31,6 +31,7 @@ en:
   hello: "Hello world"
   events:
     map:
+      mapped_to: "Mapped to %{place}. If that's not the right place, edit the address."
       address_not_found: "We couldn't find that address on the map. Check the address and try again."
       unmapped_note:
         one: "%{count} listed event isn't on the map."

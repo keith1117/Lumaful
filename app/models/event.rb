@@ -5,7 +5,7 @@ class Event < ApplicationRecord
 
   # Result of the last geocoding attempt (:found, :not_found or :error), so the
   # controller can warn the host. Not stored in the database.
-  attr_reader :geocode_result
+  attr_reader :geocode_result, :geocoded_place
 
   scope :in_person, -> { where(online: false) }
   scope :with_coordinates, -> { where.not(latitude: nil).where.not(longitude: nil) }
@@ -29,6 +29,7 @@ class Event < ApplicationRecord
 
     result = MapboxGeocoder.geocode(location)
     @geocode_result = result.status
+    @geocoded_place = result.place_name
     self.latitude = result.latitude
     self.longitude = result.longitude
   end
