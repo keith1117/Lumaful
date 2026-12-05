@@ -1,3 +1,3 @@
 <h1>Confirm school email</h1>
 <p><%= @verification_request.email %></p>
-<%= button_to "Confirm school email", confirm_school_verification_path, params: { token: @token } %>
+<%= button_to "Confirm school email", submit_confirmation_school_verification_path, params: { token: @token } %>

@@ -13,6 +13,11 @@ class SchoolVerificationRequest < ApplicationRecord
 
   scope :pending, -> { where(used_at: nil, replaced_at: nil) }
 
+  def self.find_usable_for(member, token)
+    verification_request = find_signed(token, purpose: TOKEN_PURPOSE)
+    verification_request if verification_request&.usable_by?(member)
+  end
+
   def school_name
     domain = email.to_s.split("@", 2).last&.downcase
     Rails.configuration.x.school_verification.approved_domains[domain]

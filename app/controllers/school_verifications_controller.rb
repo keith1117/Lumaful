@@ -24,14 +24,14 @@ class SchoolVerificationsController < ApplicationController
     no_store
     response.set_header("Referrer-Policy", "no-referrer")
     @token = params.permit(:token)[:token]
-    @verification_request = usable_request(@token)
+    @verification_request = SchoolVerificationRequest.find_usable_for(current_user, @token)
     invalid_link unless @verification_request
   end
 
   def confirm
     token = params.permit(:token)[:token]
     confirmed = current_user.with_lock do
-      verification_request = usable_request(token)
+      verification_request = SchoolVerificationRequest.find_usable_for(current_user, token)
       next false unless verification_request
 
       now = Time.current
@@ -46,11 +46,6 @@ class SchoolVerificationsController < ApplicationController
   end
 
   private
-
-  def usable_request(token)
-    verification_request = SchoolVerificationRequest.find_signed(token, purpose: SchoolVerificationRequest::TOKEN_PURPOSE)
-    verification_request if verification_request&.usable_by?(current_user)
-  end
 
   def invalid_link
     @verification_request = SchoolVerificationRequest.new
