@@ -42,7 +42,7 @@ class MapboxGeocoder
 
   def request(address)
     uri = URI(ENDPOINT)
-    uri.query = URI.encode_www_form(q: address, limit: 1, access_token: @access_token)
+    uri.query = URI.encode_www_form(q: address, limit: 1, autocomplete: false, access_token: @access_token)
     Net::HTTP.start(uri.host, uri.port, use_ssl: true,
                     open_timeout: TIMEOUT_SECONDS, read_timeout: TIMEOUT_SECONDS) do |http|
       http.get(uri.request_uri)
