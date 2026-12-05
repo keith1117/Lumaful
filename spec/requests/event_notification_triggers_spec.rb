@@ -24,6 +24,17 @@ RSpec.describe "Event notification triggers", type: :request do
     expect(response).to have_http_status(:redirect)
   end
 
+  it "queues the first reminder 24 hours before a new event" do
+    log_in(host)
+    starts_at = 1.week.from_now.change(usec: 0)
+
+    expect do
+      post events_path, params: { event: { title: "Campus Game Night", user_id: host.id,
+        visibility: Event::PUBLIC_VISIBILITY, starts_at: starts_at.iso8601, location: "Room 204" } }
+      expect(response).to have_http_status(:redirect)
+    end.to have_enqueued_job(EventReminderJob).with(kind_of(Integer), starts_at.utc.iso8601(6)).at(starts_at - 24.hours)
+  end
+
   it "creates one confirmation for a newly confirmed RSVP" do
     log_in(member)
 
