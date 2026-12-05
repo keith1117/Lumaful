@@ -1,7 +1,8 @@
 require "rails_helper"
-require_relative "../../features/support/community_bdd_identity"
 
 RSpec.describe "Saving events", type: :request do
+  let(:password) { "CampusExample123!" }
+  let(:member) { User.create!(name: "UserA", email: "usera@example.test", password: password) }
   let(:event) do
     host = User.create!(name: "Event Host", email: "host@example.test")
     Event.create!(
@@ -12,20 +13,27 @@ RSpec.describe "Saving events", type: :request do
       visibility: Event.defined_enums.fetch("visibility", {}).fetch("public", 0)
     )
   end
+  let(:save_path) { "/events/#{event.id}/saved_event" }
 
   it "creates a saved event for the member who is signed in" do
-    member = User.create!(name: "UserA", email: "usera@example.test")
+    post "/users/sign_in", params: { user: { email: member.email, password: password } }
+    expect(response).to have_http_status(:redirect)
 
-    post "/events/#{event.id}/saved_event", headers: { CommunityBddIdentity::HEADER => member.id.to_s }
+    expect { post save_path }.to change { SavedEvent.where(user: member, event: event).count }.by(1)
+    expect(response).to redirect_to(event_path(event))
+    follow_redirect!
+    expect(response.body).to include("Event saved.")
 
-    expect(response.status).to be_between(200, 399)
-    expect(SavedEvent.where(user: member, event: event).count).to eq(1)
+    get "/saved_events"
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include(event.title)
   end
 
   it "redirects a visitor to sign in without saving the event" do
-    path = "/events/#{event.id}/saved_event"
-
-    expect { post path }.not_to change(SavedEvent, :count)
+    expect { post save_path }.not_to change(SavedEvent, :count)
     expect(response).to redirect_to("/users/sign_in")
+    follow_redirect!
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include('name="user[email]"')
   end
 end
