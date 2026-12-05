@@ -18,6 +18,6 @@ class ApplicationController < ActionController::Base
   def deny_event_access
     return authenticate_user! unless current_user
 
-    render plain: "You do not have access to this event.", status: :forbidden
+    deny_access("You do not have access to this event.")
   end
 end

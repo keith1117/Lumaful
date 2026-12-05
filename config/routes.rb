@@ -16,6 +16,7 @@ Rails.application.routes.draw do
     post "school_verification/confirm", to: "school_verifications#confirm", as: :school_verification_confirm
     get "me/communities", to: "communities#joined", as: :my_communities
     resources :communities, only: %i[ index show ], concerns: :community_membership_actions
+    resources :events, only: %i[ index show ]
   end
 
   resources :event_posts

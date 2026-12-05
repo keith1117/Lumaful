@@ -1,6 +1,7 @@
 <p style="color: green"><%= notice %></p>
 
 <%= render @event %>
+<%= tag.p(@event.description) if @event.description.present? %>
 
 <%= event_status_tag(@event) %>
 

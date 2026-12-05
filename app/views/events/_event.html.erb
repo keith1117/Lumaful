@@ -11,7 +11,7 @@
 
   <div>
     <strong>Starts at:</strong>
-    <%= event.starts_at %>
+    <%= time_tag event.starts_at.in_time_zone("America/New_York"), format: "%B %-d, %Y at %-I:%M %p" if event.starts_at %>
   </div>
 
   <div>
