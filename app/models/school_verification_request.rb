@@ -49,11 +49,9 @@ class SchoolVerificationRequest < ApplicationRecord
   end
 
   def school_email_address
-    if !valid_email_address?
-      errors.add(:email, "must be a valid school email.")
-    elsif school_name.blank?
-      errors.add(:email, "must use an approved school domain.")
-    end
+    return errors.add(:email, "must be a valid school email.") unless valid_email_address?
+
+    errors.add(:email, "must use an approved school domain.") if school_name.blank?
   end
 
   def valid_email_address?
