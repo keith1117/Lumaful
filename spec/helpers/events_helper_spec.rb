@@ -29,4 +29,30 @@ RSpec.describe EventsHelper, type: :helper do
       expect(helper.directions_url(build(:event, online: true))).to be_nil
     end
   end
+
+  describe "#event_map_pins" do
+    it "describes each event with its position, title, date and page" do
+      event = build_stubbed(:event, title: "Board Game Night", starts_at: Time.zone.local(2026, 12, 12, 19, 30),
+                                    latitude: BigDecimal("40.7295"), longitude: BigDecimal("-73.9972"))
+
+      expect(helper.event_map_pins([ event ])).to eq([
+        { title: "Board Game Night", date: "December 12, 2026 19:30", url: event_path(event),
+          latitude: 40.7295, longitude: -73.9972 }
+      ])
+    end
+  end
+
+  describe "#unmapped_events_note" do
+    it "is nil when every listed event is on the map" do
+      expect(helper.unmapped_events_note(0)).to be_nil
+    end
+
+    it "uses the singular for one event" do
+      expect(helper.unmapped_events_note(1)).to eq("1 listed event isn't on the map.")
+    end
+
+    it "uses the plural for several events" do
+      expect(helper.unmapped_events_note(3)).to eq("3 listed events aren't on the map.")
+    end
+  end
 end

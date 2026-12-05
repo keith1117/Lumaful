@@ -104,4 +104,37 @@ RSpec.describe Event, type: :model do
       expect(build(:event, online: true, latitude: 40.7295, longitude: -73.9972)).not_to be_mappable
     end
   end
+
+  describe ".mappable" do
+    let!(:upcoming_in_person) { create(:event) }
+
+    before do
+      # Coordinates are written directly so these examples don't depend on geocoding.
+      upcoming_in_person.update_columns(latitude: 40.7295, longitude: -73.9972)
+    end
+
+    it "includes upcoming in-person events with coordinates" do
+      expect(Event.mappable).to contain_exactly(upcoming_in_person)
+    end
+
+    it "excludes events without coordinates" do
+      create(:event, location: "123 Nowhere Lane, Atlantis")
+
+      expect(Event.mappable).to contain_exactly(upcoming_in_person)
+    end
+
+    it "excludes online events" do
+      create(:event, online: true).update_columns(latitude: 40.7290, longitude: -73.9985)
+
+      expect(Event.mappable).to contain_exactly(upcoming_in_person)
+    end
+
+    it "excludes events that have already started" do
+      past = build(:event, starts_at: 2.days.ago)
+      past.save!(validate: false)
+      past.update_columns(latitude: 40.7290, longitude: -73.9985)
+
+      expect(Event.mappable).to contain_exactly(upcoming_in_person)
+    end
+  end
 end

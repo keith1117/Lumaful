@@ -81,7 +81,7 @@ Feature: Event location and map view
   # Story 3: Browse events on a map
   # ---------------------------------------------------------------------------
 
-  @wip @happy
+  @happy
   Scenario: Switching the events page between map and list views
     Given I have created a public event "Board Game Night" with map coordinates 40.7295, -73.9972
     And I have created a public event "Study Group" with map coordinates 40.7290, -73.9985
