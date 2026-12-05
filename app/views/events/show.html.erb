@@ -2,6 +2,11 @@
 
 <%= render @event %>
 
+<% if @event.visibility == 0 %>
+  <%= button_to "Save event", event_saved_event_path(@event) %>
+<% end %>
+<%= link_to "Saved Events", saved_events_path if current_user %>
+
 <div>
   <%= link_to "Edit this event", edit_event_path(@event) %> |
   <%= link_to "Back to events", events_path %>

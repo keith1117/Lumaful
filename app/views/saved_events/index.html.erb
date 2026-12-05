@@ -1,0 +1,7 @@
+<h1>Saved Events</h1>
+
+<ul>
+  <% @saved_events.each do |saved_event| %>
+    <li data-saved-event><%= link_to saved_event.event.title, saved_event.event %></li>
+  <% end %>
+</ul>
