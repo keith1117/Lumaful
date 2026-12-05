@@ -15,9 +15,8 @@ class NotificationDeliveryJob < ApplicationJob
     delivery.with_lock do
       next unless delivery.ready_for_attempt? || delivery.uncertain_sms?
 
-      notification = delivery.notification
-      preferences = NotificationPreference.for(notification.user)
-      unless notification.eligible_for_delivery? && preferences.channel_available?(delivery.channel)
+      preferences = eligible_preferences(delivery)
+      unless preferences
         delivery.update!(status: "skipped") if delivery.status == "queued"
         next
       end
@@ -30,6 +29,12 @@ class NotificationDeliveryJob < ApplicationJob
       delivery.update!(status: "unknown", provider_id: nil, retryable: false)
       preferences
     end
+  end
+
+  def eligible_preferences(delivery)
+    notification = delivery.notification
+    preferences = NotificationPreference.for(notification.user)
+    preferences if notification.eligible_for_delivery? && preferences.channel_available?(delivery.channel)
   end
 
   def send_through_channel(delivery, preferences)
