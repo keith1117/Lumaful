@@ -7,6 +7,10 @@ Rails.application.routes.draw do
     resource :saved_event, only: :create
   end
   resources :saved_events, only: %i[ index destroy ]
+  resources :communities, only: [] do
+    post :join, to: "community_memberships#create"
+    resource :membership, only: :destroy, controller: "community_memberships"
+  end
   resources :users
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
