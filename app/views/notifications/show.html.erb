@@ -7,10 +7,8 @@
     <p><%= Notification::UNAVAILABLE %></p>
   <% end %>
   <p><%= event_time_tag(@notification.created_at) %></p>
-  <% if @notification.read_at %>
-    <span data-notification-read>Read</span>
-  <% else %>
-    <span data-notification-unread>Unread</span>
+  <%= render "read_state", notification: @notification %>
+  <% unless @notification.read_at %>
     <%= button_to "Mark as read", notification_path(@notification), method: :patch, params: { read: true } %>
   <% end %>
 

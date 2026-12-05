@@ -9,11 +9,7 @@
       <% visible = @visible_event_ids.include?(notification.event_id) %>
       <li data-notification-id="<%= notification.id %>">
         <%= link_to(visible ? notification.body : Notification::UNAVAILABLE, notification_path(notification)) %>
-        <% if notification.read_at %>
-          <span data-notification-read>Read</span>
-        <% else %>
-          <span data-notification-unread>Unread</span>
-        <% end %>
+        <%= render "read_state", notification: notification %>
         <% if visible && @in_app && notification.unread_in_app? %>
           <%= tag.span("Alert", data: { notification_alert: notification.id }) %>
         <% end %>
