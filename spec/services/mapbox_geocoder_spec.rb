@@ -17,6 +17,15 @@ RSpec.describe MapboxGeocoder do
         expect(result.longitude).to eq(-73.9972)
       end
 
+      # With autocomplete on, Mapbox treats the address as a partial search and
+      # matched "370 Jay St, Brooklyn" to "370 Day Street, Brooklyn, Connecticut".
+      it "matches the full address rather than autocompleting a partial one" do
+        geocoder.geocode(address)
+
+        expect(mapbox_geocode_request(address).with(query: hash_including("autocomplete" => "false")))
+          .to have_been_made.once
+      end
+
       it "returns the address Mapbox matched" do
         expect(geocoder.geocode(address).place_name).to eq(address)
       end
