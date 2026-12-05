@@ -188,6 +188,61 @@ RSpec.describe "Saving events", type: :request do
     end
   end
 
+  describe "viewing a saved event's status" do
+    include ActiveSupport::Testing::TimeHelpers
+
+    before do
+      member.saved_events.create!(event: event)
+      log_in(member)
+    end
+
+    it "shows Canceled on the saved entry and its details page" do
+      event.update!(ends_at: 2.weeks.from_now, status: :canceled)
+
+      get saved_events_path
+      entry = Nokogiri::HTML(response.body).at_css("[data-saved-event]")
+      expect(entry.text).to include("Canceled")
+      expect(entry.at_css("a")["href"]).to eq(event_path(event))
+
+      get event_path(event)
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(event.title, "Canceled")
+    end
+
+    it "shows Ended once a published event reaches its scheduled end" do
+      ends_at = Time.utc(2027, 4, 9)
+      event.update!(starts_at: ends_at - 2.hours, ends_at: ends_at)
+
+      travel_to(ends_at - 1.second) do
+        get saved_events_path
+        expect(response.body).to include(event.title)
+        expect(response.body).not_to include("Ended")
+      end
+
+      travel_to(ends_at) do
+        get saved_events_path
+        expect(response.body).to include(event.title, "Ended")
+        expect(response.body).not_to include("Canceled")
+      end
+    end
+
+    it "keeps the Canceled label after the scheduled end" do
+      event.update!(starts_at: 2.days.ago, ends_at: 1.day.ago, status: :canceled)
+
+      get saved_events_path
+      expect(response.body).to include(event.title, "Canceled")
+      expect(response.body).not_to include("Ended")
+    end
+
+    it "does not mark an event without a scheduled end as ended" do
+      event.update!(starts_at: 1.day.ago)
+
+      get saved_events_path
+      expect(response.body).to include(event.title)
+      expect(response.body).not_to include("Ended")
+    end
+  end
+
   context "with a school community event" do
     let(:school) { School.create!(name: "Example University") }
     let(:community) { Community.create!(school: school, name: "Film Club") }
