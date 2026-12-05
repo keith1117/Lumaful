@@ -29,7 +29,7 @@ class EventsController < ApplicationController
 
     respond_to do |format|
       if @event.save
-        format.html { redirect_to @event, notice: "Event was successfully created.", alert: geocode_alert, flash: { location: geocoded_place_notice } }
+        format.html { redirect_to @event, notice: "Event was successfully created.", flash: geocoding_flash }
         format.json { render :show, status: :created, location: @event }
       else
         format.html { render :new, status: :unprocessable_content }
@@ -42,7 +42,7 @@ class EventsController < ApplicationController
   def update
     respond_to do |format|
       if @event.update(event_params)
-        format.html { redirect_to @event, notice: "Event was successfully updated.", alert: geocode_alert, flash: { location: geocoded_place_notice }, status: :see_other }
+        format.html { redirect_to @event, notice: "Event was successfully updated.", flash: geocoding_flash, status: :see_other }
         format.json { render :show, status: :ok, location: @event }
       else
         format.html { render :edit, status: :unprocessable_content }
@@ -72,11 +72,13 @@ class EventsController < ApplicationController
       params.expect(event: [ :title, :user_id, :starts_at, :location, :visibility, :online ])
     end
 
-    def geocode_alert
-      t("events.map.address_not_found") if @event.geocode_result == :not_found
-    end
-
-    def geocoded_place_notice
-      t("events.map.mapped_to", place: @event.geocoded_place) if @event.geocode_result == :found
+    # Tells the host where the address landed on the map, or warns them when
+    # Mapbox couldn't place it. Nothing when the address wasn't geocoded.
+    def geocoding_flash
+      case @event.geocode_result
+      when :found then { location: t("events.map.mapped_to", place: @event.geocoding.place_name) }
+      when :not_found then { alert: t("events.map.address_not_found") }
+      else {}
+      end
     end
 end
