@@ -8,8 +8,8 @@ class EventReminderJob < ApplicationJob
 
   def perform(event_id, scheduled_start)
     event = Event.find_by(id: event_id)
-    return unless event&.accepts_rsvps? && event.starts_at == Time.iso8601(scheduled_start)
-    return if event.reminder_due_at > Time.current
+    return unless event&.published? && event.starts_at&.future?
+    return unless event.starts_at == Time.iso8601(scheduled_start) && event.reminder_due_at <= Time.current
 
     EventNotificationJob.perform_later(event_id: event.id, notification_type: "reminder",
       recipient_ids: event.event_rsvps.confirmed.pluck(:user_id), scheduled_start: event.starts_at)

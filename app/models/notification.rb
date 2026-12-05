@@ -29,14 +29,18 @@ class Notification < ApplicationRecord
     return false unless event.published?
 
     attendance = event.event_rsvps.confirmed.find_by(user: user)
-    return false unless attendance
-    return true unless reminder?
-
-    scheduled_start && event.starts_at == scheduled_start && scheduled_start.future? &&
-      event.reminder_due_at <= Time.current && (attendance.confirmed_at || attendance.created_at) <= event.reminder_due_at
+    attendance.present? && (!reminder? || reminder_due_for?(attendance))
   end
 
   private
+
+  def reminder_due_for?(attendance)
+    return false unless scheduled_start&.future? && event.starts_at == scheduled_start
+
+    due_at = event.reminder_due_at
+    confirmed_at = attendance.confirmed_at || attendance.created_at
+    confirmed_at <= due_at && due_at <= Time.current
+  end
 
   def set_reminder_identity
     self.scheduled_start ||= event&.starts_at
