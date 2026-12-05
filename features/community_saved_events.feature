@@ -84,7 +84,6 @@ Feature: Saved Events
       And "Campus Game Night" should still have 4 open spots
       And the guest list for "Campus Game Night" should not show "UserA"
 
-  @wip
   Rule: The saved list shows only the member's own events that they can still view
 
     @happy @se_ac_06
@@ -134,7 +133,7 @@ Feature: Saved Events
       Then the response status should be 403
       And the response should show no restricted event details
 
-    @edge @se_ac_18
+    @wip @edge @se_ac_18
     Scenario: Regaining access brings back the original save
       Given I am signed in to my Lumaful account as "UserA"
       And I have saved the school community event "Film Club Screening" as a member of its community

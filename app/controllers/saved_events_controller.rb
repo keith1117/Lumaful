@@ -3,7 +3,7 @@ class SavedEventsController < ApplicationController
 
   def index
     @saved_events = current_user.saved_events.includes(:event)
-      .where(event: Event.visible_to(current_user))
+      .where(event: Event.visible_to(current_user)).load
   end
 
   def create
