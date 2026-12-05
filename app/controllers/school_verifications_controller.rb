@@ -18,15 +18,9 @@ class SchoolVerificationsController < ApplicationController
       return verification_error(@verification_request.errors.full_messages.to_sentence, :unprocessable_content)
     end
 
-    issued = current_user.with_lock do
-      now = Time.current
-      recent = current_user.school_verification_requests.where(created_at: (now - options.request_window)..now)
-      next false if recent.count >= options.request_limit
-
-      current_user.school_verification_requests.pending.update_all(replaced_at: now)
-      @verification_request.save!
+    unless @verification_request.issue
+      return verification_error("Verification request limit reached. Please try again later.", :too_many_requests)
     end
-    return verification_error("Verification request limit reached. Please try again later.", :too_many_requests) unless issued
 
     SchoolVerificationMailer.with(verification_request: @verification_request).verification_link.deliver_later
     verification_success("Verification email sent.", :accepted)

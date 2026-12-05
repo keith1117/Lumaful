@@ -20,7 +20,19 @@ class SchoolVerificationRequest < ApplicationRecord
 
   def school_name
     domain = email.to_s.split("@", 2).last&.downcase
-    Rails.configuration.x.school_verification.approved_domains[domain]
+    verification_options.approved_domains[domain]
+  end
+
+  def issue
+    user.with_lock do
+      requests = user.school_verification_requests
+      now = Time.current
+      recent = requests.where(created_at: (now - verification_options.request_window)..now)
+      next false if recent.count >= verification_options.request_limit
+
+      requests.pending.update_all(replaced_at: now)
+      save!
+    end
   end
 
   def confirmation_token
@@ -32,6 +44,10 @@ class SchoolVerificationRequest < ApplicationRecord
   end
 
   private
+
+  def verification_options
+    Rails.configuration.x.school_verification
+  end
 
   def approved_email_domain
     errors.add(:email, "must use an approved school domain.") if errors[:email].empty? && school_name.blank?
