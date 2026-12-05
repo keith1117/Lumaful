@@ -2,6 +2,12 @@
 
 <%= render @event %>
 
+<% if @event.canceled? %>
+  <span>Canceled</span>
+<% elsif @event.ends_at && @event.ends_at <= Time.current %>
+  <span>Ended</span>
+<% end %>
+
 <%= button_to "Save event", event_saved_event_path(@event) %>
 <%= link_to "Saved Events", saved_events_path if current_user %>
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_033400) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_034116) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -64,6 +64,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_033400) do
     t.boolean "featured", default: false, null: false
     t.bigint "community_id"
     t.integer "capacity"
+    t.datetime "ends_at"
+    t.integer "status", default: 0, null: false
     t.index ["community_id"], name: "index_events_on_community_id"
     t.index ["user_id"], name: "index_events_on_user_id"
   end

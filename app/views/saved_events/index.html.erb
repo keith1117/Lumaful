@@ -9,6 +9,11 @@
       <% event = saved_event.event %>
       <li data-saved-event>
         <%= link_to event.title, event %>
+        <% if event.canceled? %>
+          <span>Canceled</span>
+        <% elsif event.ends_at && event.ends_at <= Time.current %>
+          <span>Ended</span>
+        <% end %>
         <% if event.starts_at %>
           <%= time_tag event.starts_at.in_time_zone("America/New_York"), format: "%B %-d, %Y at %-I:%M %p" %>
         <% end %>

@@ -3,6 +3,8 @@ class Event < ApplicationRecord
   PRIVATE_VISIBILITY = 1
   SCHOOL_VISIBILITY = 2
 
+  enum :status, { published: 0, canceled: 1 }
+
   belongs_to :user
   belongs_to :community, optional: true
   has_many :event_rsvps, dependent: :destroy
