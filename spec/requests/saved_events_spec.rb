@@ -313,5 +313,62 @@ RSpec.describe "Saving events", type: :request do
       get event_path(school_event)
       expect(response).to have_http_status(:forbidden)
     end
+
+    it "restores the original saved entry when the member rejoins the community" do
+      member.update!(verified_school: school, school_verified_at: Time.current)
+      community.community_memberships.create!(user: member)
+      other_membership = community.community_memberships.create!(user: other_member)
+      original_save = member.saved_events.create!(event: school_event)
+      log_in(member)
+
+      delete "/communities/#{community.id}/membership"
+      expect(response).to have_http_status(:no_content)
+      expect(member.community_memberships.where(community: community)).to be_empty
+      expect(CommunityMembership.exists?(other_membership.id)).to be(true)
+      expect(member.reload.verified_school_id).to eq(school.id)
+
+      get saved_events_path
+      expect(response.body).not_to include(school_event.title)
+      expect(SavedEvent.exists?(original_save.id)).to be(true)
+
+      post "/communities/#{community.id}/join"
+      expect(response).to have_http_status(:no_content)
+
+      get saved_events_path
+      entries = Nokogiri::HTML(response.body).css("[data-saved-event]")
+      expect(entries.map { |entry| entry.at_css("a")["href"] }).to eq([ event_path(school_event) ])
+      expect(member.saved_events.where(event: school_event).ids).to eq([ original_save.id ])
+    end
+
+    it "reactivates an existing membership when an eligible member rejoins" do
+      member.update!(verified_school: school, school_verified_at: Time.current)
+      membership = community.community_memberships.create!(user: member, status: "inactive")
+      log_in(member)
+
+      post "/communities/#{community.id}/join"
+
+      expect(response).to have_http_status(:no_content)
+      expect(membership.reload.status).to eq("active")
+      expect(member.community_memberships.where(community: community).ids).to eq([ membership.id ])
+    end
+
+    it "rejects joining without a verified school" do
+      log_in(member)
+
+      post "/communities/#{community.id}/join"
+
+      expect(response).to have_http_status(:forbidden)
+      expect(member.community_memberships).to be_empty
+    end
+
+    it "rejects joining with a different verified school" do
+      member.update!(verified_school: School.create!(name: "Example College"), school_verified_at: Time.current)
+      log_in(member)
+
+      post "/communities/#{community.id}/join"
+
+      expect(response).to have_http_status(:forbidden)
+      expect(member.community_memberships).to be_empty
+    end
   end
 end
