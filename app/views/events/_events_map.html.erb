@@ -1,0 +1,10 @@
+<% if events.empty? %>
+  <p>No events to show on the map yet.</p>
+<% else %>
+  <%= tag.div id: "events-map", style: "height: 450px",
+        data: { controller: "map", map_token_value: MapboxGeocoder.access_token,
+                map_pins_value: event_map_pins(events).to_json } %>
+  <% if (note = unmapped_events_note(unmapped_count)) %>
+    <p><%= note %></p>
+  <% end %>
+<% end %>

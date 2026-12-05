@@ -4,6 +4,10 @@ class EventsController < ApplicationController
   # GET /events or /events.json
   def index
     @events = Event.all
+    return unless params[:view] == "map"
+
+    @map_events = @events.mappable.order(:starts_at)
+    @unmapped_count = @events.count - @map_events.count
   end
 
   # GET /events/1 or /events/1.json

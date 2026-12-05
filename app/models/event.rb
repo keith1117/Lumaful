@@ -7,6 +7,8 @@ class Event < ApplicationRecord
   # controller can warn the host. Not stored in the database.
   attr_reader :geocode_result
 
+  scope :mappable, -> { where(online: false).where.not(latitude: nil).where.not(longitude: nil).where(starts_at: Time.current..) }
+
   before_save :geocode_location, if: -> { will_save_change_to_location? || will_save_change_to_online? }
 
   def mappable?
