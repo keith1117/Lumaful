@@ -1,10 +1,6 @@
 module CommunitySavedEvents
-  def saved_list_path
-    bdd_path(:saved_events_path, "/saved_events")
-  end
-
   def open_saved_list
-    bdd_page(saved_list_path)
+    bdd_page(saved_events_path)
   end
 
   def saved_entries
@@ -28,7 +24,7 @@ module CommunitySavedEvents
 
   def send_save_request(title)
     event = Event.find_by!(title: title)
-    bdd_request(:post, bdd_path(:event_saved_event_path, "/events/#{event.id}/saved_event", event))
+    bdd_request(:post, event_saved_event_path(event))
   end
 
   def saved_details(title, time, location)
@@ -230,7 +226,7 @@ end
 When("I request to remove UserB's saved entry for {string}") do |title|
   event = Event.find_by!(title: title)
   entry = saved_entries.find_by!(user: bdd_account("UserB"), event: event)
-  bdd_request(:delete, bdd_path(:saved_event_path, "/saved_events/#{entry.id}", entry))
+  bdd_request(:delete, bdd_path(:saved_event_path, "#{saved_events_path}/#{entry.id}", entry))
 end
 
 Then("it should show {string} exactly once") do |title|
@@ -303,7 +299,7 @@ end
 
 Then("the response should show no details about UserB's saved entry") do
   bdd_expect_hidden(page, @saved_entry.event)
-  expect(page).to have_no_link(href: "#{saved_list_path}/#{@saved_entry.id}")
+  expect(page).to have_no_link(href: "#{saved_events_path}/#{@saved_entry.id}")
 end
 
 Then("the original entry should show none of the previous details") do

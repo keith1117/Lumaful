@@ -14,7 +14,7 @@ RSpec.describe "Saving events", type: :request do
       visibility: Event.defined_enums.fetch("visibility", {}).fetch("public", 0)
     )
   end
-  let(:save_path) { "/events/#{event.id}/saved_event" }
+  let(:save_path) { event_saved_event_path(event) }
 
   def log_in(account)
     post user_session_path, params: { user: { email: account.email, password: password } }
@@ -28,7 +28,7 @@ RSpec.describe "Saving events", type: :request do
     follow_redirect!
     expect(response.body).to include("Event saved.")
 
-    get "/saved_events"
+    get saved_events_path
     expect(response).to have_http_status(:ok)
     expect(response.body).to include(event.title)
   end
