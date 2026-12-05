@@ -86,4 +86,44 @@ RSpec.describe "School verification", type: :request do
       expect(member.reload.school_verified_at).to eq(verified_at)
     end
   end
+
+  it "shares the sending limit across the website and API and preserves the last permitted link" do
+    log_in(member)
+    perform_enqueued_jobs do
+      3.times do
+        post school_verification_path, params: { school_verification: { email: school_email } }
+        expect(response).to have_http_status(:see_other)
+      end
+    end
+    pending = member.school_verification_requests.pending.sole
+    token = email_token
+
+    expect do
+      post "/api/v1/school_verification/request_link", params: { email: school_email }, as: :json
+    end.not_to have_enqueued_mail(SchoolVerificationMailer)
+
+    expect(response).to have_http_status(:too_many_requests)
+    expect(response.parsed_body.fetch("error")).to match(/try again later/i)
+    expect(pending.reload.replaced_at).to be_nil
+    expect(member.school_verification_requests.count).to eq(3)
+
+    post "/api/v1/school_verification/confirm", params: { token: token }, as: :json
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body.fetch("message")).to eq("School email verified.")
+    expect(member.reload.verified_school.name).to eq("Example University")
+  end
+
+  it "accepts a new request after the sending window has passed" do
+    log_in(member)
+    3.times do
+      post school_verification_path, params: { school_verification: { email: school_email } }
+      expect(response).to have_http_status(:see_other)
+    end
+
+    travel 1.hour + 1.minute do
+      post "/api/v1/school_verification/request_link", params: { email: school_email }, as: :json
+      expect(response).to have_http_status(:accepted)
+      expect(member.school_verification_requests.count).to eq(4)
+    end
+  end
 end
