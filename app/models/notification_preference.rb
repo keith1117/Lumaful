@@ -38,13 +38,10 @@ class NotificationPreference < ApplicationRecord
     errors.add(:reminders_enabled, "is an invalid reminder setting.") unless BOOLEAN_VALUES.include?(reminders_enabled_before_type_cast)
     errors.add(:sms_consent, "is invalid.") unless BOOLEAN_VALUES.include?(sms_consent_before_type_cast)
 
-    if !channels.is_a?(Array) || channels.empty?
-      errors.add(:channels, "choose at least one channel.")
-    elsif (channels - CHANNEL_LABELS.keys).any?
-      errors.add(:channels, "contains an unsupported channel.")
-    else
-      validate_contacts
-    end
+    return errors.add(:channels, "choose at least one channel.") unless channels.is_a?(Array) && channels.any?
+    return errors.add(:channels, "contains an unsupported channel.") if (channels - CHANNEL_LABELS.keys).any?
+
+    validate_contacts
   end
 
   def validate_contacts
