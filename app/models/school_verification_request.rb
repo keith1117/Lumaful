@@ -7,9 +7,8 @@ class SchoolVerificationRequest < ApplicationRecord
   attr_readonly :user_id, :email, :expires_at
 
   normalizes :email, with: ->(email) { email.strip }
-  validates :email, format: { with: URI::MailTo::EMAIL_REGEXP, message: "must be a valid school email." }
   validates :expires_at, presence: true
-  validate :approved_email_domain
+  validate :school_email_address
 
   scope :pending, -> { where(used_at: nil, replaced_at: nil) }
 
@@ -49,7 +48,19 @@ class SchoolVerificationRequest < ApplicationRecord
     Rails.configuration.x.school_verification
   end
 
-  def approved_email_domain
-    errors.add(:email, "must use an approved school domain.") if errors[:email].empty? && school_name.blank?
+  def school_email_address
+    if !valid_email_address?
+      errors.add(:email, "must be a valid school email.")
+    elsif school_name.blank?
+      errors.add(:email, "must use an approved school domain.")
+    end
+  end
+
+  def valid_email_address?
+    address = email.to_s
+    return false unless address.bytesize <= 254 && URI::MailTo::EMAIL_REGEXP.match?(address)
+
+    local_part, = address.split("@", 2)
+    local_part.bytesize <= 64 && /\A[^.]+(?:\.[^.]+)*\z/.match?(local_part)
   end
 end
