@@ -2,15 +2,15 @@ class SavedEventsController < ApplicationController
   before_action :authenticate_user!
 
   def index
-    @saved_events = SavedEvent.where(user: current_user).joins(:event)
-      .where(events: { visibility: 0 }).includes(:event)
+    @saved_events = current_user.saved_events.includes(:event)
+      .where(event: Event.where(visibility: Event::PUBLIC_VISIBILITY))
   end
 
   def create
     event = Event.find(params.expect(:event_id))
-    return head :forbidden unless event.visibility == 0
+    return head :forbidden unless event.public_event?
 
-    SavedEvent.create!(user: current_user, event: event)
+    current_user.saved_events.create!(event: event)
     redirect_to event, notice: "Event saved.", status: :see_other
   end
 end
