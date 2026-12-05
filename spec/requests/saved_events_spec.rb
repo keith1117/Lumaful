@@ -130,7 +130,7 @@ RSpec.describe "Saving events", type: :request do
 
   describe "removing a save" do
     let(:save) { member.saved_events.create!(event: event) }
-    let(:removal_path) { "/saved_events/#{save.id}" }
+    let(:removal_path) { saved_event_path(save) }
 
     it "removes only the selected save and returns the member to the list" do
       other_event = Event.create!(user: event.user, title: "Poetry Reading", visibility: Event::PUBLIC_VISIBILITY)
@@ -164,7 +164,7 @@ RSpec.describe "Saving events", type: :request do
       other_member_save = other_member.saved_events.create!(event: event)
       log_in(member)
 
-      delete "/saved_events/#{other_member_save.id}"
+      delete saved_event_path(other_member_save)
 
       expect(response).to have_http_status(:forbidden)
       expect(response.body).not_to include(event.title, event.location, event_path(event))

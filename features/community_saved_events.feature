@@ -69,7 +69,6 @@ Feature: Saved Events
         | starting list    | action | from                      | saved state |
         | does not include | save   | from its details page     | saved       |
 
-      @wip
       Examples: Removing a saved event
         | starting list    | action | from                      | saved state |
         | includes         | remove | from my Saved Events list | removed     |
@@ -147,7 +146,6 @@ Feature: Saved Events
       Then it should show "Film Club Screening" exactly once
       And my original save for "Film Club Screening" should still be the only saved record
 
-  @wip
   Rule: Members can remove only their own saves
 
     @happy @se_ac_10 @se_ac_11
