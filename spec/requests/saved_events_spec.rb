@@ -3,6 +3,7 @@ require "rails_helper"
 RSpec.describe "Saving events", type: :request do
   let(:password) { "CampusExample123!" }
   let(:member) { User.create!(name: "UserA", email: "usera@example.test", password: password) }
+  let(:other_member) { User.create!(name: "UserB", email: "userb@example.test", password: password) }
   let(:event) do
     host = User.create!(name: "Event Host", email: "host@example.test")
     Event.create!(
@@ -38,6 +39,23 @@ RSpec.describe "Saving events", type: :request do
     follow_redirect!
     expect(response).to have_http_status(:ok)
     expect(response.body).to include('name="user[email]"')
+  end
+
+  it "keeps the same saved record when the member saves again" do
+    log_in(member)
+    original_save = member.saved_events.create!(event: event)
+
+    expect { post save_path }.not_to change(SavedEvent, :count)
+    expect(response).to redirect_to(event_path(event))
+    expect(member.saved_events.where(event: event).ids).to eq([ original_save.id ])
+  end
+
+  it "lets another member save the same event independently" do
+    member.saved_events.create!(event: event)
+    log_in(other_member)
+
+    expect { post save_path }.to change(other_member.saved_events, :count).by(1)
+    expect(SavedEvent.where(event: event).pluck(:user_id)).to match_array([ member.id, other_member.id ])
   end
 
   context "with a school community event" do
