@@ -3,7 +3,7 @@ class Event < ApplicationRecord
   PRIVATE_VISIBILITY = 1
   SCHOOL_VISIBILITY = 2
 
-  enum :status, { published: 0, canceled: 1 }
+  enum :status, { published: 0, canceled: 1 }, validate: true
 
   belongs_to :user
   belongs_to :community, optional: true
@@ -26,5 +26,9 @@ class Event < ApplicationRecord
 
   def public_event?
     visibility == PUBLIC_VISIBILITY
+  end
+
+  def accepts_rsvps?
+    published? && starts_at&.future?
   end
 end

@@ -19,6 +19,8 @@ Rails.application.routes.draw do
     get "me/communities", to: "communities#joined", as: :my_communities
     resources :communities, only: %i[ index show ], concerns: :community_membership_actions
     resources :events, only: %i[ index show ]
+    put "events/:event_id/rsvp", to: "event_attendances#update", as: :event_rsvp
+    patch "events/:event_id/guests/:id", to: "event_attendances#approve", as: :event_guest
   end
 
   resources :event_posts
@@ -28,6 +30,7 @@ Rails.application.routes.draw do
   resources :event_rsvps
   resources :events do
     resource :saved_event, only: :create
+    resource :attendance, only: :update, controller: "event_attendances"
   end
   resources :saved_events, only: %i[ index destroy ]
   get "me/communities", to: "communities#joined", as: :my_communities

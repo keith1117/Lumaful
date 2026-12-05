@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_040500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_041000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -49,6 +49,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_040500) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "admission_state"
+    t.datetime "confirmed_at"
     t.index ["event_id"], name: "index_event_rsvps_on_event_id"
     t.index ["user_id"], name: "index_event_rsvps_on_user_id"
   end
@@ -67,6 +68,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_040500) do
     t.datetime "ends_at"
     t.integer "status", default: 0, null: false
     t.text "description"
+    t.boolean "approval_required", default: false, null: false
     t.index ["community_id"], name: "index_events_on_community_id"
     t.index ["user_id"], name: "index_events_on_user_id"
   end
