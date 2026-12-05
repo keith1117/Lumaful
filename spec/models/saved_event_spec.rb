@@ -20,4 +20,25 @@ RSpec.describe "SavedEvent", type: :model do
       SavedEvent.create!(user: member, event: event)
     end.to raise_error(ActiveRecord::RecordNotUnique)
   end
+
+  it "removes the deleted event's saves and keeps saves for other events" do
+    saved_event = SavedEvent.create!(user: member, event: event)
+    other_event = Event.create!(title: "Poetry Reading", user: event.user)
+    other_save = SavedEvent.create!(user: member, event: other_event)
+
+    event.destroy!
+
+    expect(SavedEvent.exists?(saved_event.id)).to be(false)
+    expect(SavedEvent.exists?(other_save.id)).to be(true)
+  end
+
+  it "removes the deleted member's saves and keeps other members' saves" do
+    saved_event = SavedEvent.create!(user: member, event: event)
+    other_save = SavedEvent.create!(user: event.user, event: event)
+
+    member.destroy!
+
+    expect(SavedEvent.exists?(saved_event.id)).to be(false)
+    expect(SavedEvent.exists?(other_save.id)).to be(true)
+  end
 end
