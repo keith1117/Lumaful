@@ -1,4 +1,4 @@
-@wip @event_map
+@event_map
 Feature: Event location and map view
   As a user
   I want to see where events are on a map
@@ -81,7 +81,7 @@ Feature: Event location and map view
   # Story 3: Browse events on a map
   # ---------------------------------------------------------------------------
 
-  @happy
+  @wip @happy
   Scenario: Switching the events page between map and list views
     Given I have created a public event "Board Game Night" with map coordinates 40.7295, -73.9972
     And I have created a public event "Study Group" with map coordinates 40.7290, -73.9985
@@ -96,7 +96,8 @@ Feature: Event location and map view
     Then I should not see the events map
     And I should see "Study Group"
 
-  @sad
+  # Needs a visibility scope for signed-out visitors (Event.visible_to in PR #62).
+  @wip @sad
   Scenario: Visitors only see pins for public events
     Given I have created a public event "Open Mic" with map coordinates 40.7295, -73.9972
     And I have created a private event "Friends Only Dinner" with map coordinates 40.7290, -73.9985
@@ -107,7 +108,8 @@ Feature: Event location and map view
     Then the events map should have 1 pin
     And the events map should have a pin for "Open Mic" with its date and a link to its page
 
-  @edge
+  # Needs the Event status column for canceled events (event management / PR #62).
+  @wip @edge
   Scenario: Canceled, past and online events get no pins
     Given I have created a canceled event "Rained Out Picnic" with map coordinates
     And I have created a past event "Last Week's Meetup" with map coordinates
