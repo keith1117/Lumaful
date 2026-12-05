@@ -128,6 +128,66 @@ RSpec.describe "Saving events", type: :request do
     end
   end
 
+  describe "removing a save" do
+    let(:save) { member.saved_events.create!(event: event) }
+    let(:removal_path) { "/saved_events/#{save.id}" }
+
+    it "removes only the selected save and returns the member to the list" do
+      other_event = Event.create!(user: event.user, title: "Poetry Reading", visibility: Event::PUBLIC_VISIBILITY)
+      remaining_save = member.saved_events.create!(event: other_event)
+      other_member_save = other_member.saved_events.create!(event: event)
+      log_in(member)
+
+      delete removal_path
+
+      expect(response).to have_http_status(:see_other)
+      expect(response).to redirect_to(saved_events_path)
+      expect(member.saved_events.ids).to eq([ remaining_save.id ])
+      expect(SavedEvent.exists?(other_member_save.id)).to be(true)
+      expect(Event.exists?(event.id)).to be(true)
+      follow_redirect!
+      expect(response.body).to include("Event removed from saved events.", other_event.title)
+      expect(response.body).not_to include(event.title)
+    end
+
+    it "shows the empty state after removing the last visible save" do
+      log_in(member)
+
+      delete removal_path
+
+      expect(response).to redirect_to(saved_events_path)
+      follow_redirect!
+      expect(response.body).to include("No saved events yet.")
+    end
+
+    it "returns forbidden without revealing or removing another member's save" do
+      other_member_save = other_member.saved_events.create!(event: event)
+      log_in(member)
+
+      delete "/saved_events/#{other_member_save.id}"
+
+      expect(response).to have_http_status(:forbidden)
+      expect(response.body).not_to include(event.title, event.location, event_path(event))
+      expect(SavedEvent.exists?(other_member_save.id)).to be(true)
+    end
+
+    it "redirects a visitor to sign in and keeps the saved record" do
+      delete removal_path
+
+      expect(response).to redirect_to(new_user_session_path)
+      expect(SavedEvent.exists?(save.id)).to be(true)
+    end
+
+    it "returns not found for a removed save" do
+      log_in(member)
+      save.destroy!
+
+      delete removal_path
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
   context "with a school community event" do
     let(:school) { School.create!(name: "Example University") }
     let(:community) { Community.create!(school: school, name: "Film Club") }
