@@ -19,8 +19,6 @@ module EventsHelper
   end
 
   def unmapped_events_note(count)
-    return if count.zero?
-
-    count == 1 ? "1 listed event isn't on the map." : "#{count} listed events aren't on the map."
+    t("events.map.unmapped_note", count: count) if count.positive?
   end
 end

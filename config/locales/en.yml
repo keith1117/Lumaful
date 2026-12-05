@@ -29,3 +29,9 @@
 
 en:
   hello: "Hello world"
+  events:
+    map:
+      address_not_found: "We couldn't find that address on the map. Check the address and try again."
+      unmapped_note:
+        one: "%{count} listed event isn't on the map."
+        other: "%{count} listed events aren't on the map."

@@ -73,6 +73,6 @@ class EventsController < ApplicationController
     end
 
     def geocode_alert
-      "We couldn't find that address on the map. Check the address and try again." if @event.geocode_result == :not_found
+      t("events.map.address_not_found") if @event.geocode_result == :not_found
     end
 end

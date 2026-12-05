@@ -1,8 +1,7 @@
 module EventMapFixtures
+  # Columns the map scenarios need that other features still have to add.
+  # online, latitude and longitude are real columns now (AddLocationDetailsToEvents).
   COLUMNS = {
-    online: [ :boolean, { default: false } ],
-    latitude: [ :decimal, { precision: 10, scale: 6 } ],
-    longitude: [ :decimal, { precision: 10, scale: 6 } ],
     status: [ :integer, { default: 0 } ],
     canceled_at: [ :datetime, {} ],
     ends_at: [ :datetime, {} ]
