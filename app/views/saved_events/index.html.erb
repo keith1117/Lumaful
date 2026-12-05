@@ -2,6 +2,14 @@
 
 <ul>
   <% @saved_events.each do |saved_event| %>
-    <li data-saved-event><%= link_to saved_event.event.title, saved_event.event %></li>
+    <li data-saved-event>
+      <%= link_to saved_event.event.title, saved_event.event %>
+      <% if saved_event.event.starts_at %>
+        <%= time_tag saved_event.event.starts_at.in_time_zone("America/New_York"), format: "%B %-d, %Y at %-I:%M %p" %>
+      <% end %>
+      <% if saved_event.event.location.present? %>
+        <span><%= saved_event.event.location %></span>
+      <% end %>
+    </li>
   <% end %>
 </ul>
