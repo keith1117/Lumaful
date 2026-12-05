@@ -47,6 +47,15 @@ class EventAttendance
     result.present?
   end
 
+  def withdraw(rsvp)
+    promoted = @event.with_lock do
+      confirmed = rsvp.reload.confirmed_attendance?
+      rsvp.destroy!
+      promote_waitlisted_attendee if confirmed && @event.accepts_rsvps?
+    end
+    EventNotificationJob.confirm_attendance(promoted) if promoted
+  end
+
   private
 
   def admission_for(status, was_confirmed)

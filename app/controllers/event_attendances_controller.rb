@@ -1,6 +1,4 @@
 class EventAttendancesController < ApplicationController
-  STATUSES = { "0" => 0, "going" => 0, "1" => 1, "maybe" => 1, "2" => 2, "not_going" => 2 }.freeze
-
   before_action :authenticate_user!
   before_action :set_event
 
@@ -8,7 +6,7 @@ class EventAttendancesController < ApplicationController
     return deny_event_access unless Event.visible_to(current_user).exists?(@event.id)
     return deny_access("Hosts cannot RSVP to their own event.") if @event.user_id == current_user.id
 
-    status = STATUSES[params.permit(:status)[:status].to_s]
+    status = EventRsvp.response_status(params.permit(:status)[:status])
     return head :unprocessable_content unless status
 
     rsvp = EventAttendance.new(@event).respond(current_user, status)

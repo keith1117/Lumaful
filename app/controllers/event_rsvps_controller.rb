@@ -1,5 +1,7 @@
 class EventRsvpsController < ApplicationController
+  before_action :authenticate_user!, only: %i[ new create edit update destroy ]
   before_action :set_event_rsvp, only: %i[ show edit update destroy ]
+  before_action :require_rsvp_owner, only: %i[ edit update destroy ]
 
   # GET /event_rsvps or /event_rsvps.json
   def index
@@ -12,7 +14,7 @@ class EventRsvpsController < ApplicationController
 
   # GET /event_rsvps/new
   def new
-    @event_rsvp = EventRsvp.new
+    @event_rsvp = current_user.event_rsvps.build
   end
 
   # GET /event_rsvps/1/edit
@@ -21,10 +23,10 @@ class EventRsvpsController < ApplicationController
 
   # POST /event_rsvps or /event_rsvps.json
   def create
-    @event_rsvp = EventRsvp.new(event_rsvp_params)
+    @event_rsvp = current_user.event_rsvps.build(event_id: event_rsvp_params[:event_id])
 
     respond_to do |format|
-      if @event_rsvp.save
+      if save_response
         format.html { redirect_to @event_rsvp, notice: "Event rsvp was successfully created." }
         format.json { render :show, status: :created, location: @event_rsvp }
       else
@@ -37,7 +39,7 @@ class EventRsvpsController < ApplicationController
   # PATCH/PUT /event_rsvps/1 or /event_rsvps/1.json
   def update
     respond_to do |format|
-      if @event_rsvp.update(event_rsvp_params)
+      if save_response
         format.html { redirect_to @event_rsvp, notice: "Event rsvp was successfully updated.", status: :see_other }
         format.json { render :show, status: :ok, location: @event_rsvp }
       else
@@ -49,7 +51,7 @@ class EventRsvpsController < ApplicationController
 
   # DELETE /event_rsvps/1 or /event_rsvps/1.json
   def destroy
-    @event_rsvp.destroy!
+    EventAttendance.new(@event_rsvp.event).withdraw(@event_rsvp)
 
     respond_to do |format|
       format.html { redirect_to event_rsvps_path, notice: "Event rsvp was successfully destroyed.", status: :see_other }
@@ -63,8 +65,27 @@ class EventRsvpsController < ApplicationController
       @event_rsvp = EventRsvp.find(params.expect(:id))
     end
 
+    def require_rsvp_owner
+      deny_access("You can only change your own RSVP.") unless @event_rsvp.user_id == current_user.id
+    end
+
+    def save_response
+      event = @event_rsvp.event
+      status = EventRsvp.response_status(event_rsvp_params[:status])
+      if status && event && event.user_id != current_user.id && Event.visible_to(current_user).exists?(event.id)
+        saved = EventAttendance.new(event).respond(current_user, status)
+        if saved
+          @event_rsvp = saved
+          return true
+        end
+      end
+
+      @event_rsvp.errors.add(:base, "Choose a valid response for an event that accepts RSVPs.")
+      false
+    end
+
     # Only allow a list of trusted parameters through.
     def event_rsvp_params
-      params.expect(event_rsvp: [ :event_id, :user_id, :status ])
+      params.expect(event_rsvp: [ :event_id, :status ])
     end
 end
