@@ -12,4 +12,11 @@ class Notification < ApplicationRecord
   def unread_in_app?
     read_at.nil? && deliveries.any? { |delivery| delivery.channel == "in_app" && delivery.status == "delivered" }
   end
+
+  def eligible_for_delivery?
+    return false unless event && Event.visible_to(user).exists?(event.id)
+    return event.canceled? if notification_type == "event_cancellation"
+
+    !event.canceled? && event.event_rsvps.confirmed.exists?(user: user)
+  end
 end

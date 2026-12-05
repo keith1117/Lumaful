@@ -24,6 +24,7 @@ Rails.application.routes.draw do
   resources :event_posts
   resource :notification_preference, only: %i[ edit update ], path: :notification_preferences
   resources :notifications, only: %i[ index show update ]
+  post "webhooks/twilio/status", to: "twilio_statuses#create", as: :twilio_status
   resources :event_rsvps
   resources :events do
     resource :saved_event, only: :create

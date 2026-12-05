@@ -32,6 +32,16 @@ class NotificationPreference < ApplicationRecord
     sms_consent? && PHONE_PATTERN.match?(delivery_phone.to_s)
   end
 
+  def channel_available?(channel)
+    return false unless channels.include?(channel)
+
+    case channel
+    when "email" then email_available?
+    when "sms" then sms_available?
+    when "in_app" then true
+    end
+  end
+
   private
 
   def valid_settings
