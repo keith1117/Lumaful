@@ -36,6 +36,14 @@ Feature: Event location and map view
     And I press "Update Event"
     Then the event map should show a pin at 40.7290, -73.9985
 
+  @happy
+  Scenario: The host sees where the address was placed on the map
+    Given I am on "the new event page"
+    When I fill in the map event form with valid details for "Board Game Night"
+    And I press "Create Event"
+    Then I should see "Event was successfully created."
+    And I should see "Mapped to 70 Washington Square S, New York, NY. If that's not the right place, edit the address."
+
   @sad @edge
   Scenario: An address Mapbox can't find is saved without a map
     Given I am on "the new event page"

@@ -8,7 +8,7 @@ module MapboxHelpers
   def stub_mapbox_location(address, latitude, longitude)
     stub_request(:get, FORWARD_GEOCODE_URL)
       .with(query: hash_including("q" => address))
-      .to_return(mapbox_response([ { latitude:, longitude: } ]))
+      .to_return(mapbox_response([ { address:, latitude:, longitude: } ]))
   end
 
   def stub_mapbox_not_found(address = nil)
@@ -30,7 +30,8 @@ module MapboxHelpers
   def mapbox_response(places)
     features = places.map do |place|
       { type: "Feature",
-        geometry: { type: "Point", coordinates: [ place[:longitude], place[:latitude] ] } }
+        geometry: { type: "Point", coordinates: [ place[:longitude], place[:latitude] ] },
+        properties: { full_address: place[:address] } }
     end
     { status: 200, headers: { "Content-Type" => "application/json" },
       body: { type: "FeatureCollection", features: features }.to_json }

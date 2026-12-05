@@ -75,6 +75,15 @@ RSpec.describe "Event locations", type: :request do
   end
 
   describe "POST /events" do
+    it "tells the host where Mapbox placed the address" do
+      stub_mapbox_location(address, 40.7295, -73.9972)
+
+      post events_path, params: { event: event_params }
+      follow_redirect!
+
+      expect(page_text).to include("Mapped to #{address}. If that's not the right place, edit the address.")
+    end
+
     it "warns the host when Mapbox can't find the address, but still creates the event" do
       expect {
         post events_path, params: { event: event_params(location: "123 Nowhere Lane, Atlantis") }
@@ -92,6 +101,7 @@ RSpec.describe "Event locations", type: :request do
 
       follow_redirect!
       expect(page_text).not_to include(not_found_warning)
+      expect(page_text).not_to include("Mapped to")
     end
 
     it "does not geocode an online event" do
@@ -112,6 +122,16 @@ RSpec.describe "Event locations", type: :request do
 
       expect(event.reload.latitude).to eq(BigDecimal("40.7290"))
       expect(event.longitude).to eq(BigDecimal("-73.9985"))
+    end
+
+    it "does not repeat where the address was placed when the address is unchanged" do
+      stub_mapbox_location(address, 40.7295, -73.9972)
+      event = create(:event, location: address)
+
+      patch event_path(event), params: { event: { title: "Renamed" } }
+      follow_redirect!
+
+      expect(page_text).not_to include("Mapped to")
     end
 
     it "warns the host when the new address can't be found" do

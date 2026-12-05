@@ -12,7 +12,7 @@ module MapboxStubs
     stub_request(:get, FORWARD_GEOCODE_URL)
       .with(query: hash_including("q" => address))
       .to_return(status: 200, headers: { "Content-Type" => "application/json" },
-                 body: mapbox_feature_collection([ { latitude:, longitude: } ]))
+                 body: mapbox_feature_collection([ { address:, latitude:, longitude: } ]))
   end
 
   def stub_mapbox_not_found(address = nil)
@@ -33,7 +33,8 @@ module MapboxStubs
       {
         type: "Feature",
         geometry: { type: "Point", coordinates: [ place[:longitude], place[:latitude] ] },
-        properties: { coordinates: { latitude: place[:latitude], longitude: place[:longitude] } }
+        properties: { full_address: place[:address],
+                      coordinates: { latitude: place[:latitude], longitude: place[:longitude] } }
       }
     end
     { type: "FeatureCollection", features: features }.to_json

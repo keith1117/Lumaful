@@ -17,6 +17,10 @@ RSpec.describe MapboxGeocoder do
         expect(result.longitude).to eq(-73.9972)
       end
 
+      it "returns the address Mapbox matched" do
+        expect(geocoder.geocode(address).place_name).to eq(address)
+      end
+
       it "asks for one match and sends the access token" do
         geocoder.geocode(address)
 
@@ -32,6 +36,19 @@ RSpec.describe MapboxGeocoder do
         expect(result.status).to eq(:not_found)
         expect(result).not_to be_found
         expect([ result.latitude, result.longitude ]).to eq([ nil, nil ])
+      end
+    end
+
+    context "when Mapbox matches a place without a full address" do
+      before do
+        stub_request(:get, MapboxHelpers::FORWARD_GEOCODE_URL).to_return(
+          status: 200, headers: { "Content-Type" => "application/json" },
+          body: { features: [ { geometry: { coordinates: [ -73.9654, 40.7829 ] },
+                                properties: { name: "Central Park" } } ] }.to_json)
+      end
+
+      it "returns the place's name" do
+        expect(geocoder.geocode("Central Park").place_name).to eq("Central Park")
       end
     end
 
