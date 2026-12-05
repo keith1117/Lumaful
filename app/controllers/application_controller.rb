@@ -4,4 +4,12 @@ class ApplicationController < ActionController::Base
 
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
+
+  private
+
+  def deny_event_access
+    return authenticate_user! unless current_user
+
+    render plain: "You do not have access to this event.", status: :forbidden
+  end
 end

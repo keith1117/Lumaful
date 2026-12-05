@@ -16,7 +16,7 @@ class Event < ApplicationRecord
     visible_events = public_events.or(where(visibility: PRIVATE_VISIBILITY, user: member))
     return visible_events if member.verified_school_id.blank? || member.school_verified_at.blank?
 
-    memberships = CommunityMembership.where(user: member, status: "active").joins(:community)
+    memberships = member.community_memberships.where(status: "active").joins(:community)
       .where(communities: { school_id: member.verified_school_id })
     visible_events.or(where(visibility: SCHOOL_VISIBILITY, community_id: memberships.select(:community_id)))
   end

@@ -66,17 +66,13 @@ class EventsController < ApplicationController
     end
 
     def require_event_visibility
-      return if Event.visible_to(current_user).exists?(@event.id)
-      return authenticate_user! unless current_user
-
-      render plain: "You do not have access to this event.", status: :forbidden
+      deny_event_access unless Event.visible_to(current_user).exists?(@event.id)
     end
 
     def require_restricted_event_owner
       return if @event.public_event? || @event.user_id == current_user&.id
-      return authenticate_user! unless current_user
 
-      render plain: "You do not have access to this event.", status: :forbidden
+      deny_event_access
     end
 
     # Only allow a list of trusted parameters through.
