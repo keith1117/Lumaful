@@ -83,6 +83,38 @@ RSpec.describe "Saving events", type: :request do
     expect(guest_list.text).not_to include(member.name)
   end
 
+  describe "viewing the saved list" do
+    it "shows the latest details and link for only the member's saves" do
+      member.saved_events.create!(event: event)
+      other_event = Event.create!(user: event.user, title: "Poetry Reading", visibility: Event::PUBLIC_VISIBILITY)
+      other_member.saved_events.create!(event: other_event)
+      event.update!(title: "Updated Campus Game Night", starts_at: Time.utc(2027, 4, 8, 22), location: "Library Commons")
+      log_in(member)
+
+      get saved_events_path
+
+      expect(response).to have_http_status(:ok)
+      entries = Nokogiri::HTML(response.body).css("[data-saved-event]")
+      expect(entries.size).to eq(1)
+      expect(entries.first.at_css("a")["href"]).to eq(event_path(event))
+      expect(entries.first.text).to include(event.title, "April 8, 2027 at 6:00 PM", event.location)
+      expect(response.body).not_to include(other_event.title)
+    end
+
+    it "keeps a save visible between visits when the event has no time or location" do
+      event.update!(starts_at: nil, location: nil)
+      member.saved_events.create!(event: event)
+      log_in(member)
+
+      get saved_events_path
+      expect(response.body).to include(event.title)
+      get events_path
+      get saved_events_path
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(event.title)
+    end
+  end
+
   context "with a school community event" do
     let(:school) { School.create!(name: "Example University") }
     let(:community) { Community.create!(school: school, name: "Film Club") }
@@ -132,6 +164,25 @@ RSpec.describe "Saving events", type: :request do
       get saved_events_path
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(school_event.title)
+    end
+
+    it "hides a saved event when access is lost and keeps the saved record" do
+      member.update!(verified_school: school, school_verified_at: Time.current)
+      membership = community.community_memberships.create!(user: member, status: "active")
+      save = member.saved_events.create!(event: school_event)
+      log_in(member)
+
+      get saved_events_path
+      expect(response.body).to include(school_event.title)
+
+      membership.destroy!
+      get saved_events_path
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to include(school_event.title, school_event.location, event_path(school_event))
+      expect(SavedEvent.exists?(save.id)).to be(true)
+
+      get event_path(school_event)
+      expect(response).to have_http_status(:forbidden)
     end
   end
 end
