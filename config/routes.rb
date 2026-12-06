@@ -1,6 +1,7 @@
 Rails.application.routes.draw do
   devise_for :users, only: :sessions
 
+  get "dashboard", to: "dashboard#show", as: :dashboard
   resources :event_posts
   resources :event_rsvps
   resources :events do
