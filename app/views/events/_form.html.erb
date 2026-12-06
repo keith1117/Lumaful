@@ -33,7 +33,7 @@
 
   <div>
     <%= form.label :visibility, style: "display: block" %>
-    <%= form.select :visibility, [ [ "Public", Event::PUBLIC_VISIBILITY ], [ "Private", Event::PRIVATE_VISIBILITY ], [ "School only", Event::SCHOOL_VISIBILITY ] ] %>
+    <%= form.select :visibility, event_visibility_options %>
   </div>
 
   <div>

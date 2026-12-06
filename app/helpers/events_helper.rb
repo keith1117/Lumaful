@@ -1,4 +1,8 @@
 module EventsHelper
+  def event_visibility_options
+    [ [ "Public", Event::PUBLIC_VISIBILITY ], [ "Private", Event::PRIVATE_VISIBILITY ], [ "School only", Event::SCHOOL_VISIBILITY ] ]
+  end
+
   def event_time_tag(time)
     return unless time
 
