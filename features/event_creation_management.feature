@@ -76,7 +76,7 @@ Feature: Event creation and management
   # Story 2: Edit an event I host
   # ---------------------------------------------------------------------------
 
-  @wip @edit @happy
+  @edit @happy
   Scenario: Host updates the details of their event
     Given I have created a public event "Board Game Night"
     And "guest@example.com" has RSVPed "Going" to "Board Game Night"
@@ -90,7 +90,7 @@ Feature: Event creation and management
     And I should see "60 Washington Square S, New York, NY"
     And "Board Game Marathon" should still have 1 RSVP
 
-  @wip @edit @sad
+  @edit @sad
   Scenario: A user who is not the host cannot edit the event
     Given "other@example.com" has created a public event "Their Event"
     When I go to the event page for "Their Event"
