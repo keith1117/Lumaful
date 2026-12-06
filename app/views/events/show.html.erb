@@ -30,7 +30,7 @@
   <% end %>
   <%= link_to "Back to events", events_path %>
 
-  <% if @event.hosted_by?(current_user) && !@event.canceled? %>
+  <% if @event.cancelable_by?(current_user) %>
     <%= button_to "Cancel Event", cancel_event_path(@event), method: :patch,
           data: { turbo_confirm: "Cancel this event? Guests will see it as canceled." } %>
   <% end %>

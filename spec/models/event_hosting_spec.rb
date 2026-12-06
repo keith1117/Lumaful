@@ -78,4 +78,21 @@ RSpec.describe Event, "hosting", type: :model do
       expect(event.event_rsvps.count).to eq(1)
     end
   end
+
+  describe "#cancelable_by?" do
+    it "is true for the host of a published event" do
+      expect(event.cancelable_by?(host)).to be(true)
+    end
+
+    it "is false for anyone else" do
+      expect(event.cancelable_by?(create(:user))).to be(false)
+      expect(event.cancelable_by?(nil)).to be(false)
+    end
+
+    it "is false once the event is canceled" do
+      event.cancel!
+
+      expect(event.cancelable_by?(host)).to be(false)
+    end
+  end
 end

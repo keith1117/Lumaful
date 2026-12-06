@@ -56,6 +56,10 @@ class Event < ApplicationRecord
     hosted_by?(member) && !ended?
   end
 
+  def cancelable_by?(member)
+    hosted_by?(member) && !canceled?
+  end
+
   def cancel!
     update!(status: :canceled, canceled_at: Time.current)
   end

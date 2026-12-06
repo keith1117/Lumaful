@@ -66,7 +66,7 @@ class EventsController < ApplicationController
   # PATCH /events/1/cancel
   def cancel
     @event.cancel!
-    redirect_to @event, notice: "Event was canceled.", status: :see_other
+    redirect_to @event, notice: t("events.canceled"), status: :see_other
   end
 
   private

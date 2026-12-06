@@ -31,6 +31,7 @@ en:
   hello: "Hello world"
   events:
     not_authorized: "You are not authorized to manage this event."
+    canceled: "Event was canceled."
   activerecord:
     errors:
       models:
