@@ -37,4 +37,37 @@ RSpec.describe "Event reminders", type: :job do
       expect(late_member.notifications).to be_empty
     end
   end
+
+  it "skips a reminder job once its send window has closed" do
+    due_at = Time.zone.local(2027, 4, 7, 18)
+    event = Event.create!(title: "Campus Game Night", user: host, visibility: Event::PUBLIC_VISIBILITY,
+      starts_at: due_at + 24.hours)
+    EventRsvp.create!(event: event, user: member, status: 0, admission_state: "confirmed", confirmed_at: due_at)
+
+    travel_to(due_at + 5.minutes) do
+      expect do
+        EventReminderJob.perform_now(event.id, event.starts_at.utc.iso8601(6))
+      end.not_to have_enqueued_job(EventNotificationJob)
+    end
+  end
+
+  it "skips an already queued reminder when delivery waits past the window" do
+    due_at = Time.zone.local(2027, 4, 7, 18)
+    delivery = travel_to(due_at) do
+      event = Event.create!(title: "Campus Game Night", user: host, visibility: Event::PUBLIC_VISIBILITY,
+        starts_at: due_at + 24.hours)
+      EventRsvp.create!(event: event, user: member, status: 0, admission_state: "confirmed", confirmed_at: due_at)
+      NotificationPreference.create!(user: member, channels: [ "email" ])
+      reminder = member.notifications.create!(event: event, notification_type: "reminder", body: "Campus Game Night starts tomorrow.")
+      reminder.deliveries.create!(channel: "email")
+    end
+
+    travel_to(due_at + 6.minutes) do
+      expect do
+        NotificationDeliveryJob.perform_now(delivery.id)
+      end.not_to change(ActionMailer::Base.deliveries, :size)
+
+      expect(delivery.reload.status).to eq("skipped")
+    end
+  end
 end
