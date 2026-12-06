@@ -96,8 +96,7 @@ module CommunitySchoolVerification
   end
 
   def send_community_join(name)
-    community = school_community(name)
-    bdd_request(:post, "/communities/#{community.id}/join")
+    bdd_request(:post, community_join_path(school_community(name)))
   end
 
   def community_event(title, community_name)
@@ -304,11 +303,8 @@ When("I find {string} in the list of communities I can join") do |name|
 end
 
 When(/^I join "([^"]+)"( again)?$/) do |name, again|
-  if again
-    send_community_join(name)
-  else
-    click_on "Join community"
-  end
+  bdd_page(community_path(school_community(name))) if again
+  click_on "Join community"
 end
 
 When("I reload my joined communities") do
@@ -334,7 +330,7 @@ When("I open the event list") do
 end
 
 When("I request the JSON event list") do
-  bdd_page("/api/v1/events")
+  bdd_page(api_v1_events_path)
   @json_event_rows = JSON.parse(page.body)
 end
 
@@ -345,13 +341,13 @@ end
 When("I open the event list and request its JSON response") do
   bdd_page(events_path)
   @school_list_page = Capybara.string(page.html)
-  bdd_page("/api/v1/events")
+  bdd_page(api_v1_events_path)
   @json_event_rows = JSON.parse(page.body)
 end
 
 When("I request the details of {string} from the events API") do |title|
   event = Event.find_by!(title: title)
-  visit "/api/v1/events/#{event.id}"
+  visit api_v1_event_path(event)
 end
 
 When("I join {string} again and open {string}") do |community, title|

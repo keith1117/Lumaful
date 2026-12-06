@@ -1,16 +1,32 @@
 Rails.application.routes.draw do
   devise_for :users, only: :sessions
 
+  resource :school_verification, only: %i[ new create ] do
+    get :confirm, action: :confirmation
+    post :confirm, as: :submit_confirmation
+  end
+
+  concern :community_membership_actions do
+    post :join, to: "community_memberships#create"
+    resource :membership, only: :destroy, controller: "community_memberships"
+  end
+
+  scope "/api/v1", as: :api_v1, defaults: { format: :json } do
+    post "school_verification/request_link", to: "school_verifications#create", as: :school_verification_request_link
+    post "school_verification/confirm", to: "school_verifications#confirm", as: :school_verification_confirm
+    get "me/communities", to: "communities#joined", as: :my_communities
+    resources :communities, only: %i[ index show ], concerns: :community_membership_actions
+    resources :events, only: %i[ index show ]
+  end
+
   resources :event_posts
   resources :event_rsvps
   resources :events do
     resource :saved_event, only: :create
   end
   resources :saved_events, only: %i[ index destroy ]
-  resources :communities, only: [] do
-    post :join, to: "community_memberships#create"
-    resource :membership, only: :destroy, controller: "community_memberships"
-  end
+  get "me/communities", to: "communities#joined", as: :my_communities
+  resources :communities, only: %i[ index show ], concerns: :community_membership_actions
   resources :users
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

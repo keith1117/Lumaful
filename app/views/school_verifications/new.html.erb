@@ -1,0 +1,19 @@
+<h1>School settings</h1>
+<%= tag.p(notice) if notice %>
+<%= tag.p(alert, role: "alert") if alert %>
+
+<% if current_user.school_verified? %>
+  <p data-school-verification-status>Verified</p>
+  <p data-verified-school><%= current_user.verified_school.name %></p>
+<% else %>
+  <p data-school-verification-status>Unverified</p>
+<% end %>
+
+<%= form_with model: @verification_request, scope: :school_verification, url: school_verification_path do |form| %>
+  <%= form.label :email, "School email" %>
+  <%= form.email_field :email, required: true %>
+  <%= form.submit "Send verification link" %>
+<% end %>
+
+<%= link_to "School communities", communities_path %>
+<%= link_to "My communities", my_communities_path %>
