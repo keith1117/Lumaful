@@ -18,9 +18,10 @@ class Event < ApplicationRecord
 
   scope :in_person, -> { where(online: false) }
   scope :with_coordinates, -> { where.not(latitude: nil).where.not(longitude: nil) }
-  scope :upcoming, -> { where("COALESCE(events.ends_at, events.starts_at) > ?", Time.current) }
+  # Events still worth going to: not yet ended, or not yet started when there's no end time.
+  scope :not_ended, -> { where("COALESCE(events.ends_at, events.starts_at) > ?", Time.current) }
   # Events that get a pin on the events map.
-  scope :mappable, -> { published.in_person.with_coordinates.upcoming }
+  scope :mappable, -> { published.in_person.with_coordinates.not_ended }
 
   before_save :geocode_location, if: -> { will_save_change_to_location? || will_save_change_to_online? }
 
