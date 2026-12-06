@@ -40,6 +40,13 @@ RSpec.describe "Creating events", type: :request do
         expect(response.parsed_body.text).to include("Event was successfully created.")
       end
 
+      it "re-renders the form with an error when the title is blank" do
+        expect { post events_path, params: { event: event_params(title: "") } }.not_to change(Event, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body.text).to include("Title can't be blank")
+      end
+
       it "ignores a host chosen in the form" do
         someone_else = create(:user)
 

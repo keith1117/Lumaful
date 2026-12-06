@@ -38,7 +38,7 @@ Feature: Event creation and management
     Then I should see "Open Mic"
     And I should not see "Friends Only Dinner"
 
-  @wip @create @sad
+  @create @sad
   Scenario: Host cannot create an event without a title
     Given I am on "the new event page"
     When I fill in the event form with valid details
@@ -99,7 +99,7 @@ Feature: Event creation and management
     Then I should see "You are not authorized to manage this event."
     And I should not see an "Update Event" button
 
-  @wip @edit @sad
+  @edit @sad
   Scenario: Host cannot save an event with its title cleared
     Given I have created a public event "Board Game Night"
     When I go to the edit page for "Board Game Night"
