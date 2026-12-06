@@ -84,6 +84,20 @@ RSpec.describe "Saving events", type: :request do
   end
 
   describe "viewing the saved list" do
+    it "shows the same New York start time on the saved list and event details" do
+      event.update!(starts_at: Time.utc(2027, 4, 8, 22))
+      member.saved_events.create!(event: event)
+      log_in(member)
+
+      get saved_events_path
+      saved_time = Nokogiri::HTML(response.body).at_css("[data-saved-event] time").text
+      expect(saved_time).to eq("April 8, 2027 at 6:00 PM")
+
+      get event_path(event)
+      details = Nokogiri::HTML(response.body).at_css("#event_#{event.id}")
+      expect(details.text).to include(saved_time)
+    end
+
     it "shows the latest details and link for only the member's saves" do
       member.saved_events.create!(event: event)
       other_event = Event.create!(user: event.user, title: "Poetry Reading", visibility: Event::PUBLIC_VISIBILITY)
