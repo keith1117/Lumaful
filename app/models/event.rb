@@ -18,7 +18,7 @@ class Event < ApplicationRecord
 
   scope :in_person, -> { where(online: false) }
   scope :with_coordinates, -> { where.not(latitude: nil).where.not(longitude: nil) }
-  scope :upcoming, -> { where(starts_at: Time.current..) }
+  scope :upcoming, -> { where("COALESCE(events.ends_at, events.starts_at) > ?", Time.current) }
   # Events that get a pin on the events map.
   scope :mappable, -> { published.in_person.with_coordinates.upcoming }
 
