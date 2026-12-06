@@ -135,12 +135,27 @@ RSpec.describe Event, type: :model do
       expect(Event.mappable).to contain_exactly(upcoming_in_person)
     end
 
-    it "excludes events that have already started" do
-      past = build(:event, starts_at: 2.days.ago)
-      past.save!(validate: false)
-      past.update_columns(latitude: 40.7290, longitude: -73.9985)
+    def create_mapped_event(**attributes)
+      create(:event, **attributes).tap { |event| event.update_columns(latitude: 40.7290, longitude: -73.9985) }
+    end
+
+    it "excludes events that have ended" do
+      create_mapped_event(starts_at: 1.day.from_now).update_columns(starts_at: 3.hours.ago, ends_at: 1.hour.ago)
 
       expect(Event.mappable).to contain_exactly(upcoming_in_person)
+    end
+
+    it "excludes events without an end time once they have started" do
+      create_mapped_event(starts_at: 1.day.from_now).update_columns(starts_at: 2.days.ago)
+
+      expect(Event.mappable).to contain_exactly(upcoming_in_person)
+    end
+
+    it "keeps events that have started but not yet ended" do
+      in_progress = create_mapped_event(starts_at: 1.day.from_now)
+      in_progress.update_columns(starts_at: 1.hour.ago, ends_at: 1.hour.from_now)
+
+      expect(Event.mappable).to contain_exactly(upcoming_in_person, in_progress)
     end
   end
 end
