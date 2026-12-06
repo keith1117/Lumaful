@@ -5,6 +5,7 @@ class Event < ApplicationRecord
   REMINDER_GRACE_PERIOD = 5.minutes
 
   enum :status, { published: 0, canceled: 1 }, validate: true
+  enum :visibility, { public: PUBLIC_VISIBILITY, private: PRIVATE_VISIBILITY, school_only: SCHOOL_VISIBILITY }, prefix: true
 
   belongs_to :user
   belongs_to :community, optional: true
@@ -26,7 +27,7 @@ class Event < ApplicationRecord
   end
 
   def public_event?
-    visibility == PUBLIC_VISIBILITY
+    visibility_public?
   end
 
   def accepts_rsvps?

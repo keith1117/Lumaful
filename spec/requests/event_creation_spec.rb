@@ -5,7 +5,7 @@ RSpec.describe "Creating events", type: :request do
 
   def event_params(**overrides)
     { title: "Board Game Night", starts_at: 3.days.from_now, location: "70 Washington Square S, New York, NY",
-      visibility: Event::PUBLIC_VISIBILITY }.merge(overrides)
+      visibility: "public" }.merge(overrides)
   end
 
   describe "GET /events/new" do
