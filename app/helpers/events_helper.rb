@@ -1,8 +1,16 @@
 module EventsHelper
+  # Event times are shown in New York time everywhere: details page, saved list and map.
+  EVENT_TIME_ZONE = "America/New_York".freeze
+  EVENT_TIME_FORMAT = "%B %-d, %Y at %-I:%M %p".freeze
+
   def event_time_tag(time)
     return unless time
 
-    time_tag time.in_time_zone("America/New_York"), format: "%B %-d, %Y at %-I:%M %p"
+    time_tag time.in_time_zone(EVENT_TIME_ZONE), format: EVENT_TIME_FORMAT
+  end
+
+  def event_time_text(time)
+    time.in_time_zone(EVENT_TIME_ZONE).strftime(EVENT_TIME_FORMAT)
   end
 
   def event_status_tag(event)
@@ -25,7 +33,7 @@ module EventsHelper
   # Pin data for the events map's Stimulus controller.
   def event_map_pins(events)
     events.map do |event|
-      { title: event.title, date: event.starts_at.in_time_zone("America/New_York").strftime("%B %-d, %Y at %-I:%M %p"), url: event_path(event),
+      { title: event.title, date: event_time_text(event.starts_at), url: event_path(event),
         latitude: event.latitude.to_f, longitude: event.longitude.to_f }
     end
   end
