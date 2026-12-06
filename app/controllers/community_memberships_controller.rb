@@ -13,7 +13,10 @@ class CommunityMembershipsController < ApplicationController
   end
 
   def destroy
-    current_user.community_memberships.find_by(community: @community)&.destroy!
+    membership = current_user.community_memberships.find_by(community: @community)
+    return membership_response("No membership to remove.") unless membership
+
+    membership.destroy!
     membership_response("Left #{@community.name}.")
   end
 
