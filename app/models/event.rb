@@ -15,6 +15,7 @@ class Event < ApplicationRecord
   has_many :saved_events, dependent: :delete_all
 
   validates :title, presence: true
+  validate :starts_in_the_future, on: :create
 
   def self.visible_to(member)
     public_events = visibility_public
@@ -40,5 +41,11 @@ class Event < ApplicationRecord
     due_at = reminder_due_at
     now = Time.current
     due_at && due_at <= now && now < due_at + REMINDER_GRACE_PERIOD
+  end
+
+  private
+
+  def starts_in_the_future
+    errors.add(:base, "Start time must be in the future") if starts_at && starts_at <= Time.current
   end
 end
