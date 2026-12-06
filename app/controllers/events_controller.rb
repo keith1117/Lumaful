@@ -84,14 +84,14 @@ class EventsController < ApplicationController
     end
 
     def require_host
-      return if @event.hosted_by?(current_user)
-
-      redirect_to events_path, alert: t("events.not_authorized")
+      deny_management unless @event.hosted_by?(current_user)
     end
 
     def require_editable
-      return if @event.editable_by?(current_user)
+      deny_management unless @event.editable_by?(current_user)
+    end
 
+    def deny_management
       redirect_to events_path, alert: t("events.not_authorized")
     end
 
