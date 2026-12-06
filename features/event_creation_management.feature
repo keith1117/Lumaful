@@ -29,7 +29,7 @@ Feature: Event creation and management
     And I should see "70 Washington Square S, New York, NY"
     And "host@example.com" should be the host of "Board Game Night"
 
-  @wip @create @happy
+  @create @happy
   Scenario: Visitors see new public events but not private ones
     Given I have created a public event "Open Mic"
     And I have created a private event "Friends Only Dinner"
