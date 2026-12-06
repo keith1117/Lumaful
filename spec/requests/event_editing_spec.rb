@@ -35,6 +35,27 @@ RSpec.describe "Editing events", type: :request do
     end
   end
 
+  context "as the host of an event that has ended" do
+    before do
+      event.update_columns(starts_at: 3.days.ago, ends_at: 2.days.ago)
+      sign_in host
+    end
+
+    it "hides the edit link" do
+      get event_path(event)
+
+      expect(edit_link).to be_nil
+    end
+
+    it "refuses the edit page and changes" do
+      get edit_event_path(event)
+      expect(response).to redirect_to(events_path)
+
+      patch event_path(event), params: { event: { title: "Rewritten History" } }
+      expect(event.reload.title).to eq("Board Game Night")
+    end
+  end
+
   context "as a signed-in user who is not the host" do
     before { sign_in other_user }
 

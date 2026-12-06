@@ -108,7 +108,7 @@ Feature: Event creation and management
     Then I should see "Title can't be blank"
     And the event "Board Game Night" should be unchanged
 
-  @wip @edit @edge
+  @edit @edge
   Scenario: An event that has already ended cannot be edited
     Given I have created an event "Last Week's Meetup" that ended 2 days ago
     When I go to the event page for "Last Week's Meetup"

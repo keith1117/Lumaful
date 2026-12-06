@@ -17,4 +17,43 @@ RSpec.describe Event, "hosting", type: :model do
       expect(event.hosted_by?(nil)).to be(false)
     end
   end
+
+  describe "#ended?" do
+    def event_with(starts_at:, ends_at: nil)
+      build(:event, starts_at: starts_at, ends_at: ends_at)
+    end
+
+    it "is true once the end time has passed" do
+      expect(event_with(starts_at: 3.hours.ago, ends_at: 1.hour.ago)).to be_ended
+    end
+
+    it "is false while the event is still running" do
+      expect(event_with(starts_at: 1.hour.ago, ends_at: 1.hour.from_now)).not_to be_ended
+    end
+
+    it "uses the start time when there is no end time" do
+      expect(event_with(starts_at: 1.hour.ago)).to be_ended
+      expect(event_with(starts_at: 1.hour.from_now)).not_to be_ended
+    end
+
+    it "is false for an event without any times" do
+      expect(event_with(starts_at: nil)).not_to be_ended
+    end
+  end
+
+  describe "#editable_by?" do
+    it "lets the host edit an event that hasn't ended" do
+      expect(event.editable_by?(host)).to be(true)
+    end
+
+    it "does not let the host edit an event that has ended" do
+      event.update_columns(starts_at: 3.hours.ago, ends_at: 1.hour.ago)
+
+      expect(event.editable_by?(host)).to be(false)
+    end
+
+    it "does not let anyone else edit the event" do
+      expect(event.editable_by?(create(:user))).to be(false)
+    end
+  end
 end
