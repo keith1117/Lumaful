@@ -11,7 +11,10 @@ class NotificationDelivery < ApplicationRecord
   validates :status, inclusion: { in: %w[ queued sending submitted sent delivered failed unknown skipped ] }
 
   def ready_for_attempt?
-    status == "queued" || (status == "failed" && retryable? && (retry_at.nil? || retry_at <= Time.current))
+    return true if status == "queued"
+    return false unless status == "failed" && retryable?
+
+    retry_at.nil? || retry_at <= Time.current
   end
 
   def uncertain_sms?
