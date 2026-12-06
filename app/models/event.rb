@@ -56,6 +56,10 @@ class Event < ApplicationRecord
     hosted_by?(member) && !ended?
   end
 
+  def cancel!
+    update!(status: :canceled, canceled_at: Time.current)
+  end
+
   private
 
   def starts_in_the_future

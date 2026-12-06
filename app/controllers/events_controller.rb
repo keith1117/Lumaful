@@ -1,8 +1,8 @@
 class EventsController < ApplicationController
   before_action :authenticate_user!, except: %i[ index show ]
-  before_action :set_event, only: %i[ show edit update destroy ]
+  before_action :set_event, only: %i[ show edit update cancel ]
   before_action :require_event_visibility, only: :show
-  before_action :require_host, only: :destroy
+  before_action :require_host, only: :cancel
   before_action :require_editable, only: %i[ edit update ]
 
   # GET /events or /events.json
@@ -63,14 +63,10 @@ class EventsController < ApplicationController
     end
   end
 
-  # DELETE /events/1 or /events/1.json
-  def destroy
-    @event.destroy!
-
-    respond_to do |format|
-      format.html { redirect_to events_path, notice: "Event was successfully destroyed.", status: :see_other }
-      format.json { head :no_content }
-    end
+  # PATCH /events/1/cancel
+  def cancel
+    @event.cancel!
+    redirect_to @event, notice: "Event was canceled.", status: :see_other
   end
 
   private
