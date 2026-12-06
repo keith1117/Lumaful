@@ -28,6 +28,7 @@
         <li data-event-id="<%= rsvp.event_id %>">
           <%= rsvp.event.title %>
           <span><%= @rsvp_labels.fetch(rsvp.status) %></span>
+          <%= link_to "Change RSVP", event_path(rsvp.event, anchor: dom_id(rsvp.event, :rsvp)) %>
         </li>
       <% end %>
     </ul>
