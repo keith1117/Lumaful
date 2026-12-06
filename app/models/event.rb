@@ -43,6 +43,10 @@ class Event < ApplicationRecord
     due_at && due_at <= now && now < due_at + REMINDER_GRACE_PERIOD
   end
 
+  def hosted_by?(member)
+    member.present? && user_id == member.id
+  end
+
   private
 
   def starts_in_the_future

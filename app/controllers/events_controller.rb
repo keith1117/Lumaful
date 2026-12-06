@@ -2,8 +2,7 @@ class EventsController < ApplicationController
   before_action :authenticate_user!, except: %i[ index show ]
   before_action :set_event, only: %i[ show edit update destroy ]
   before_action :require_event_visibility, only: :show
-  before_action :require_restricted_event_owner, only: %i[ edit destroy ]
-  before_action :require_event_host, only: :update
+  before_action :require_host, only: %i[ edit update destroy ]
 
   # GET /events or /events.json
   def index
@@ -83,14 +82,10 @@ class EventsController < ApplicationController
       deny_event_access unless Event.visible_to(current_user).exists?(@event.id)
     end
 
-    def require_restricted_event_owner
-      return if @event.visibility_public? || @event.user_id == current_user&.id
+    def require_host
+      return if @event.hosted_by?(current_user)
 
-      deny_event_access
-    end
-
-    def require_event_host
-      deny_event_access unless @event.user_id == current_user&.id
+      redirect_to events_path, alert: "You are not authorized to manage this event."
     end
 
     def notification_recipient_ids
