@@ -1,4 +1,4 @@
-@wip @dashboard_bdd @allow-rescue
+@dashboard_bdd @allow-rescue
 Feature: User Dashboard
 
   Rule: Review the events I host
@@ -12,7 +12,8 @@ Feature: User Dashboard
       When I choose "Edit Event" for "Campus Mixer" under "Hosting"
       Then I am editing "Campus Mixer"
 
-    @ud1 @sad
+    # Requires the shared sign-in route from PR #62.
+    @wip @ud1 @sad
     Scenario: A guest visits the dashboard
       When I open my dashboard
       Then the dashboard sends me to sign in
@@ -67,7 +68,8 @@ Feature: User Dashboard
 
   Rule: Manage my RSVP from the dashboard
 
-    @ud3 @happy
+    # These scenarios require the shared authenticated RSVP form and update action.
+    @wip @ud3 @happy
     Scenario: Changing a response updates the dashboard
       Given I sign in as a Free member
       And another member hosts "Design Meetup"
@@ -78,7 +80,7 @@ Feature: User Dashboard
       And I open my dashboard
       Then Attending shows "Design Meetup" as "Maybe"
 
-    @ud3 @sad
+    @wip @ud3 @sad
     Scenario: Changing a response cannot overwrite another attendee's RSVP
       Given I sign in as a Free member
       And another member hosts "Design Meetup"
@@ -91,7 +93,7 @@ Feature: User Dashboard
       Then Attending shows "Design Meetup" as "Maybe"
       And the other attendee's response is unchanged
 
-    @ud3 @edge
+    @wip @ud3 @edge
     Scenario: Declining the last RSVP leaves Attending empty
       Given I sign in as a Free member
       And another member hosts "Design Meetup"
