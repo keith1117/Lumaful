@@ -5,22 +5,21 @@ Feature: User Dashboard
 
     @ud1 @happy
     Scenario: A host opens an event edit page from Hosting
-      Given I sign in as a Free member
+      Given I sign in to view my dashboard
       And I host "Campus Mixer"
       When I open my dashboard
       Then Hosting lists "Campus Mixer"
       When I choose "Edit Event" for "Campus Mixer" under "Hosting"
       Then I am editing "Campus Mixer"
 
-    # Requires the shared sign-in route from PR #62.
-    @wip @ud1 @sad
+    @ud1 @sad
     Scenario: A guest visits the dashboard
       When I open my dashboard
       Then the dashboard sends me to sign in
 
     @ud1 @edge
     Scenario: A member attends but hosts nothing
-      Given I sign in as a Free member
+      Given I sign in to view my dashboard
       And another member hosts "Running Club"
       And I respond "Going" to "Running Club"
       When I open my dashboard
@@ -31,7 +30,7 @@ Feature: User Dashboard
 
     @ud2 @happy
     Scenario: Going events appear in schedule order
-      Given I sign in as a Free member
+      Given I sign in to view my dashboard
       And another member hosts "Film Night" 12 days from now
       And another member hosts "Running Club" 10 days from now
       And another member's event "Alumni Panel" ended 2 days ago
@@ -48,7 +47,7 @@ Feature: User Dashboard
 
     @ud2 @sad
     Scenario: Other members’ responses and declined events are excluded
-      Given I sign in as a Free member
+      Given I sign in to view my dashboard
       And another member hosts "Study Group"
       And another member hosts "Film Night"
       And a different attendee responds "Going" to "Study Group"
@@ -60,7 +59,7 @@ Feature: User Dashboard
 
     @ud2 @edge
     Scenario: A Maybe event appears without any Going events
-      Given I sign in as a Free member
+      Given I sign in to view my dashboard
       And another member hosts "Design Meetup"
       And I respond "Maybe" to "Design Meetup"
       When I open my dashboard

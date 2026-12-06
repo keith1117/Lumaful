@@ -1,3 +1,9 @@
+Given("I sign in to view my dashboard") do
+  @dashboard_user = bdd_account("Dashboard Member")
+  visit new_user_session_path
+  bdd_submit_sign_in(@dashboard_user)
+end
+
 Given("another member hosts {string} {int} days from now") do |title, day|
   dashboard_event(title, day: day)
 end
@@ -23,12 +29,12 @@ Given("a different attendee responds {string} to {string}") do |response, title|
 end
 
 When("I open my dashboard") do
-  visit "/dashboard"
+  visit dashboard_path
 end
 
 Then("the dashboard sends me to sign in") do
-  page.assert_current_path("/users/sign_in")
-  page.assert_text("Sign in")
+  page.assert_current_path(new_user_session_path)
+  page.assert_selector(:button, "Log in")
 end
 
 Then("Hosting lists {string}") do |title|

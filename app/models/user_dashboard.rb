@@ -10,7 +10,7 @@ class UserDashboard
   end
 
   def attending_rsvps
-    upcoming_events = visible_events.where(starts_at: Time.current..)
+    upcoming_events = Event.visible_to(@member).where(starts_at: Time.current..)
 
     @member.event_rsvps.joins(:event).includes(:event)
       .where(status: RSVP_LABELS.keys, event: upcoming_events)
@@ -20,11 +20,4 @@ class UserDashboard
   def response_label(rsvp)
     RSVP_LABELS.fetch(rsvp.status)
   end
-
-  private
-    def visible_events
-      return Event.visible_to(@member) if Event.respond_to?(:visible_to)
-
-      Event.where(visibility: 0)
-    end
 end

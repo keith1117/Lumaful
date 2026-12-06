@@ -1,16 +1,15 @@
 require "rails_helper"
 
-module DashboardSpecIdentity
-  def current_user
-    request.env.fetch("lumaful.dashboard_spec_user") { super if defined?(super) }
-  end
-end
-
-ApplicationController.prepend(DashboardSpecIdentity)
-
 RSpec.describe "User dashboard", type: :request do
-  let(:member) { User.create!(name: "Avery Member", email: "avery@example.test") }
+  let(:password) { "CampusExample123!" }
+  let(:member) { User.create!(name: "Avery Member", email: "avery@example.test", password: password) }
   let(:other_host) { User.create!(name: "Morgan Host", email: "morgan@example.test") }
+
+  it "redirects a guest to the sign-in page" do
+    get dashboard_path
+
+    expect(response).to redirect_to(new_user_session_path)
+  end
 
   it "lists only the member's hosted events and links to their edit pages" do
     hosted_event = create_event("Campus Mixer", owner: member)
@@ -80,7 +79,10 @@ RSpec.describe "User dashboard", type: :request do
   end
 
   def open_dashboard
-    get "/dashboard", env: { "lumaful.dashboard_spec_user" => member }
+    post user_session_path, params: { user: { email: member.email, password: password } }
+    expect(response).to have_http_status(:redirect)
+
+    get dashboard_path
   end
 
   def dashboard_section(name)
