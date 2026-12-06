@@ -10,9 +10,27 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_034116) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "communities", force: :cascade do |t|
+    t.string "name", null: false
+    t.bigint "school_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["school_id"], name: "index_communities_on_school_id"
+  end
+
+  create_table "community_memberships", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "community_id", null: false
+    t.string "status", default: "active", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["community_id"], name: "index_community_memberships_on_community_id"
+    t.index ["user_id", "community_id"], name: "index_community_memberships_on_user_id_and_community_id", unique: true
+  end
 
   create_table "event_posts", force: :cascade do |t|
     t.bigint "event_id", null: false
@@ -30,6 +48,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_230000) do
     t.integer "status"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "admission_state"
     t.index ["event_id"], name: "index_event_rsvps_on_event_id"
     t.index ["user_id"], name: "index_event_rsvps_on_user_id"
   end
@@ -43,7 +62,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_230000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "featured", default: false, null: false
+    t.bigint "community_id"
+    t.integer "capacity"
+    t.datetime "ends_at"
+    t.integer "status", default: 0, null: false
+    t.index ["community_id"], name: "index_events_on_community_id"
     t.index ["user_id"], name: "index_events_on_user_id"
+  end
+
+  create_table "saved_events", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "event_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_saved_events_on_event_id"
+    t.index ["user_id", "event_id"], name: "index_saved_events_on_user_id_and_event_id", unique: true
+  end
+
+  create_table "schools", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "users", force: :cascade do |t|
@@ -51,11 +90,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_230000) do
     t.string "email"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "encrypted_password", default: "", null: false
+    t.bigint "verified_school_id"
+    t.datetime "school_verified_at"
+    t.index ["verified_school_id"], name: "index_users_on_verified_school_id"
   end
 
+  add_foreign_key "communities", "schools"
+  add_foreign_key "community_memberships", "communities"
+  add_foreign_key "community_memberships", "users"
   add_foreign_key "event_posts", "events"
   add_foreign_key "event_posts", "users"
   add_foreign_key "event_rsvps", "events"
   add_foreign_key "event_rsvps", "users"
+  add_foreign_key "events", "communities"
   add_foreign_key "events", "users"
+  add_foreign_key "saved_events", "events"
+  add_foreign_key "saved_events", "users"
+  add_foreign_key "users", "schools", column: "verified_school_id"
 end

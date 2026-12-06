@@ -2,6 +2,20 @@
 
 <%= render @event %>
 
+<%= event_status_tag(@event) %>
+
+<%= button_to "Save event", event_saved_event_path(@event) %>
+<%= link_to "Saved Events", saved_events_path if current_user %>
+
+<% if @going_attendees %>
+  <h2>Guest list</h2>
+  <ul data-guest-list>
+    <% @going_attendees.each do |attendee| %>
+      <li><%= attendee.name %></li>
+    <% end %>
+  </ul>
+<% end %>
+
 <div>
   <%= link_to "Edit this event", edit_event_path(@event) %> |
   <%= link_to "Back to events", events_path %>

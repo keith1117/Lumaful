@@ -1,13 +1,16 @@
 class EventsController < ApplicationController
   before_action :set_event, only: %i[ show edit update destroy ]
+  before_action :require_event_visibility, only: :show
+  before_action :require_restricted_event_owner, only: %i[ edit update destroy ]
 
   # GET /events or /events.json
   def index
-    @events = Event.all
+    @events = Event.visible_to(current_user)
   end
 
   # GET /events/1 or /events/1.json
   def show
+    @going_attendees = @event.going_attendees if current_user
   end
 
   # GET /events/new
@@ -61,6 +64,16 @@ class EventsController < ApplicationController
     # Use callbacks to share common setup or constraints between actions.
     def set_event
       @event = Event.find(params.expect(:id))
+    end
+
+    def require_event_visibility
+      deny_event_access unless Event.visible_to(current_user).exists?(@event.id)
+    end
+
+    def require_restricted_event_owner
+      return if @event.public_event? || @event.user_id == current_user&.id
+
+      deny_event_access
     end
 
     # Only allow a list of trusted parameters through.

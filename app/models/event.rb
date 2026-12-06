@@ -1,5 +1,30 @@
 class Event < ApplicationRecord
+  PUBLIC_VISIBILITY = 0
+  PRIVATE_VISIBILITY = 1
+  SCHOOL_VISIBILITY = 2
+
+  enum :status, { published: 0, canceled: 1 }
+
   belongs_to :user
+  belongs_to :community, optional: true
   has_many :event_rsvps, dependent: :destroy
+  has_many :going_attendees, -> { merge(EventRsvp.going) }, through: :event_rsvps, source: :user
   has_many :event_posts, dependent: :destroy
+  has_many :saved_events, dependent: :delete_all
+
+  def self.visible_to(member)
+    public_events = where(visibility: PUBLIC_VISIBILITY)
+    return public_events unless member
+
+    visible_events = public_events.or(where(visibility: PRIVATE_VISIBILITY, user: member))
+    return visible_events unless member.school_verified?
+
+    memberships = member.community_memberships.where(status: "active").joins(:community)
+      .where(communities: { school_id: member.verified_school_id })
+    visible_events.or(where(visibility: SCHOOL_VISIBILITY, community_id: memberships.select(:community_id)))
+  end
+
+  def public_event?
+    visibility == PUBLIC_VISIBILITY
+  end
 end
