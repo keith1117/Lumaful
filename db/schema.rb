@@ -14,6 +14,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_180530) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
+  create_table "communities", force: :cascade do |t|
+    t.string "name", null: false
+    t.bigint "school_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["school_id"], name: "index_communities_on_school_id"
+  end
+
+  create_table "community_memberships", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "community_id", null: false
+    t.string "status", default: "active", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["community_id"], name: "index_community_memberships_on_community_id"
+    t.index ["user_id", "community_id"], name: "index_community_memberships_on_user_id_and_community_id", unique: true
+  end
+
   create_table "event_posts", force: :cascade do |t|
     t.bigint "event_id", null: false
     t.bigint "user_id", null: false
@@ -30,6 +48,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_180530) do
     t.integer "status"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "admission_state"
     t.index ["event_id"], name: "index_event_rsvps_on_event_id"
     t.index ["user_id"], name: "index_event_rsvps_on_user_id"
   end
@@ -43,10 +62,44 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_180530) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "featured", default: false, null: false
+    t.bigint "community_id"
+    t.integer "capacity"
+    t.datetime "ends_at"
+    t.integer "status", default: 0, null: false
+    t.text "description"
     t.boolean "online", default: false, null: false
     t.decimal "latitude", precision: 10, scale: 6
     t.decimal "longitude", precision: 10, scale: 6
+    t.index ["community_id"], name: "index_events_on_community_id"
     t.index ["user_id"], name: "index_events_on_user_id"
+  end
+
+  create_table "saved_events", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "event_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_saved_events_on_event_id"
+    t.index ["user_id", "event_id"], name: "index_saved_events_on_user_id_and_event_id", unique: true
+  end
+
+  create_table "school_verification_requests", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "email", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "used_at"
+    t.datetime "replaced_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "created_at"], name: "index_school_verification_requests_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_school_verification_requests_on_pending_user", unique: true, where: "((used_at IS NULL) AND (replaced_at IS NULL))"
+  end
+
+  create_table "schools", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_schools_on_name", unique: true
   end
 
   create_table "users", force: :cascade do |t|
@@ -54,11 +107,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_180530) do
     t.string "email"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "encrypted_password", default: "", null: false
+    t.bigint "verified_school_id"
+    t.datetime "school_verified_at"
+    t.string "verified_school_email"
+    t.index ["verified_school_id"], name: "index_users_on_verified_school_id"
   end
 
+  add_foreign_key "communities", "schools"
+  add_foreign_key "community_memberships", "communities"
+  add_foreign_key "community_memberships", "users"
   add_foreign_key "event_posts", "events"
   add_foreign_key "event_posts", "users"
   add_foreign_key "event_rsvps", "events"
   add_foreign_key "event_rsvps", "users"
+  add_foreign_key "events", "communities"
   add_foreign_key "events", "users"
+  add_foreign_key "saved_events", "events"
+  add_foreign_key "saved_events", "users"
+  add_foreign_key "school_verification_requests", "users"
+  add_foreign_key "users", "schools", column: "verified_school_id"
 end

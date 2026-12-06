@@ -5,11 +5,11 @@ one:
   user: one
   starts_at: 2026-09-30 10:44:51
   location: MyString
-  visibility: 1
+  visibility: 0
 
 two:
   title: MyString
   user: two
   starts_at: 2026-09-30 10:44:51
   location: MyString
-  visibility: 1
+  visibility: 0

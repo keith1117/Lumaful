@@ -1,4 +1,16 @@
 module EventsHelper
+  def event_time_tag(time)
+    return unless time
+
+    time_tag time.in_time_zone("America/New_York"), format: "%B %-d, %Y at %-I:%M %p"
+  end
+
+  def event_status_tag(event)
+    return tag.span("Canceled") if event.canceled?
+
+    tag.span("Ended") if event.ends_at && event.ends_at <= Time.current
+  end
+
   # Google Maps directions to the venue: the coordinates when the event has
   # them, otherwise the address text. Nil when there is nowhere to go.
   def directions_url(event)

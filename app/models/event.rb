@@ -1,7 +1,16 @@
 class Event < ApplicationRecord
+  PUBLIC_VISIBILITY = 0
+  PRIVATE_VISIBILITY = 1
+  SCHOOL_VISIBILITY = 2
+
+  enum :status, { published: 0, canceled: 1 }
+
   belongs_to :user
+  belongs_to :community, optional: true
   has_many :event_rsvps, dependent: :destroy
+  has_many :going_attendees, -> { merge(EventRsvp.going) }, through: :event_rsvps, source: :user
   has_many :event_posts, dependent: :destroy
+  has_many :saved_events, dependent: :delete_all
 
   # The MapboxGeocoder::Result from the last save that geocoded the location,
   # so the controller can tell the host what happened. Not stored.
@@ -14,6 +23,22 @@ class Event < ApplicationRecord
   scope :mappable, -> { in_person.with_coordinates.upcoming }
 
   before_save :geocode_location, if: -> { will_save_change_to_location? || will_save_change_to_online? }
+
+  def self.visible_to(member)
+    public_events = where(visibility: PUBLIC_VISIBILITY)
+    return public_events unless member
+
+    visible_events = public_events.or(where(visibility: PRIVATE_VISIBILITY, user: member))
+    return visible_events unless member.school_verified?
+
+    memberships = member.community_memberships.where(status: "active").joins(:community)
+      .where(communities: { school_id: member.verified_school_id })
+    visible_events.or(where(visibility: SCHOOL_VISIBILITY, community_id: memberships.select(:community_id)))
+  end
+
+  def public_event?
+    visibility == PUBLIC_VISIBILITY
+  end
 
   # :found, :not_found or :error, or nil when the last save didn't geocode.
   def geocode_result

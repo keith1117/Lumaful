@@ -1,9 +1,11 @@
 class EventsController < ApplicationController
   before_action :set_event, only: %i[ show edit update destroy ]
+  before_action :require_event_visibility, only: :show
+  before_action :require_restricted_event_owner, only: %i[ edit update destroy ]
 
   # GET /events or /events.json
   def index
-    @events = Event.all
+    @events = Event.visible_to(current_user)
     return unless params[:view] == "map"
 
     @map_events = @events.mappable.order(:starts_at)
@@ -12,6 +14,7 @@ class EventsController < ApplicationController
 
   # GET /events/1 or /events/1.json
   def show
+    @going_attendees = @event.going_attendees if current_user
   end
 
   # GET /events/new
@@ -67,9 +70,19 @@ class EventsController < ApplicationController
       @event = Event.find(params.expect(:id))
     end
 
+    def require_event_visibility
+      deny_event_access unless Event.visible_to(current_user).exists?(@event.id)
+    end
+
+    def require_restricted_event_owner
+      return if @event.public_event? || @event.user_id == current_user&.id
+
+      deny_event_access
+    end
+
     # Only allow a list of trusted parameters through.
     def event_params
-      params.expect(event: [ :title, :user_id, :starts_at, :location, :visibility, :online ])
+      params.expect(event: [ :title, :user_id, :starts_at, :location, :visibility, :description, :online ])
     end
 
     # Tells the host where the address landed on the map, or warns them when

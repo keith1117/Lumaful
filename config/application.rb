@@ -11,6 +11,14 @@ module Lumaful
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
 
+    config.x.school_verification.approved_domains = {
+      "nyu.edu" => "NYU",
+      "brooklyn.cuny.edu" => "Brooklyn College"
+    }
+    config.x.school_verification.link_duration = 20.minutes
+    config.x.school_verification.request_limit = 3
+    config.x.school_verification.request_window = 1.hour
+
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
