@@ -13,3 +13,15 @@
     <% end %>
   </ul>
 </section>
+
+<section id="attending-events" aria-labelledby="attending-heading">
+  <h2 id="attending-heading">Attending</h2>
+  <ul>
+    <% @attending_rsvps.each do |rsvp| %>
+      <li data-event-id="<%= rsvp.event_id %>">
+        <%= rsvp.event.title %>
+        <span><%= @rsvp_labels.fetch(rsvp.status) %></span>
+      </li>
+    <% end %>
+  </ul>
+</section>
