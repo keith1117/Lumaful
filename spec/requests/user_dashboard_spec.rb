@@ -53,6 +53,13 @@ RSpec.describe "User dashboard", type: :request do
     expect(rows[1].text).to include("Maybe")
   end
 
+  it "shows separate empty messages for Hosting and Attending" do
+    open_dashboard
+
+    expect(dashboard_section("hosting").text).to include("You are not hosting any events.")
+    expect(dashboard_section("attending").text).to include("You have no upcoming RSVPs.")
+  end
+
   def create_event(title, owner:, starts_at: 10.days.from_now, visibility: 0)
     owner.events.create!(title: title, starts_at: starts_at, visibility: visibility, location: "Campus Center")
   end
