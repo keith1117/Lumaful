@@ -26,6 +26,33 @@ RSpec.describe "User dashboard", type: :request do
     expect(edit_links).to eq([ [ "Edit Event", edit_event_path(hosted_event) ] ])
   end
 
+  it "lists only the member's visible upcoming Going and Maybe events in start-time order" do
+    later = create_event("Design Meetup", owner: other_host, starts_at: 12.days.from_now)
+    sooner = create_event("Running Club", owner: other_host)
+    past = create_event("Alumni Panel", owner: other_host)
+    past.update_columns(starts_at: 2.days.ago)
+    declined = create_event("Film Night", owner: other_host)
+    private_event = create_event("Members Only", owner: other_host, visibility: 1)
+    other_event = create_event("Study Group", owner: other_host)
+    other_attendee = User.create!(name: "Casey Attendee", email: "casey@example.test")
+
+    member.event_rsvps.create!(event: later, status: 1)
+    member.event_rsvps.create!(event: sooner, status: 0)
+    member.event_rsvps.create!(event: past, status: 0)
+    member.event_rsvps.create!(event: declined, status: 2)
+    member.event_rsvps.create!(event: private_event, status: 0)
+    other_attendee.event_rsvps.create!(event: other_event, status: 0)
+
+    open_dashboard
+
+    attending = dashboard_section("attending")
+    expect(attending).not_to be_nil
+    rows = attending.css("[data-event-id]")
+    expect(rows.map { |row| row["data-event-id"].to_i }).to eq([ sooner.id, later.id ])
+    expect(rows[0].text).to include("Going")
+    expect(rows[1].text).to include("Maybe")
+  end
+
   def create_event(title, owner:, starts_at: 10.days.from_now, visibility: 0)
     owner.events.create!(title: title, starts_at: starts_at, visibility: visibility, location: "Campus Center")
   end
