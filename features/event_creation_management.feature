@@ -1,4 +1,4 @@
-@wip @event_management
+@event_management
 Feature: Event creation and management
   As a host
   I want to create, edit and cancel the events I run
@@ -29,7 +29,7 @@ Feature: Event creation and management
     And I should see "70 Washington Square S, New York, NY"
     And "host@example.com" should be the host of "Board Game Night"
 
-  @create @happy
+  @wip @create @happy
   Scenario: Visitors see new public events but not private ones
     Given I have created a public event "Open Mic"
     And I have created a private event "Friends Only Dinner"
@@ -38,7 +38,7 @@ Feature: Event creation and management
     Then I should see "Open Mic"
     And I should not see "Friends Only Dinner"
 
-  @create @sad
+  @wip @create @sad
   Scenario: Host cannot create an event without a title
     Given I am on "the new event page"
     When I fill in the event form with valid details
@@ -47,7 +47,7 @@ Feature: Event creation and management
     Then I should see "Title can't be blank"
     And no event should have been created
 
-  @create @sad
+  @wip @create @sad
   Scenario: Host cannot create an event that starts in the past
     Given I am on "the new event page"
     When I fill in the event form with valid details for "Yesterday's Meetup"
@@ -56,7 +56,7 @@ Feature: Event creation and management
     Then I should see "Start time must be in the future"
     And no event should have been created
 
-  @create @edge
+  @wip @create @edge
   Scenario Outline: Host at their plan's active-event limit cannot create another event
     Given I am on the <plan> plan
     And I already host <limit> active events
@@ -76,7 +76,7 @@ Feature: Event creation and management
   # Story 2: Edit an event I host
   # ---------------------------------------------------------------------------
 
-  @edit @happy
+  @wip @edit @happy
   Scenario: Host updates the details of their event
     Given I have created a public event "Board Game Night"
     And "guest@example.com" has RSVPed "Going" to "Board Game Night"
@@ -90,7 +90,7 @@ Feature: Event creation and management
     And I should see "60 Washington Square S, New York, NY"
     And "Board Game Marathon" should still have 1 RSVP
 
-  @edit @sad
+  @wip @edit @sad
   Scenario: A user who is not the host cannot edit the event
     Given "other@example.com" has created a public event "Their Event"
     When I go to the event page for "Their Event"
@@ -99,7 +99,7 @@ Feature: Event creation and management
     Then I should see "You are not authorized to manage this event."
     And I should not see an "Update Event" button
 
-  @edit @sad
+  @wip @edit @sad
   Scenario: Host cannot save an event with its title cleared
     Given I have created a public event "Board Game Night"
     When I go to the edit page for "Board Game Night"
@@ -108,7 +108,7 @@ Feature: Event creation and management
     Then I should see "Title can't be blank"
     And the event "Board Game Night" should be unchanged
 
-  @edit @edge
+  @wip @edit @edge
   Scenario: An event that has already ended cannot be edited
     Given I have created an event "Last Week's Meetup" that ended 2 days ago
     When I go to the event page for "Last Week's Meetup"
@@ -120,7 +120,7 @@ Feature: Event creation and management
   # Story 3: Cancel an event I host
   # ---------------------------------------------------------------------------
 
-  @cancel @happy
+  @wip @cancel @happy
   Scenario: Host cancels their event
     Given I have created a public event "Board Game Night"
     And "guest@example.com" has RSVPed "Going" to "Board Game Night"
@@ -131,7 +131,7 @@ Feature: Event creation and management
     And the event "Board Game Night" should be canceled, not deleted
     And "Board Game Night" should still have 1 RSVP
 
-  @cancel @sad
+  @wip @cancel @sad
   Scenario: A user who is not the host cannot cancel the event
     Given "other@example.com" has created a public event "Their Event"
     When I go to the event page for "Their Event"
@@ -140,7 +140,7 @@ Feature: Event creation and management
     Then I should see "You are not authorized to manage this event."
     And the event "Their Event" should not be canceled
 
-  @cancel @edge
+  @wip @cancel @edge
   Scenario: Canceling an event frees a slot under the hosting limit
     Given I am on the Free plan
     And I have created a public event "Board Game Night"
@@ -154,7 +154,7 @@ Feature: Event creation and management
   # Story 4: Add an event graphic
   # ---------------------------------------------------------------------------
 
-  @graphic @happy
+  @wip @graphic @happy
   Scenario Outline: Host creates an event with a JPEG or PNG graphic
     Given I am on "the new event page"
     When I fill in the event form with valid details for "Art Walk"
@@ -170,7 +170,7 @@ Feature: Event creation and management
       | cover.jpg      |
       | cover.png      |
 
-  @graphic @happy
+  @wip @graphic @happy
   Scenario: An event without a graphic shows the placeholder image
     Given I have created a public event "Plain Event"
     When I go to the event page for "Plain Event"
@@ -178,7 +178,7 @@ Feature: Event creation and management
     When I go to "the events page"
     Then the card for "Plain Event" should show the placeholder graphic
 
-  @graphic @sad
+  @wip @graphic @sad
   Scenario: Host cannot upload a file that is not an image
     Given I am on "the new event page"
     When I fill in the event form with valid details for "Art Walk"
@@ -187,7 +187,7 @@ Feature: Event creation and management
     Then I should see "Graphic must be a JPEG or PNG image"
     And no event should have been created
 
-  @graphic @edge
+  @wip @graphic @edge
   Scenario: Host cannot upload an image larger than 5 MB
     Given I am on "the new event page"
     When I fill in the event form with valid details for "Art Walk"
