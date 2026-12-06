@@ -4,6 +4,10 @@ RSpec.describe "School communities", type: :request do
   let(:password) { "CampusExample123!" }
   let(:school) { School.create!(name: "Example University") }
   let(:community) { Community.create!(name: "Example University Film Club", school: school) }
+  let(:ineligible_community) do
+    other_school = School.create!(name: "Example College")
+    Community.create!(name: "West Film Club", school: other_school)
+  end
   let(:member) do
     User.create!(name: "UserA", email: "usera@example.test", password: password,
       verified_school: school, school_verified_at: Time.current)
@@ -17,8 +21,7 @@ RSpec.describe "School communities", type: :request do
 
   it "lists and opens only communities for the member's verified school" do
     eligible = community
-    other_school = School.create!(name: "Example College")
-    ineligible = Community.create!(name: "West Film Club", school: other_school)
+    ineligible = ineligible_community
 
     get "/api/v1/communities"
     expect(response).to have_http_status(:ok)
@@ -44,8 +47,7 @@ RSpec.describe "School communities", type: :request do
   end
 
   it "hides the community name when an ineligible student has no membership" do
-    other_school = School.create!(name: "Example College")
-    ineligible = Community.create!(name: "West Film Club", school: other_school)
+    ineligible = ineligible_community
 
     delete community_membership_path(ineligible, format: :html)
 
