@@ -43,6 +43,21 @@ RSpec.describe "School communities", type: :request do
     expect(member.reload.verified_school).to eq(school)
   end
 
+  it "hides the community name when an ineligible student has no membership" do
+    other_school = School.create!(name: "Example College")
+    ineligible = Community.create!(name: "West Film Club", school: other_school)
+
+    delete community_membership_path(ineligible, format: :html)
+
+    expect(response).to redirect_to(my_communities_path)
+    expect(response.body).not_to include(ineligible.name)
+
+    follow_redirect!
+    expect(response).to have_http_status(:ok)
+    expect(response.body).not_to include(ineligible.name)
+    expect(response.body).to include("No membership to remove.")
+  end
+
   it "allows the API to change and list only the signed-in member's memberships" do
     other_community = Community.create!(name: "Example University Book Club", school: school)
     other_membership = other_member.community_memberships.create!(community: other_community)
