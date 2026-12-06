@@ -2,7 +2,8 @@ class EventsController < ApplicationController
   before_action :authenticate_user!, except: %i[ index show ]
   before_action :set_event, only: %i[ show edit update destroy ]
   before_action :require_event_visibility, only: :show
-  before_action :require_host, only: %i[ edit update destroy ]
+  before_action :require_host, only: :destroy
+  before_action :require_editable, only: %i[ edit update ]
 
   # GET /events or /events.json
   def index
@@ -84,6 +85,12 @@ class EventsController < ApplicationController
 
     def require_host
       return if @event.hosted_by?(current_user)
+
+      redirect_to events_path, alert: t("events.not_authorized")
+    end
+
+    def require_editable
+      return if @event.editable_by?(current_user)
 
       redirect_to events_path, alert: t("events.not_authorized")
     end

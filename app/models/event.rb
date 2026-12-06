@@ -47,6 +47,15 @@ class Event < ApplicationRecord
     member.present? && user_id == member.id
   end
 
+  def ended?
+    finish = ends_at || starts_at
+    finish.present? && finish <= Time.current
+  end
+
+  def editable_by?(member)
+    hosted_by?(member) && !ended?
+  end
+
   private
 
   def starts_in_the_future
