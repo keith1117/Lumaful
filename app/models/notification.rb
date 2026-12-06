@@ -37,9 +37,8 @@ class Notification < ApplicationRecord
   def reminder_due_for?(attendance)
     return false unless scheduled_start&.future? && event.starts_at == scheduled_start
 
-    due_at = event.reminder_due_at
     confirmed_at = attendance.confirmed_at || attendance.created_at
-    confirmed_at <= due_at && due_at <= Time.current
+    confirmed_at <= event.reminder_due_at && event.reminder_window_open?
   end
 
   def set_reminder_identity
