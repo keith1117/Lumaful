@@ -129,6 +129,12 @@ RSpec.describe Event, type: :model do
       expect(Event.mappable).to contain_exactly(upcoming_in_person)
     end
 
+    it "excludes canceled events" do
+      create(:event, status: :canceled).update_columns(latitude: 40.7290, longitude: -73.9985)
+
+      expect(Event.mappable).to contain_exactly(upcoming_in_person)
+    end
+
     it "excludes events that have already started" do
       past = build(:event, starts_at: 2.days.ago)
       past.save!(validate: false)
