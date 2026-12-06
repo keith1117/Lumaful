@@ -47,6 +47,12 @@ RSpec.describe "Creating events", type: :request do
         expect(response.parsed_body.text).to include("Title can't be blank")
       end
 
+      it "rejects a start time in the past" do
+        expect { post events_path, params: { event: event_params(starts_at: 1.day.ago) } }.not_to change(Event, :count)
+
+        expect(response.parsed_body.text).to include("Start time must be in the future")
+      end
+
       it "ignores a host chosen in the form" do
         someone_else = create(:user)
 

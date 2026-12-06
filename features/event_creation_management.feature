@@ -47,7 +47,7 @@ Feature: Event creation and management
     Then I should see "Title can't be blank"
     And no event should have been created
 
-  @wip @create @sad
+  @create @sad
   Scenario: Host cannot create an event that starts in the past
     Given I am on "the new event page"
     When I fill in the event form with valid details for "Yesterday's Meetup"
