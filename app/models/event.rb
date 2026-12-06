@@ -15,19 +15,15 @@ class Event < ApplicationRecord
   has_many :saved_events, dependent: :delete_all
 
   def self.visible_to(member)
-    public_events = where(visibility: PUBLIC_VISIBILITY)
+    public_events = visibility_public
     return public_events unless member
 
-    visible_events = public_events.or(where(visibility: PRIVATE_VISIBILITY, user: member))
+    visible_events = public_events.or(visibility_private.where(user: member))
     return visible_events unless member.school_verified?
 
     memberships = member.community_memberships.where(status: "active").joins(:community)
       .where(communities: { school_id: member.verified_school_id })
-    visible_events.or(where(visibility: SCHOOL_VISIBILITY, community_id: memberships.select(:community_id)))
-  end
-
-  def public_event?
-    visibility_public?
+    visible_events.or(visibility_school_only.where(community_id: memberships.select(:community_id)))
   end
 
   def accepts_rsvps?

@@ -84,7 +84,7 @@ class EventsController < ApplicationController
     end
 
     def require_restricted_event_owner
-      return if @event.public_event? || @event.user_id == current_user&.id
+      return if @event.visibility_public? || @event.user_id == current_user&.id
 
       deny_event_access
     end
