@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_041000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_060309) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -81,6 +81,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_041000) do
     t.boolean "retryable", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "sms_retry_count", default: 0, null: false
+    t.datetime "retry_at"
     t.index ["notification_id", "channel"], name: "index_notification_deliveries_on_notification_id_and_channel", unique: true
     t.index ["provider_id"], name: "index_notification_deliveries_on_provider_id", unique: true, where: "(provider_id IS NOT NULL)"
   end

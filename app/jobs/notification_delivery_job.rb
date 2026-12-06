@@ -1,4 +1,8 @@
+require "faraday"
+
 class NotificationDeliveryJob < ApplicationJob
+  SMS_RETRY_DELAYS = [ 30.seconds, 1.minute ].freeze
+
   def perform(delivery_id)
     delivery = NotificationDelivery.find_by(id: delivery_id)
     return unless delivery
@@ -26,7 +30,7 @@ class NotificationDeliveryJob < ApplicationJob
         next
       end
 
-      delivery.update!(status: "unknown", provider_id: nil, retryable: false)
+      delivery.update!(status: "unknown", provider_id: nil, retryable: false, retry_at: nil)
       preferences
     end
   end
@@ -50,14 +54,27 @@ class NotificationDeliveryJob < ApplicationJob
       send_sms(delivery, preferences.delivery_phone)
     end
   rescue Twilio::REST::RestError => error
-    if error.status.to_i.between?(400, 499)
-      delivery.update!(status: "failed", retryable: error.status.to_i == 429)
+    case error.status_code.to_i
+    when 429
+      schedule_sms_retry(delivery)
+    when 400..499
+      delivery.update!(status: "failed")
     end
   rescue Net::SMTPError
     delivery.update!(status: "failed")
   rescue Faraday::Error, IOError, SocketError, Timeout::Error
     # An interrupted send may have reached the provider.
     nil
+  end
+
+  def schedule_sms_retry(delivery)
+    delay = SMS_RETRY_DELAYS[delivery.sms_retry_count]
+    return delivery.update!(status: "failed") unless delay
+
+    retry_at = delay.from_now
+    delivery.update!(status: "failed", retryable: true, retry_at: retry_at,
+      sms_retry_count: delivery.sms_retry_count + 1)
+    self.class.set(wait_until: retry_at).perform_later(delivery.id)
   end
 
   def send_sms(delivery, number)
