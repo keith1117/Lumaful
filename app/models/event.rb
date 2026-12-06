@@ -20,7 +20,7 @@ class Event < ApplicationRecord
   scope :with_coordinates, -> { where.not(latitude: nil).where.not(longitude: nil) }
   scope :upcoming, -> { where(starts_at: Time.current..) }
   # Events that get a pin on the events map.
-  scope :mappable, -> { in_person.with_coordinates.upcoming }
+  scope :mappable, -> { published.in_person.with_coordinates.upcoming }
 
   before_save :geocode_location, if: -> { will_save_change_to_location? || will_save_change_to_online? }
 
