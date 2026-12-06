@@ -4,24 +4,32 @@
 
 <section id="hosting-events" aria-labelledby="hosting-heading">
   <h2 id="hosting-heading">Hosting</h2>
-  <ul>
-    <% @hosted_events.each do |event| %>
-      <li data-event-id="<%= event.id %>">
-        <%= event.title %>
-        <%= link_to "Edit Event", edit_event_path(event) %>
-      </li>
-    <% end %>
-  </ul>
+  <% if @hosted_events.empty? %>
+    <p>You are not hosting any events.</p>
+  <% else %>
+    <ul>
+      <% @hosted_events.each do |event| %>
+        <li data-event-id="<%= event.id %>">
+          <%= event.title %>
+          <%= link_to "Edit Event", edit_event_path(event) %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
 </section>
 
 <section id="attending-events" aria-labelledby="attending-heading">
   <h2 id="attending-heading">Attending</h2>
-  <ul>
-    <% @attending_rsvps.each do |rsvp| %>
-      <li data-event-id="<%= rsvp.event_id %>">
-        <%= rsvp.event.title %>
-        <span><%= @rsvp_labels.fetch(rsvp.status) %></span>
-      </li>
-    <% end %>
-  </ul>
+  <% if @attending_rsvps.empty? %>
+    <p>You have no upcoming RSVPs.</p>
+  <% else %>
+    <ul>
+      <% @attending_rsvps.each do |rsvp| %>
+        <li data-event-id="<%= rsvp.event_id %>">
+          <%= rsvp.event.title %>
+          <span><%= @rsvp_labels.fetch(rsvp.status) %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
 </section>
