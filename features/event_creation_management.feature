@@ -120,7 +120,7 @@ Feature: Event creation and management
   # Story 3: Cancel an event I host
   # ---------------------------------------------------------------------------
 
-  @wip @cancel @happy
+  @cancel @happy
   Scenario: Host cancels their event
     Given I have created a public event "Board Game Night"
     And "guest@example.com" has RSVPed "Going" to "Board Game Night"
@@ -131,7 +131,7 @@ Feature: Event creation and management
     And the event "Board Game Night" should be canceled, not deleted
     And "Board Game Night" should still have 1 RSVP
 
-  @wip @cancel @sad
+  @cancel @sad
   Scenario: A user who is not the host cannot cancel the event
     Given "other@example.com" has created a public event "Their Event"
     When I go to the event page for "Their Event"

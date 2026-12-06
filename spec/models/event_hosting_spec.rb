@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Event, "hosting", type: :model do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:host) { create(:user) }
   let(:event) { create(:event, user: host) }
 
@@ -54,6 +56,26 @@ RSpec.describe Event, "hosting", type: :model do
 
     it "does not let anyone else edit the event" do
       expect(event.editable_by?(create(:user))).to be(false)
+    end
+  end
+
+  describe "#cancel!" do
+    it "marks the event canceled and records when" do
+      freeze_time do
+        event.cancel!
+
+        expect(event.reload).to be_canceled
+        expect(event.canceled_at).to eq(Time.current)
+      end
+    end
+
+    it "keeps the event and its RSVPs instead of deleting them" do
+      EventRsvp.create!(event: event, user: create(:user), status: 0)
+
+      event.cancel!
+
+      expect(Event.exists?(event.id)).to be(true)
+      expect(event.event_rsvps.count).to eq(1)
     end
   end
 end
