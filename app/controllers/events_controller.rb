@@ -1,4 +1,5 @@
 class EventsController < ApplicationController
+  before_action :authenticate_user!, except: %i[ index show ]
   before_action :set_event, only: %i[ show edit update destroy ]
   before_action :require_event_visibility, only: :show
   before_action :require_restricted_event_owner, only: %i[ edit destroy ]
@@ -25,7 +26,7 @@ class EventsController < ApplicationController
 
   # POST /events or /events.json
   def create
-    @event = Event.new(event_params)
+    @event = current_user.events.new(event_params)
 
     respond_to do |format|
       if @event.save
@@ -105,7 +106,7 @@ class EventsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def event_params
-      params.expect(event: [ :title, :user_id, :starts_at, :location, :visibility, :description,
+      params.expect(event: [ :title, :starts_at, :location, :visibility, :description,
         :status, :ends_at, :capacity, :approval_required ])
     end
 end
