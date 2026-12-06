@@ -60,6 +60,21 @@ RSpec.describe "User dashboard", type: :request do
     expect(dashboard_section("attending").text).to include("You have no upcoming RSVPs.")
   end
 
+  it "links each attendance response to its own event's RSVP panel" do
+    mixer = create_event("Campus Mixer", owner: other_host)
+    meetup = create_event("Design Meetup", owner: other_host, starts_at: 12.days.from_now)
+    member.event_rsvps.create!(event: mixer, status: 0)
+    member.event_rsvps.create!(event: meetup, status: 1)
+
+    open_dashboard
+
+    links = dashboard_section("attending").css("a").map { |link| [ link.text, link["href"] ] }
+    expect(links).to eq([
+      [ "Change RSVP", event_path(mixer, anchor: "rsvp_event_#{mixer.id}") ],
+      [ "Change RSVP", event_path(meetup, anchor: "rsvp_event_#{meetup.id}") ]
+    ])
+  end
+
   def create_event(title, owner:, starts_at: 10.days.from_now, visibility: 0)
     owner.events.create!(title: title, starts_at: starts_at, visibility: visibility, location: "Campus Center")
   end
