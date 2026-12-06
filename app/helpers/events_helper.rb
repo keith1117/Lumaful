@@ -25,7 +25,7 @@ module EventsHelper
   # Pin data for the events map's Stimulus controller.
   def event_map_pins(events)
     events.map do |event|
-      { title: event.title, date: l(event.starts_at, format: :long), url: event_path(event),
+      { title: event.title, date: event.starts_at.in_time_zone("America/New_York").strftime("%B %-d, %Y at %-I:%M %p"), url: event_path(event),
         latitude: event.latitude.to_f, longitude: event.longitude.to_f }
     end
   end
