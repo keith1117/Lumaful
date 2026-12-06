@@ -31,12 +31,13 @@ RSpec.describe EventsHelper, type: :helper do
   end
 
   describe "#event_map_pins" do
+    # Same New York time and format as the event's details page (event_time_tag).
     it "describes each event with its position, title, date and page" do
       event = build_stubbed(:event, title: "Board Game Night", starts_at: Time.zone.local(2026, 12, 12, 19, 30),
                                     latitude: BigDecimal("40.7295"), longitude: BigDecimal("-73.9972"))
 
       expect(helper.event_map_pins([ event ])).to eq([
-        { title: "Board Game Night", date: "December 12, 2026 19:30", url: event_path(event),
+        { title: "Board Game Night", date: "December 12, 2026 at 2:30 PM", url: event_path(event),
           latitude: 40.7295, longitude: -73.9972 }
       ])
     end
