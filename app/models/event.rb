@@ -14,6 +14,8 @@ class Event < ApplicationRecord
   has_many :event_posts, dependent: :destroy
   has_many :saved_events, dependent: :delete_all
 
+  validates :title, presence: true
+
   def self.visible_to(member)
     public_events = visibility_public
     return public_events unless member
