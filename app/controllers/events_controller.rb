@@ -85,7 +85,7 @@ class EventsController < ApplicationController
     def require_host
       return if @event.hosted_by?(current_user)
 
-      redirect_to events_path, alert: "You are not authorized to manage this event."
+      redirect_to events_path, alert: t("events.not_authorized")
     end
 
     def notification_recipient_ids
