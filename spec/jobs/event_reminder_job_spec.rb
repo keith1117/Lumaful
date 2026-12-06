@@ -7,6 +7,11 @@ RSpec.describe "Event reminders", type: :job do
   let(:member) { User.create!(name: "UserA", email: "usera@example.test") }
   let(:late_member) { User.create!(name: "UserB", email: "userb@example.test") }
   let(:host) { User.create!(name: "Host", email: "host@example.test") }
+  let(:due_at) { Time.zone.local(2027, 4, 7, 18) }
+  let(:event) do
+    Event.create!(title: "Campus Game Night", user: host, visibility: Event::PUBLIC_VISIBILITY,
+      starts_at: due_at + 24.hours, location: "Room 204")
+  end
 
   around do |example|
     previous_adapter = ActiveJob::Base.queue_adapter
@@ -17,10 +22,7 @@ RSpec.describe "Event reminders", type: :job do
   end
 
   it "includes attendance confirmed at the deadline and sends each channel once" do
-    travel_to(Time.zone.local(2027, 4, 7, 18, 1)) do
-      due_at = 1.minute.ago
-      event = Event.create!(title: "Campus Game Night", user: host, visibility: Event::PUBLIC_VISIBILITY,
-        starts_at: due_at + 24.hours, location: "Room 204")
+    travel_to(due_at + 1.minute) do
       EventRsvp.create!(event: event, user: member, status: 0, admission_state: "confirmed", confirmed_at: due_at)
       EventRsvp.create!(event: event, user: late_member, status: 0, admission_state: "confirmed", confirmed_at: Time.current)
       NotificationPreference.create!(user: member, channels: %w[ in_app email ])
@@ -39,9 +41,6 @@ RSpec.describe "Event reminders", type: :job do
   end
 
   it "skips a reminder job once its send window has closed" do
-    due_at = Time.zone.local(2027, 4, 7, 18)
-    event = Event.create!(title: "Campus Game Night", user: host, visibility: Event::PUBLIC_VISIBILITY,
-      starts_at: due_at + 24.hours)
     EventRsvp.create!(event: event, user: member, status: 0, admission_state: "confirmed", confirmed_at: due_at)
 
     travel_to(due_at + 5.minutes) do
@@ -52,10 +51,7 @@ RSpec.describe "Event reminders", type: :job do
   end
 
   it "skips an already queued reminder when delivery waits past the window" do
-    due_at = Time.zone.local(2027, 4, 7, 18)
     delivery = travel_to(due_at) do
-      event = Event.create!(title: "Campus Game Night", user: host, visibility: Event::PUBLIC_VISIBILITY,
-        starts_at: due_at + 24.hours)
       EventRsvp.create!(event: event, user: member, status: 0, admission_state: "confirmed", confirmed_at: due_at)
       NotificationPreference.create!(user: member, channels: [ "email" ])
       reminder = member.notifications.create!(event: event, notification_type: "reminder", body: "Campus Game Night starts tomorrow.")
