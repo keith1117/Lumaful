@@ -46,6 +46,6 @@ class Event < ApplicationRecord
   private
 
   def starts_in_the_future
-    errors.add(:base, "Start time must be in the future") if starts_at && starts_at <= Time.current
+    errors.add(:base, :starts_in_the_past) if starts_at && starts_at <= Time.current
   end
 end

@@ -29,3 +29,10 @@
 
 en:
   hello: "Hello world"
+  activerecord:
+    errors:
+      models:
+        event:
+          attributes:
+            base:
+              starts_in_the_past: "Start time must be in the future"
