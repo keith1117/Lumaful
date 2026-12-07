@@ -1,7 +1,8 @@
 class EventAttendancesController < ApplicationController
-  before_action :set_event
+  # Signed-out callers are turned away before the event is looked up, so a missing event can't be told apart.
   before_action :require_sign_in_to_rsvp, only: :update
   before_action :authenticate_user!, except: :update
+  before_action :set_event
   before_action :require_guest_access, only: :update
 
   def update
@@ -34,7 +35,7 @@ class EventAttendancesController < ApplicationController
     return if user_signed_in?
     return authenticate_user! unless request.format.html?
 
-    store_location_for(:user, event_path(@event))
+    store_location_for(:user, event_path(params[:event_id]))
     redirect_to new_user_session_path, alert: t("rsvps.sign_in_required")
   end
 
