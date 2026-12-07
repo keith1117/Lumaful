@@ -12,20 +12,7 @@
 
 <%= render "events/rsvp", event: @event, your_rsvp: @event.rsvp_for(current_user) %>
 
-<section data-guest-list>
-  <h2>Guest list</h2>
-  <% if @going_attendees.nil? %>
-    <p><%= t("rsvps.sign_in_to_see_guests") %></p>
-  <% elsif @going_attendees.empty? %>
-    <p><%= t("rsvps.no_guests") %></p>
-  <% else %>
-    <ul>
-      <% @going_attendees.each do |attendee| %>
-        <li><%= attendee.name %></li>
-      <% end %>
-    </ul>
-  <% end %>
-</section>
+<%= render "events/guest_list", attendees: @going_attendees %>
 
 <%= render "location", event: @event %>
 
