@@ -1,8 +1,8 @@
 class EventsController < ApplicationController
-  before_action :authenticate_user!, except: %i[ index show ]
   before_action :set_event, only: %i[ show edit update destroy ]
   before_action :require_event_visibility, only: :show
-  before_action :require_event_host, only: %i[ edit update destroy ]
+  before_action :require_restricted_event_owner, only: %i[ edit destroy ]
+  before_action :require_event_host, only: :update
 
   # GET /events or /events.json
   def index
@@ -25,7 +25,7 @@ class EventsController < ApplicationController
 
   # POST /events or /events.json
   def create
-    @event = current_user.events.build(event_params)
+    @event = Event.new(event_params)
 
     respond_to do |format|
       if @event.save
@@ -42,7 +42,7 @@ class EventsController < ApplicationController
   # PATCH/PUT /events/1 or /events/1.json
   def update
     updated = @event.with_lock do
-      @event.assign_attributes(event_params)
+      @event.assign_attributes(event_params.except(:user_id))
       @notice_recipients = notification_recipient_ids
       @event.save
     end
@@ -82,8 +82,14 @@ class EventsController < ApplicationController
       deny_event_access unless Event.visible_to(current_user).exists?(@event.id)
     end
 
+    def require_restricted_event_owner
+      return if @event.public_event? || @event.user_id == current_user&.id
+
+      deny_event_access
+    end
+
     def require_event_host
-      deny_event_access unless @event.user_id == current_user.id
+      deny_event_access unless @event.user_id == current_user&.id
     end
 
     def notification_recipient_ids
@@ -99,7 +105,7 @@ class EventsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def event_params
-      params.expect(event: [ :title, :starts_at, :location, :visibility, :description,
+      params.expect(event: [ :title, :user_id, :starts_at, :location, :visibility, :description,
         :status, :ends_at, :capacity, :approval_required ])
     end
 end
