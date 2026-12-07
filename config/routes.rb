@@ -31,6 +31,9 @@ Rails.application.routes.draw do
   resources :events do
     resource :saved_event, only: :create
     resource :attendance, only: :update, controller: "event_attendances"
+    resource :buddy_matching, only: %i[ create destroy ]
+    resources :buddies, only: :index
+    resources :buddy_requests, only: :create
   end
   resources :saved_events, only: %i[ index destroy ]
   get "me/communities", to: "communities#joined", as: :my_communities

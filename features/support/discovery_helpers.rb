@@ -19,8 +19,10 @@ module DiscoveryBddHelpers
   end
 
   # Signs in through the sign-in form, the same way a real student would.
+  # Starts a fresh session first so a scenario can switch to another student.
   def discovery_sign_in(name)
     @discovery_current_user = discovery_user(name)
+    Capybara.reset_session!
     visit new_user_session_path
     fill_in "Email", with: @discovery_current_user.email
     fill_in "Password", with: DISCOVERY_PASSWORD
