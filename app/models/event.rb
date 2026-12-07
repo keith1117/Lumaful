@@ -2,9 +2,12 @@ class Event < ApplicationRecord
   PUBLIC_VISIBILITY = 0
   PRIVATE_VISIBILITY = 1
   SCHOOL_VISIBILITY = 2
+  GRAPHIC_CONTENT_TYPES = %w[ image/jpeg image/png ].freeze
+  GRAPHIC_MAX_SIZE = 5.megabytes
   REMINDER_GRACE_PERIOD = 5.minutes
 
   enum :status, { published: 0, canceled: 1 }, validate: true
+  enum :visibility, { public: PUBLIC_VISIBILITY, private: PRIVATE_VISIBILITY, school_only: SCHOOL_VISIBILITY }, prefix: true
 
   belongs_to :user
   belongs_to :community, optional: true
@@ -12,6 +15,11 @@ class Event < ApplicationRecord
   has_many :going_attendees, -> { merge(EventRsvp.going) }, through: :event_rsvps, source: :user
   has_many :event_posts, dependent: :destroy
   has_many :saved_events, dependent: :delete_all
+  has_one_attached :graphic
+
+  validates :title, presence: true
+  validate :starts_in_the_future, on: :create
+  validate :graphic_is_a_small_image, if: -> { graphic.attached? }
 
   # The NominatimGeocoder::Result from the last save that geocoded the location,
   # so the controller can tell the host what happened. Not stored.
@@ -27,19 +35,41 @@ class Event < ApplicationRecord
   before_save :geocode_location
 
   def self.visible_to(member)
-    public_events = where(visibility: PUBLIC_VISIBILITY)
+    public_events = visibility_public
     return public_events unless member
 
-    visible_events = public_events.or(where(visibility: PRIVATE_VISIBILITY, user: member))
+    visible_events = public_events.or(visibility_private.where(user: member))
     return visible_events unless member.school_verified?
 
     memberships = member.community_memberships.where(status: "active").joins(:community)
       .where(communities: { school_id: member.verified_school_id })
-    visible_events.or(where(visibility: SCHOOL_VISIBILITY, community_id: memberships.select(:community_id)))
+    visible_events.or(visibility_school_only.where(community_id: memberships.select(:community_id)))
   end
 
-  def public_event?
-    visibility == PUBLIC_VISIBILITY
+  def hosted_by?(member)
+    member.present? && user_id == member.id
+  end
+
+  def ended?
+    finish = ends_at || starts_at
+    finish.present? && finish <= Time.current
+  end
+
+  def editable_by?(member)
+    hosted_by?(member) && !canceled? && !ended?
+  end
+
+  def cancelable_by?(member)
+    hosted_by?(member) && !canceled?
+  end
+
+  def cancel
+    assign_attributes(status: :canceled, canceled_at: Time.current)
+  end
+
+  def cancel!
+    cancel
+    save!
   end
 
   # :found, :not_found or :error, or nil when the last save didn't geocode.
@@ -80,5 +110,14 @@ class Event < ApplicationRecord
 
   def needs_a_venue_pin?
     !online? && location.present?
+  end
+
+  def starts_in_the_future
+    errors.add(:base, :starts_in_the_past) if starts_at && starts_at <= Time.current
+  end
+
+  def graphic_is_a_small_image
+    errors.add(:graphic, :not_an_image) unless graphic.blob.content_type.in?(GRAPHIC_CONTENT_TYPES)
+    errors.add(:graphic, :too_large) if graphic.blob.byte_size > GRAPHIC_MAX_SIZE
   end
 end

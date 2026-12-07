@@ -3,6 +3,17 @@ module EventsHelper
   EVENT_TIME_ZONE = "America/New_York".freeze
   EVENT_TIME_FORMAT = "%B %-d, %Y at %-I:%M %p".freeze
 
+  def event_visibility_options
+    [ [ "Public", "public" ], [ "Private", "private" ], [ "School only", "school_only" ] ]
+  end
+
+  EVENT_PLACEHOLDER_GRAPHIC = "event-placeholder.svg".freeze
+
+  def event_graphic_tag(event)
+    source = event.graphic.attached? ? event.graphic : EVENT_PLACEHOLDER_GRAPHIC
+    image_tag source, alt: "Graphic for #{event.title}", width: 320
+  end
+
   def event_time_tag(time)
     return unless time
 

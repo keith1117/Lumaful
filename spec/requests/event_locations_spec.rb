@@ -6,8 +6,8 @@ RSpec.describe "Event locations", type: :request do
   let(:not_found_warning) { "We couldn't find that address on the map. Check the address and try again." }
 
   def event_params(**overrides)
-    { title: "Board Game Night", user_id: host.id, starts_at: 3.days.from_now,
-      location: address, visibility: 0 }.merge(overrides)
+    { title: "Board Game Night", starts_at: 3.days.from_now,
+      location: address, visibility: "public" }.merge(overrides)
   end
 
   # Page text with HTML entities decoded, so messages with apostrophes match.
@@ -75,6 +75,8 @@ RSpec.describe "Event locations", type: :request do
   end
 
   describe "POST /events" do
+    before { sign_in host }
+
     it "tells the host where the geocoder placed the address" do
       stub_geocoder_location(address, 40.7295, -73.9972)
 
