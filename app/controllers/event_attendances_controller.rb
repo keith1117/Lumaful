@@ -8,12 +8,11 @@ class EventAttendancesController < ApplicationController
     status = EventRsvp.response_status(params.permit(:status)[:status])
     return head :unprocessable_content unless status
 
-    already_responded = @event.event_rsvps.exists?(user: current_user)
     rsvp = EventAttendance.new(@event).respond(current_user, status)
     return refuse_closed_rsvp unless rsvp
 
     respond_to do |format|
-      format.html { redirect_to @event, notice: rsvp_notice(rsvp, already_responded), status: :see_other }
+      format.html { redirect_to @event, notice: rsvp_notice(rsvp), status: :see_other }
       format.json { render json: rsvp, only: %i[ id status admission_state ] }
     end
   end
@@ -57,9 +56,10 @@ class EventAttendancesController < ApplicationController
   end
 
   # A spot that isn't confirmed matters more than whether the RSVP is new.
-  def rsvp_notice(rsvp, already_responded)
+  # Whether the RSVP is new is decided inside the event lock, so a double-tap reads as an update.
+  def rsvp_notice(rsvp)
     outcome = if rsvp.admission_state.in?(%w[ waitlisted pending ]) then rsvp.admission_state
-    elsif already_responded then "updated"
+    elsif !rsvp.previously_new_record? then "updated"
     elsif rsvp.status == EventRsvp::GOING then "going"
     else "saved"
     end
