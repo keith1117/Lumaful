@@ -81,6 +81,50 @@ RSpec.describe "RSVPing to events", type: :request do
     end
   end
 
+  context "when RSVPs are closed" do
+    before { sign_in member }
+
+    let(:started_event) do
+      build(:event, user: host, starts_at: 1.hour.ago).tap { |started| started.save!(validate: false) }
+    end
+
+    it "shows a canceled event's RSVP buttons disabled with a notice" do
+      EventRsvp.create!(event: event, user: member, status: EventRsvp::GOING)
+      event.cancel!
+
+      get event_path(event)
+
+      expect(page_text).to include("This event was canceled.")
+      expect(rsvp_buttons.map(&:text)).to eq([ "Going", "Maybe", "Can't Go" ])
+      expect(rsvp_buttons).to all(have_attributes(attributes: include("disabled")))
+    end
+
+    it "refuses to change an RSVP to a canceled event" do
+      EventRsvp.create!(event: event, user: member, status: EventRsvp::GOING)
+      event.cancel!
+
+      put event_attendance_path(event), params: { status: "not_going" }
+
+      expect(response).to redirect_to(event_path(event))
+      expect(flash[:alert]).to eq("RSVPs are closed for this event.")
+      expect(event.rsvp_for(member).status).to eq(EventRsvp::GOING)
+    end
+
+    it "hides the RSVP buttons once the event has started" do
+      get event_path(started_event)
+
+      expect(response.parsed_body.css("form[action='#{event_attendance_path(started_event)}'] button")).to be_empty
+    end
+
+    it "refuses a new RSVP once the event has started" do
+      put event_attendance_path(started_event), params: { status: "going" }
+      follow_redirect!
+
+      expect(page_text).to include("RSVPs are closed for this event.")
+      expect(started_event.event_rsvps).to be_empty
+    end
+  end
+
   context "as a visitor" do
     it "sees the RSVP buttons" do
       get event_path(event)

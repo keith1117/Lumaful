@@ -39,14 +39,11 @@ end
 # --- Actions -----------------------------------------------------------------
 
 # Sends the RSVP request without using the page's buttons, the way a user
-# could by crafting the request themselves. A record the user may not see is
-# reported as 404, as Rails does in production; a missing route still fails.
+# could by crafting the request themselves.
 When("I send a {string} RSVP request for {string}") do |response, title|
-  page.driver.submit :post, "/events/#{event_titled(title).id}/rsvp",
+  page.driver.submit :put, event_attendance_path(event_titled(title)),
                      { status: RSVP_STATUS_PARAMS.fetch(response) }
   @last_response_status = page.status_code
-rescue ActiveRecord::RecordNotFound
-  @last_response_status = 404
 end
 
 # --- Outcomes ----------------------------------------------------------------

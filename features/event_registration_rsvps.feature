@@ -52,7 +52,7 @@ Feature: Event registration and RSVPs
     Then I should see "0 Going · 0 Maybe"
     And I should not see the RSVP buttons
 
-  @wip @sad
+  @sad
   Scenario: RSVPs cannot be changed on a canceled event
     Given I am signed in as "alex@example.com"
     And I have RSVPed "Going" to "Board Game Night"
@@ -61,7 +61,7 @@ Feature: Event registration and RSVPs
     Then I should see "This event was canceled."
     And the RSVP buttons should be disabled
 
-  @wip @edge
+  @edge
   Scenario: RSVPs close once the event has started
     Given "host@example.com" has created a public event "Morning Run" that started 1 hour ago
     And I am signed in as "alex@example.com"
