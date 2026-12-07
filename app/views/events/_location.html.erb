@@ -12,6 +12,7 @@
       <%= tag.div class: "event-map", style: "height: 300px",
             data: { controller: "map", map_token_value: mapbox_public_token,
                     map_latitude_value: event.latitude.to_f, map_longitude_value: event.longitude.to_f } %>
+      <%= openstreetmap_credit %>
     <% end %>
 
     <% if (url = directions_url(event)) %>

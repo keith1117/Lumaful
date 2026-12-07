@@ -38,6 +38,14 @@ module EventsHelper
     ENV["MAPBOX_PUBLIC_TOKEN"].presence || Rails.application.credentials.dig(:mapbox, :public_token)
   end
 
+  # Credit for the OpenStreetMap data the event coordinates come from (ODbL).
+  def openstreetmap_credit
+    tag.p(class: "map-credit") do
+      safe_join([ "Locations: ", link_to("© OpenStreetMap contributors", "https://www.openstreetmap.org/copyright",
+                                         target: "_blank", rel: "noopener") ])
+    end
+  end
+
   # Pin data for the events map's Stimulus controller.
   def event_map_pins(events)
     events.map do |event|
