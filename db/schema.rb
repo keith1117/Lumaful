@@ -10,9 +10,27 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_145100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_060309) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "communities", force: :cascade do |t|
+    t.string "name", null: false
+    t.bigint "school_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["school_id"], name: "index_communities_on_school_id"
+  end
+
+  create_table "community_memberships", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "community_id", null: false
+    t.string "status", default: "active", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["community_id"], name: "index_community_memberships_on_community_id"
+    t.index ["user_id", "community_id"], name: "index_community_memberships_on_user_id_and_community_id", unique: true
+  end
 
   create_table "event_posts", force: :cascade do |t|
     t.bigint "event_id", null: false
@@ -31,6 +49,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_145100) do
     t.integer "status"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "admission_state"
+    t.datetime "confirmed_at"
     t.index ["event_id"], name: "index_event_rsvps_on_event_id"
     t.index ["user_id"], name: "index_event_rsvps_on_user_id"
   end
@@ -44,7 +64,83 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_145100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "featured", default: false, null: false
+    t.bigint "community_id"
+    t.integer "capacity"
+    t.datetime "ends_at"
+    t.integer "status", default: 0, null: false
+    t.text "description"
+    t.boolean "approval_required", default: false, null: false
+    t.index ["community_id"], name: "index_events_on_community_id"
     t.index ["user_id"], name: "index_events_on_user_id"
+  end
+
+  create_table "notification_deliveries", force: :cascade do |t|
+    t.bigint "notification_id", null: false
+    t.string "channel", null: false
+    t.string "status", default: "queued", null: false
+    t.string "provider_id"
+    t.boolean "retryable", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "sms_retry_count", default: 0, null: false
+    t.datetime "retry_at"
+    t.index ["notification_id", "channel"], name: "index_notification_deliveries_on_notification_id_and_channel", unique: true
+    t.index ["provider_id"], name: "index_notification_deliveries_on_provider_id", unique: true, where: "(provider_id IS NOT NULL)"
+  end
+
+  create_table "notification_preferences", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.jsonb "channels", default: ["in_app"], null: false
+    t.boolean "reminders_enabled", default: true, null: false
+    t.boolean "sms_consent", default: false, null: false
+    t.string "email_address"
+    t.string "phone_number"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_notification_preferences_on_user_id", unique: true
+  end
+
+  create_table "notifications", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "event_id"
+    t.string "notification_type", null: false
+    t.text "body", null: false
+    t.string "source_key"
+    t.datetime "scheduled_start"
+    t.datetime "read_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_notifications_on_event_id"
+    t.index ["user_id", "event_id", "notification_type", "source_key"], name: "index_notifications_on_recipient_and_trigger", unique: true
+    t.index ["user_id"], name: "index_notifications_on_user_id"
+  end
+
+  create_table "saved_events", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "event_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_saved_events_on_event_id"
+    t.index ["user_id", "event_id"], name: "index_saved_events_on_user_id_and_event_id", unique: true
+  end
+
+  create_table "school_verification_requests", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "email", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "used_at"
+    t.datetime "replaced_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "created_at"], name: "index_school_verification_requests_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_school_verification_requests_on_pending_user", unique: true, where: "((used_at IS NULL) AND (replaced_at IS NULL))"
+  end
+
+  create_table "schools", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_schools_on_name", unique: true
   end
 
   create_table "users", force: :cascade do |t|
@@ -52,11 +148,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_145100) do
     t.string "email"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "encrypted_password", default: "", null: false
+    t.bigint "verified_school_id"
+    t.datetime "school_verified_at"
+    t.string "verified_school_email"
+    t.string "phone_number"
+    t.index ["verified_school_id"], name: "index_users_on_verified_school_id"
   end
 
+  add_foreign_key "communities", "schools"
+  add_foreign_key "community_memberships", "communities"
+  add_foreign_key "community_memberships", "users"
   add_foreign_key "event_posts", "events"
   add_foreign_key "event_posts", "users"
   add_foreign_key "event_rsvps", "events"
   add_foreign_key "event_rsvps", "users"
+  add_foreign_key "events", "communities"
   add_foreign_key "events", "users"
+  add_foreign_key "notification_deliveries", "notifications"
+  add_foreign_key "notification_preferences", "users"
+  add_foreign_key "notifications", "events", on_delete: :nullify
+  add_foreign_key "notifications", "users"
+  add_foreign_key "saved_events", "events"
+  add_foreign_key "saved_events", "users"
+  add_foreign_key "school_verification_requests", "users"
+  add_foreign_key "users", "schools", column: "verified_school_id"
 end

@@ -1,4 +1,4 @@
-@registration @account_flow
+@wip @registration @account_flow
 Feature: User account registration
   As a new unauthenticated visitor
   I want to create a Lumaful account

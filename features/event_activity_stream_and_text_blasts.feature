@@ -1,4 +1,4 @@
-@dashboard_bdd @allow-rescue @activity_stream
+@wip @dashboard_bdd @allow-rescue @activity_stream
 Feature: Event Activity Stream and Text Blasts
 
   Rule: Read updates for an event

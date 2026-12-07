@@ -16,6 +16,8 @@ gem "turbo-rails"
 gem "stimulus-rails"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
+gem "devise", "~> 5.0", ">= 5.0.4"
+gem "twilio-ruby", "~> 7.13"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"
@@ -38,11 +40,9 @@ gem "kamal", require: false
 gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.2"
 
 group :development, :test do
-  gem "rspec-rails", "~> 8.0"
-
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
 
@@ -54,6 +54,12 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+
+  # Unit, model, and request specs [https://github.com/rspec/rspec-rails]
+  gem "rspec-rails", "~> 8.0"
+
+  # Test data factories [https://github.com/thoughtbot/factory_bot_rails]
+  gem "factory_bot_rails"
 end
 
 group :development do
@@ -71,4 +77,10 @@ group :test do
   gem "database_cleaner-active_record"
   gem "rspec-expectations", require: false
   gem "webmock", require: false
+
+  # Line coverage report for RSpec and Cucumber [https://github.com/simplecov-ruby/simplecov]
+  gem "simplecov", require: false
+
+  # One-line matchers for validations and associations [https://github.com/thoughtbot/shoulda-matchers]
+  gem "shoulda-matchers"
 end

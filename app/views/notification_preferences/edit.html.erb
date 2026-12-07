@@ -1,0 +1,29 @@
+<h1>Notification preferences</h1>
+<%= tag.p(notice) if notice %>
+
+<% if @preference.errors.any? %>
+  <ul role="alert">
+    <% @preference.errors.full_messages.each do |message| %>
+      <li><%= message %></li>
+    <% end %>
+  </ul>
+<% end %>
+
+<%= form_with model: @preference, url: notification_preference_path, method: :patch,
+  data: { notification_preferences: true } do |form| %>
+  <fieldset>
+    <legend>Delivery channels</legend>
+    <%= hidden_field_tag "notification_preference[channels][]", "", id: nil %>
+    <% NotificationPreference::CHANNEL_LABELS.each do |channel, label| %>
+      <p>
+        <%= check_box_tag "notification_preference[channels][]", channel, @preference.channels.include?(channel), id: "channel_#{channel}" %>
+        <%= label_tag "channel_#{channel}", label %>
+      </p>
+    <% end %>
+  </fieldset>
+  <p><%= form.label :email_address %> <%= form.email_field :email_address, value: @preference.delivery_email %></p>
+  <p><%= form.label :phone_number %> <%= form.telephone_field :phone_number, value: @preference.delivery_phone %></p>
+  <p><%= form.check_box :sms_consent %> <%= form.label :sms_consent, "I agree to receive SMS" %></p>
+  <p><%= form.check_box :reminders_enabled %> <%= form.label :reminders_enabled, "Event reminders" %></p>
+  <%= form.submit "Save notification preferences" %>
+<% end %>

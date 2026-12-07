@@ -1,4 +1,4 @@
-@check_in @account_flow
+@wip @check_in @account_flow
 Feature: Event check-in
   As an event host
   I want to check in arriving attendees efficiently

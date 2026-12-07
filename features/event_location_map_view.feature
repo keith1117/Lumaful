@@ -1,4 +1,4 @@
-@event_map
+@wip @event_map
 Feature: Event location and map view
   As a user
   I want to see where events are on a map

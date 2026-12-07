@@ -1,8 +1,11 @@
 require "test_helper"
 
 class EventRsvpsControllerTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
+
   setup do
     @event_rsvp = event_rsvps(:one)
+    sign_in @event_rsvp.user
   end
 
   test "should get index" do
@@ -16,8 +19,11 @@ class EventRsvpsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should create event_rsvp" do
+    event = events(:two)
+    event.update!(starts_at: 2.days.from_now)
+
     assert_difference("EventRsvp.count") do
-      post event_rsvps_url, params: { event_rsvp: { event_id: @event_rsvp.event_id, status: @event_rsvp.status, user_id: @event_rsvp.user_id } }
+      post event_rsvps_url, params: { event_rsvp: { event_id: event.id, status: @event_rsvp.status } }
     end
 
     assert_redirected_to event_rsvp_url(EventRsvp.last)
@@ -34,7 +40,8 @@ class EventRsvpsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should update event_rsvp" do
-    patch event_rsvp_url(@event_rsvp), params: { event_rsvp: { event_id: @event_rsvp.event_id, status: @event_rsvp.status, user_id: @event_rsvp.user_id } }
+    @event_rsvp.event.update!(user: users(:two), starts_at: 2.days.from_now)
+    patch event_rsvp_url(@event_rsvp), params: { event_rsvp: { status: @event_rsvp.status } }
     assert_redirected_to event_rsvp_url(@event_rsvp)
   end
 

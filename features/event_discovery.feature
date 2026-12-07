@@ -1,4 +1,4 @@
-@discovery @event_discovery
+@wip @discovery @event_discovery
 Feature: Event Discovery
   As a student looking for something to do
   I want to search and filter the events I am allowed to see

@@ -3,6 +3,8 @@
 <% content_for :title, "Events" %>
 
 <h1>Events</h1>
+<%= link_to "School settings", new_school_verification_path if current_user %>
+<%= link_to "Notifications", notifications_path if current_user %>
 
 <div id="events">
   <% @events.each do |event| %>

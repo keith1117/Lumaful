@@ -65,9 +65,12 @@ Feature: Saved Events
       And my RSVP for "Campus Game Night" should still be "Going"
       And "Campus Game Night" should still have 4 open spots
 
-      Examples:
+      Examples: Saving an event
         | starting list    | action | from                      | saved state |
         | does not include | save   | from its details page     | saved       |
+
+      Examples: Removing a saved event
+        | starting list    | action | from                      | saved state |
         | includes         | remove | from my Saved Events list | removed     |
 
     @edge @se_ac_05

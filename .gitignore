@@ -28,3 +28,6 @@
 /config/*.key
 
 .DS_Store
+
+# Ignore SimpleCov output.
+/coverage/
