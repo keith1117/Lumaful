@@ -54,7 +54,7 @@ RSpec.describe "Canceling events", type: :request do
     it "refuses a direct cancel request" do
       patch cancel_event_path(event)
 
-      expect(response).to have_http_status(:forbidden)
+      expect(response).to redirect_to(events_path)
       expect(event.reload).not_to be_canceled
     end
   end

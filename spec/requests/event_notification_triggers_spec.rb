@@ -114,7 +114,7 @@ RSpec.describe "Event notification triggers", type: :request do
       patch event_path(event), params: { event: { location: "Unexpected location" } }
     end.not_to have_enqueued_job
 
-    expect(response).to have_http_status(:forbidden)
+    expect(response).to redirect_to(events_path)
     expect(event.reload.location).to eq("Room 204")
   end
 end

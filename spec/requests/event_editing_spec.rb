@@ -49,7 +49,7 @@ RSpec.describe "Editing events", type: :request do
 
     it "refuses the edit page and changes" do
       get edit_event_path(event)
-      expect(response).to have_http_status(:forbidden)
+      expect(response).to redirect_to(events_path)
 
       patch event_path(event), params: { event: { title: "Rewritten History" } }
       expect(event.reload.title).to eq("Board Game Night")
@@ -86,17 +86,32 @@ RSpec.describe "Editing events", type: :request do
       expect(edit_link).to be_nil
     end
 
-    it "is refused the edit page with a message" do
+    it "is sent back to the events list with a message" do
       get edit_event_path(event)
 
+      expect(response).to redirect_to(events_path)
+      follow_redirect!
+      expect(response.parsed_body.at_css("[role=alert]").text).to eq(not_authorized)
+    end
+
+    it "gets a 403 with the message for a JSON request" do
+      get edit_event_path(event, format: :json)
+
       expect(response).to have_http_status(:forbidden)
-      expect(response.body).to include(not_authorized)
+      expect(response.parsed_body).to eq("error" => not_authorized)
+    end
+
+    it "cannot change the event through JSON" do
+      patch event_path(event, format: :json), params: { event: { title: "Hijacked" } }
+
+      expect(response).to have_http_status(:forbidden)
+      expect(event.reload.title).to eq("Board Game Night")
     end
 
     it "cannot change the event" do
       patch event_path(event), params: { event: { title: "Hijacked" } }
 
-      expect(response).to have_http_status(:forbidden)
+      expect(response).to redirect_to(events_path)
       expect(event.reload.title).to eq("Board Game Night")
     end
 
@@ -105,7 +120,7 @@ RSpec.describe "Editing events", type: :request do
 
       get edit_event_path(private_event)
 
-      expect(response).to have_http_status(:forbidden)
+      expect(response).to redirect_to(events_path)
     end
   end
 
