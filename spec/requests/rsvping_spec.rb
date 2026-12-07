@@ -179,6 +179,35 @@ RSpec.describe "RSVPing to events", type: :request do
     end
   end
 
+  context "through the JSON API without signing in" do
+    let(:missing_event_id) { Event.maximum(:id).to_i + 1 }
+
+    it "gets a 401 when RSVPing to an existing event, and no RSVP is recorded" do
+      put api_v1_event_rsvp_path(event_id: event.id), params: { status: "going" }, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(event.event_rsvps).to be_empty
+    end
+
+    it "gets a 401 when RSVPing to an event that doesn't exist" do
+      put api_v1_event_rsvp_path(event_id: missing_event_id), params: { status: "going" }, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "gets a 401 when approving a guest for an existing event" do
+      patch api_v1_event_guest_path(event_id: event.id, id: 1), params: { admission_state: "confirmed" }, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "gets a 401 when approving a guest for an event that doesn't exist" do
+      patch api_v1_event_guest_path(event_id: missing_event_id, id: 1), params: { admission_state: "confirmed" }, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+  end
+
   context "as the host" do
     before { sign_in host }
 
