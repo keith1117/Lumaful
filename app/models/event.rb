@@ -33,6 +33,10 @@ class Event < ApplicationRecord
     published? && starts_at&.future?
   end
 
+  def accepts_rsvp_from?(member)
+    member.present? && user_id != member.id && accepts_rsvps?
+  end
+
   def reminder_due_at
     starts_at - 24.hours if starts_at
   end

@@ -1,5 +1,5 @@
 class UserDashboard
-  RSVP_LABELS = { 0 => "Going", 1 => "Maybe" }.freeze
+  ATTENDING_STATUSES = [ EventRsvp::GOING, EventRsvp::MAYBE ].freeze
 
   def initialize(member)
     @member = member
@@ -13,11 +13,7 @@ class UserDashboard
     upcoming_events = Event.visible_to(@member).where(starts_at: Time.current..)
 
     @member.event_rsvps.joins(:event).includes(:event)
-      .where(status: RSVP_LABELS.keys, event: upcoming_events)
+      .where(status: ATTENDING_STATUSES, event: upcoming_events)
       .order("events.starts_at", "events.id", :id)
-  end
-
-  def response_label(rsvp)
-    RSVP_LABELS.fetch(rsvp.status)
   end
 end

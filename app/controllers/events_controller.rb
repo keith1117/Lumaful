@@ -12,6 +12,8 @@ class EventsController < ApplicationController
   # GET /events/1 or /events/1.json
   def show
     @going_attendees = @event.going_attendees if current_user
+    @show_rsvp_panel = @event.accepts_rsvp_from?(current_user)
+    @current_rsvp = @event.event_rsvps.find_by(user: current_user) if @show_rsvp_panel
   end
 
   # GET /events/new
