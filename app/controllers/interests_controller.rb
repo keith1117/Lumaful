@@ -4,7 +4,7 @@ class InterestsController < ApplicationController
 
   # GET /profile/interests
   def edit
-    @interest_names = current_user.interests.map(&:name)
+    load_interest_names
   end
 
   # PATCH /profile/interests
@@ -12,21 +12,27 @@ class InterestsController < ApplicationController
     current_user.replace_interests!(picked_names)
     redirect_to edit_interests_path, notice: "Your interests were saved."
   rescue ActiveRecord::RecordInvalid => error
-    # An invalid Interest can only mean the custom one was too long, the User
-    # error is the 10 interest limit.
-    @error = if error.record.is_a?(Interest)
-      "Each interest must be 30 characters or fewer."
-    else
-      error.record.errors.full_messages.to_sentence
-    end
-    @interest_names = current_user.interests.map(&:name)
+    @error = error_message_for(error.record)
+    load_interest_names
     render :edit, status: :unprocessable_content
   end
 
   private
+    def load_interest_names
+      @interest_names = current_user.interests.pluck(:name)
+    end
+
     # The ticked presets plus whatever was typed in "Add your own interest".
     def picked_names
       Array(params[:interest_names]).map(&:to_s) + [ params[:custom_interest].to_s ]
+    end
+
+    # An invalid Interest can only mean the custom one was too long, a User
+    # error is the 10 interest limit.
+    def error_message_for(record)
+      return "Each interest must be 30 characters or fewer." if record.is_a?(Interest)
+
+      record.errors.full_messages.to_sentence
     end
 
     # This page only edits the signed-in student, so a user_id for anyone else

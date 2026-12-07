@@ -23,8 +23,9 @@ class User < ApplicationRecord
   # Saves what was picked on the interests page and replaces the old list.
   # Blanks and repeats are dropped. If anything is invalid, nothing changes.
   def replace_interests!(names)
-    chosen = names.to_a.compact_blank.map { |name| Interest.for(name) }
-    chosen = chosen.uniq { |interest| interest.name.downcase }
+    chosen = names.to_a.compact_blank
+      .map { |name| Interest.for(name) }
+      .uniq { |interest| interest.name.downcase }
 
     if chosen.size > MAX_INTERESTS
       errors.add(:base, "You can pick up to #{MAX_INTERESTS} interests.")
