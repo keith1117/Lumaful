@@ -1,4 +1,4 @@
-@wip @event_rsvps
+@event_rsvps
 Feature: Event registration and RSVPs
   As an attendee
   I want to RSVP to events and see who else is going
@@ -24,7 +24,7 @@ Feature: Event registration and RSVPs
     And the "Going" button should be highlighted
     And I should see "1 Going"
 
-  @happy @edge
+  @wip @happy @edge
   Scenario: Attendee changes their RSVP instead of adding a second one
     Given I am signed in as "alex@example.com"
     And I have RSVPed "Going" to "Board Game Night"
@@ -37,7 +37,7 @@ Feature: Event registration and RSVPs
     Then I should see "Your RSVP: Maybe"
     And I should have 1 RSVP for "Board Game Night"
 
-  @sad @edge
+  @wip @sad @edge
   Scenario: A visitor must sign in before RSVPing
     When I go to the event page for "Board Game Night"
     And I press "Going"
@@ -52,7 +52,7 @@ Feature: Event registration and RSVPs
     Then I should see "0 Going · 0 Maybe"
     And I should not see the RSVP buttons
 
-  @sad
+  @wip @sad
   Scenario: RSVPs cannot be changed on a canceled event
     Given I am signed in as "alex@example.com"
     And I have RSVPed "Going" to "Board Game Night"
@@ -61,7 +61,7 @@ Feature: Event registration and RSVPs
     Then I should see "This event was canceled."
     And the RSVP buttons should be disabled
 
-  @edge
+  @wip @edge
   Scenario: RSVPs close once the event has started
     Given "host@example.com" has created a public event "Morning Run" that started 1 hour ago
     And I am signed in as "alex@example.com"
@@ -75,7 +75,7 @@ Feature: Event registration and RSVPs
   # Story 3: See who else is going
   # ---------------------------------------------------------------------------
 
-  @happy
+  @wip @happy
   Scenario: Signed-in users see who is going
     Given "alice@example.com" has RSVPed "Going" to "Board Game Night"
     And "bob@example.com" has RSVPed "Going" to "Board Game Night"
@@ -89,7 +89,7 @@ Feature: Event registration and RSVPs
     And I should not see "Carol"
     And I should not see "Dave"
 
-  @sad
+  @wip @sad
   Scenario: Visitors see counts without attendee names
     Given "alice@example.com" has RSVPed "Going" to "Board Game Night"
     And "bob@example.com" has RSVPed "Going" to "Board Game Night"
@@ -101,7 +101,7 @@ Feature: Event registration and RSVPs
     And I should not see "Carol"
     And I should see "Sign in to see who's going"
 
-  @edge
+  @wip @edge
   Scenario: The guest list shows the empty state when nobody is Going
     Given "carol@example.com" has RSVPed "Maybe" to "Board Game Night"
     And I am signed in as "alex@example.com"
@@ -114,6 +114,7 @@ Feature: Event registration and RSVPs
   # Story 4: RSVP only to events I'm allowed to attend
   # ---------------------------------------------------------------------------
 
+  @wip
   Scenario Outline: Only school-verified users from the event's school can RSVP to a school-only event
     Given "host@example.com" has created a school-only event "Example University Mixer" for "Example University"
     And I am signed in as "alex@example.com"
@@ -138,7 +139,7 @@ Feature: Event registration and RSVPs
       | verification                  | message                                         | count |
       | school-verified at "Columbia" | Verify your school email to RSVP to this event. | 0     |
 
-  @sad
+  @wip @sad
   Scenario: A user without access cannot RSVP to a private event
     Given "host@example.com" has created a private event "Secret Dinner"
     And I am signed in as "alex@example.com"
