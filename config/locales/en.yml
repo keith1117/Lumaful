@@ -44,6 +44,7 @@ en:
     updated: "Your RSVP was updated."
     waitlisted: "You're on the waitlist."
     pending: "The host will review your RSVP."
+    sign_in_required: "You need to sign in to RSVP."
   activerecord:
     errors:
       models:

@@ -1,6 +1,7 @@
 class EventAttendancesController < ApplicationController
-  before_action :authenticate_user!
   before_action :set_event
+  before_action :require_sign_in_to_rsvp, only: :update
+  before_action :authenticate_user!, except: :update
 
   def update
     return deny_event_access unless Event.visible_to(current_user).exists?(@event.id)
@@ -30,6 +31,15 @@ class EventAttendancesController < ApplicationController
   end
 
   private
+
+  # Visitors on the event page are sent to sign in and brought back afterwards.
+  def require_sign_in_to_rsvp
+    return if user_signed_in?
+    return authenticate_user! unless request.format.html?
+
+    store_location_for(:user, event_path(@event))
+    redirect_to new_user_session_path, alert: t("rsvps.sign_in_required")
+  end
 
   # A spot that isn't confirmed matters more than whether the RSVP is new.
   def rsvp_notice(rsvp, already_responded)
