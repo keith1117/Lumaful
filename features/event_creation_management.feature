@@ -154,7 +154,7 @@ Feature: Event creation and management
   # Story 4: Add an event graphic
   # ---------------------------------------------------------------------------
 
-  @wip @graphic @happy
+  @graphic @happy
   Scenario Outline: Host creates an event with a JPEG or PNG graphic
     Given I am on "the new event page"
     When I fill in the event form with valid details for "Art Walk"
@@ -170,7 +170,7 @@ Feature: Event creation and management
       | cover.jpg      |
       | cover.png      |
 
-  @wip @graphic @happy
+  @graphic @happy
   Scenario: An event without a graphic shows the placeholder image
     Given I have created a public event "Plain Event"
     When I go to the event page for "Plain Event"
@@ -178,7 +178,7 @@ Feature: Event creation and management
     When I go to "the events page"
     Then the card for "Plain Event" should show the placeholder graphic
 
-  @wip @graphic @sad
+  @graphic @sad
   Scenario: Host cannot upload a file that is not an image
     Given I am on "the new event page"
     When I fill in the event form with valid details for "Art Walk"
@@ -187,7 +187,7 @@ Feature: Event creation and management
     Then I should see "Graphic must be a JPEG or PNG image"
     And no event should have been created
 
-  @wip @graphic @edge
+  @graphic @edge
   Scenario: Host cannot upload an image larger than 5 MB
     Given I am on "the new event page"
     When I fill in the event form with valid details for "Art Walk"

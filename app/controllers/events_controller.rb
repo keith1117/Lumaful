@@ -2,7 +2,7 @@ class EventsController < ApplicationController
   before_action :authenticate_user!, except: %i[ index show ]
   before_action :set_event, only: %i[ show edit update cancel ]
   before_action :require_event_visibility, only: :show
-  before_action :require_host, only: :cancel
+  before_action :require_cancelable, only: :cancel
   before_action :require_editable, only: %i[ edit update ]
 
   # GET /events or /events.json
@@ -43,7 +43,7 @@ class EventsController < ApplicationController
   # PATCH/PUT /events/1 or /events/1.json
   def update
     updated = @event.with_lock do
-      @event.assign_attributes(event_params.except(:user_id))
+      @event.assign_attributes(event_params)
       @notice_recipients = notification_recipient_ids
       @event.save
     end
@@ -65,7 +65,13 @@ class EventsController < ApplicationController
 
   # PATCH /events/1/cancel
   def cancel
-    @event.cancel!
+    @event.with_lock do
+      @event.cancel
+      @notice_recipients = notification_recipient_ids
+      @event.save!
+    end
+    EventNotificationJob.event_changed(@event, @notice_recipients)
+
     redirect_to @event, notice: t("events.canceled"), status: :see_other
   end
 
@@ -79,8 +85,8 @@ class EventsController < ApplicationController
       deny_event_access unless Event.visible_to(current_user).exists?(@event.id)
     end
 
-    def require_host
-      deny_management unless @event.hosted_by?(current_user)
+    def require_cancelable
+      deny_management unless @event.cancelable_by?(current_user)
     end
 
     def require_editable
@@ -88,7 +94,7 @@ class EventsController < ApplicationController
     end
 
     def deny_management
-      redirect_to events_path, alert: t("events.not_authorized")
+      deny_access(t("events.not_authorized"))
     end
 
     def notification_recipient_ids
@@ -104,7 +110,7 @@ class EventsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def event_params
-      params.expect(event: [ :title, :starts_at, :location, :visibility, :description,
-        :status, :ends_at, :capacity, :approval_required ])
+      params.expect(event: [ :title, :starts_at, :ends_at, :location, :visibility, :description,
+        :capacity, :approval_required, :graphic ])
     end
 end

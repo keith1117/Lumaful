@@ -153,7 +153,11 @@ module CommunityNotifications
   end
 
   def cancel_notice_event(event)
-    host_saves(event, status: "canceled")
+    for_notice_account(event.user) do
+      bdd_request(:patch, cancel_event_path(event), {})
+      expect(page.status_code).to be_between(200, 399)
+    end
+    event.reload
     expect(event.status).to eq("canceled"), "Expected the event to stay in storage with Canceled status."
   end
 

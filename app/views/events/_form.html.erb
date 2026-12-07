@@ -37,6 +37,11 @@
   </div>
 
   <div>
+    <%= form.label :graphic, style: "display: block" %>
+    <%= form.file_field :graphic, accept: Event::GRAPHIC_CONTENT_TYPES.join(",") %>
+  </div>
+
+  <div>
     <%= form.submit %>
   </div>
 <% end %>

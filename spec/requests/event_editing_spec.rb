@@ -49,7 +49,7 @@ RSpec.describe "Editing events", type: :request do
 
     it "refuses the edit page and changes" do
       get edit_event_path(event)
-      expect(response).to redirect_to(events_path)
+      expect(response).to have_http_status(:forbidden)
 
       patch event_path(event), params: { event: { title: "Rewritten History" } }
       expect(event.reload.title).to eq("Board Game Night")
@@ -65,18 +65,17 @@ RSpec.describe "Editing events", type: :request do
       expect(edit_link).to be_nil
     end
 
-    it "redirects away from the edit page with a message" do
+    it "is refused the edit page with a message" do
       get edit_event_path(event)
 
-      expect(response).to redirect_to(events_path)
-      follow_redirect!
-      expect(response.parsed_body.text).to include(not_authorized)
+      expect(response).to have_http_status(:forbidden)
+      expect(response.body).to include(not_authorized)
     end
 
     it "cannot change the event" do
       patch event_path(event), params: { event: { title: "Hijacked" } }
 
-      expect(response).to redirect_to(events_path)
+      expect(response).to have_http_status(:forbidden)
       expect(event.reload.title).to eq("Board Game Night")
     end
 
@@ -85,7 +84,7 @@ RSpec.describe "Editing events", type: :request do
 
       get edit_event_path(private_event)
 
-      expect(response).to redirect_to(events_path)
+      expect(response).to have_http_status(:forbidden)
     end
   end
 

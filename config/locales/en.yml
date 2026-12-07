@@ -39,3 +39,6 @@ en:
           attributes:
             base:
               starts_in_the_past: "Start time must be in the future"
+            graphic:
+              not_an_image: "must be a JPEG or PNG image"
+              too_large: "must be smaller than 5 MB"
