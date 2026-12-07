@@ -33,23 +33,35 @@ class Event < ApplicationRecord
     visible_events.or(where(visibility: SCHOOL_VISIBILITY, community_id: memberships.select(:community_id)))
   end
 
+  # Everything the events page filters by, soonest event first.
+  def self.discover(query: nil, category: nil, location: nil)
+    upcoming.search(query).in_category(category).near(location).order(:starts_at)
+  end
+
   # Looks for the keyword in the title or description. Case and extra spaces
   # don't matter, and an empty search returns every event.
   def self.search(query)
-    term = query.to_s.squish
-    return all if term.blank?
+    pattern = contains_pattern(query)
+    return all unless pattern
 
-    pattern = "%#{sanitize_sql_like(term)}%"
     where("events.title ILIKE :pattern OR events.description ILIKE :pattern", pattern: pattern)
   end
 
   # Matches part of the location, so "brook" finds Brooklyn.
   def self.near(location)
-    place = location.to_s.squish
-    return all if place.blank?
+    pattern = contains_pattern(location)
+    return all unless pattern
 
-    where("events.location ILIKE ?", "%#{sanitize_sql_like(place)}%")
+    where("events.location ILIKE ?", pattern)
   end
+
+  # Turns what the user typed into a safe "contains" pattern for ILIKE, or nil
+  # if they left it blank.
+  def self.contains_pattern(text)
+    term = text.to_s.squish
+    "%#{sanitize_sql_like(term)}%" if term.present?
+  end
+  private_class_method :contains_pattern
 
   def public_event?
     visibility == PUBLIC_VISIBILITY

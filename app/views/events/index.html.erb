@@ -6,19 +6,7 @@
 <%= link_to "School settings", new_school_verification_path if current_user %>
 <%= link_to "Notifications", notifications_path if current_user %>
 
-<%= form_with url: events_path, method: :get do |form| %>
-  <%= form.label :q, "Search events" %>
-  <%= form.search_field :q, value: params[:q] %>
-
-  <%= form.label :category %>
-  <%= form.select :category, Event::CATEGORIES, include_blank: "All categories", selected: params[:category] %>
-
-  <%= form.label :location %>
-  <%= form.text_field :location, value: params[:location] %>
-
-  <%= form.submit "Search", name: nil %>
-  <%= link_to "Clear filters", events_path %>
-<% end %>
+<%= render "discovery_form" %>
 
 <div id="discovery-results">
   <% if @events.empty? %>

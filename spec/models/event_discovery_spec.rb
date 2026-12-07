@@ -1,7 +1,6 @@
 require "rails_helper"
 
-# Event Discovery (docs/event_discovery.md): the category field and the scopes
-# behind searching and filtering the events page.
+# Model specs for Event Discovery (docs/event_discovery.md).
 RSpec.describe Event, type: :model do
   let(:host) { User.create!(name: "Event Host", email: "host@example.test") }
 

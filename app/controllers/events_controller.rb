@@ -10,11 +10,7 @@ class EventsController < ApplicationController
     # The search filters are only for the events page, the JSON API stays the same.
     return unless request.format.html?
 
-    @events = @events.upcoming
-      .search(params[:q])
-      .in_category(params[:category])
-      .near(params[:location])
-      .order(:starts_at)
+    @events = @events.discover(query: params[:q], category: params[:category], location: params[:location])
   end
 
   # GET /events/1 or /events/1.json
