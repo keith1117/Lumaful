@@ -24,7 +24,7 @@ Feature: Event registration and RSVPs
     And the "Going" button should be highlighted
     And I should see "1 Going"
 
-  @wip @happy @edge
+  @happy @edge
   Scenario: Attendee changes their RSVP instead of adding a second one
     Given I am signed in as "alex@example.com"
     And I have RSVPed "Going" to "Board Game Night"

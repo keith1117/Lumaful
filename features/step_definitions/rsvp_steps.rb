@@ -24,7 +24,7 @@ end
 
 Given("I have RSVPed {string} to {string}") do |response, title|
   EventRsvp.create!(event: event_titled(title), user: current_user_record,
-                    status: RSVP_STATUS_PARAMS.fetch(response))
+                    status: EventRsvp.response_status(RSVP_STATUS_PARAMS.fetch(response)))
 end
 
 Given("I am not school-verified") do

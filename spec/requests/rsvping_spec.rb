@@ -39,6 +39,48 @@ RSpec.describe "RSVPing to events", type: :request do
     end
   end
 
+  context "when the member already has an RSVP" do
+    before do
+      sign_in member
+      EventRsvp.create!(event: event, user: member, status: EventRsvp::GOING)
+    end
+
+    it "updates that RSVP instead of adding a second one" do
+      put event_attendance_path(event), params: { status: "not_going" }
+      follow_redirect!
+
+      expect(event.event_rsvps.where(user: member).count).to eq(1)
+      expect(event.rsvp_for(member).status).to eq(EventRsvp::NOT_GOING)
+      expect(page_text).to include("Your RSVP was updated.", "Your RSVP: Can't Go", "0 Going · 0 Maybe")
+      expect(pressed_labels).to eq([ "Can't Go" ])
+    end
+  end
+
+  context "when Going doesn't confirm a spot" do
+    before { sign_in member }
+
+    it "says the member is on the waitlist when the event is full" do
+      event.update!(capacity: 1)
+      EventRsvp.create!(event: event, user: create(:user), status: EventRsvp::GOING, admission_state: "confirmed")
+
+      put event_attendance_path(event), params: { status: "going" }
+      follow_redirect!
+
+      expect(page_text).to include("You're on the waitlist.")
+      expect(page_text).not_to include("You're going!")
+    end
+
+    it "says the host will review the RSVP when approval is required" do
+      event.update!(approval_required: true)
+
+      put event_attendance_path(event), params: { status: "going" }
+      follow_redirect!
+
+      expect(page_text).to include("The host will review your RSVP.")
+      expect(page_text).not_to include("You're going!")
+    end
+  end
+
   context "as the host" do
     before { sign_in host }
 
