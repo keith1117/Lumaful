@@ -30,9 +30,10 @@ Rails.application.routes.draw do
   resources :notifications, only: %i[ index show update ]
   post "webhooks/twilio/status", to: "twilio_statuses#create", as: :twilio_status
   resources :event_rsvps
-  resources :events do
+  resources :events, except: :destroy do
     resource :saved_event, only: :create
     resource :attendance, only: :update, controller: "event_attendances"
+    patch :cancel, on: :member
   end
   resources :saved_events, only: %i[ index destroy ]
   get "me/communities", to: "communities#joined", as: :my_communities

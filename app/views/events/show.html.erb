@@ -11,9 +11,6 @@
 <% if @show_rsvp_panel %>
   <%= render "event_rsvps/rsvp_panel", event: @event, response: @current_rsvp %>
 <% end %>
-<% if current_user&.id == @event.user_id && @event.published? %>
-  <%= button_to "Cancel event", event_path(@event), method: :patch, params: { event: { status: "canceled" } } %>
-<% end %>
 
 <% if @going_attendees %>
   <h2>Guest list</h2>
@@ -25,8 +22,13 @@
 <% end %>
 
 <div>
-  <%= link_to "Edit this event", edit_event_path(@event) %> |
+  <% if @event.editable_by?(current_user) %>
+    <%= link_to "Edit this event", edit_event_path(@event) %> |
+  <% end %>
   <%= link_to "Back to events", events_path %>
 
-  <%= button_to "Destroy this event", @event, method: :delete %>
+  <% if @event.cancelable_by?(current_user) %>
+    <%= button_to "Cancel Event", cancel_event_path(@event), method: :patch,
+          data: { turbo_confirm: "Cancel this event? Guests will see it as canceled." } %>
+  <% end %>
 </div>

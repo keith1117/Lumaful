@@ -1,4 +1,6 @@
 class NotificationDelivery < ApplicationRecord
+  TWILIO_CALLBACK_PURPOSE = :twilio_status
+
   PROVIDER_STATUSES = {
     "accepted" => "submitted", "scheduled" => "submitted", "queued" => "submitted", "sending" => "submitted",
     "sent" => "sent", "delivered" => "delivered", "failed" => "failed", "undelivered" => "failed",
@@ -22,15 +24,17 @@ class NotificationDelivery < ApplicationRecord
   end
 
   def record_provider_status!(sid, reported_status)
-    new_status = PROVIDER_STATUSES[reported_status]
-    return unless new_status
+    return if sid.blank?
 
     with_lock do
-      next unless channel == "sms" && provider_id == sid
+      awaiting_sid = status == "unknown" && provider_id.nil?
+      next unless channel == "sms" && (provider_id == sid || awaiting_sid)
       next if %w[ delivered failed skipped ].include?(status)
-      next if status == new_status || (status == "sent" && new_status == "submitted")
 
-      update!(status: new_status)
+      new_status = PROVIDER_STATUSES.fetch(reported_status, status)
+      next if status == "sent" && new_status == "submitted"
+
+      update!(provider_id: sid, status: new_status) if awaiting_sid || status != new_status
     end
   end
 end
