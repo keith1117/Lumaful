@@ -34,8 +34,8 @@ module DashboardBddFixtures
   end
 end
 
-# Only Cucumber loads these adapters. They supply inputs to future Rails
-# controllers while sign-in, subscription, and notification data are developed.
+# Only Cucumber loads these adapters for scenarios that still need fixture
+# identity or subscription state.
 module DashboardBddIdentity
   def current_user
     fixture_id = request.headers["X-Dashboard-Bdd-Member"]
@@ -51,20 +51,6 @@ module DashboardBddMemberState
     return state[:premium] if state&.key?(:premium)
 
     defined?(super) ? super : false
-  end
-
-  def sms_notifications_enabled?
-    state = DashboardBddFixtures.member_states[id]
-    return state[:sms_enabled] if state&.key?(:sms_enabled)
-
-    defined?(super) ? super : false
-  end
-
-  def phone_number
-    state = DashboardBddFixtures.member_states[id]
-    return state[:phone_number] if state&.key?(:phone_number)
-
-    super if defined?(super)
   end
 end
 

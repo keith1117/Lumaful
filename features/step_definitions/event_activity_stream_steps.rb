@@ -70,13 +70,15 @@ end
 Given("{string} has these attendees and SMS preferences:") do |title, table|
   table.hashes.each_with_index do |row, i|
     member = dashboard_member(row.fetch("attendee"))
-    phone_number = { "valid" => format("+1212555%04d", 100 + i), "invalid" => "123", "missing" => nil }.fetch(row.fetch("phone"))
-    DashboardBddFixtures.member_states[member.id] = {
-      sms_enabled: row.fetch("SMS opt-in") == "yes",
-      phone_number: phone_number
-    }
+    valid_phone = format("+1212555%04d", 100 + i)
+    if row.fetch("SMS opt-in") == "yes"
+      member.update!(phone_number: valid_phone)
+      member.create_notification_preference!(channels: [ "sms" ], sms_consent: true)
+    end
+    # A member's contact information can change after consent was recorded.
+    member.update!(phone_number: { "valid" => valid_phone, "invalid" => "123", "missing" => nil }.fetch(row.fetch("phone")))
     rsvp = dashboard_rsvp(title, row.fetch("response"), user: member)
-    DashboardBddAdmissionState.set(rsvp, row.fetch("admission"))
+    rsvp.update!(admission_state: row.fetch("admission"))
   end
 end
 

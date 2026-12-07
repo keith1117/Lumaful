@@ -69,9 +69,9 @@ Feature: Event Activity Stream and Text Blasts
 
   Rule: Send an urgent text
 
-    @wip @as3 @happy
+    @as3 @happy
     Scenario: Only eligible attendees get a queued text
-      Given I sign in as a Free member
+      Given I sign in to view event activity
       And I host "Club Showcase"
       And "Club Showcase" has these attendees and SMS preferences:
         | attendee | response | admission  | SMS opt-in | phone   |
@@ -90,18 +90,18 @@ Feature: Event Activity Stream and Text Blasts
         | Alex |
         | Casey |
 
-    @wip @as3 @sad
+    @as3 @sad
     Scenario: An attendee cannot send a host text blast
-      Given I sign in as a Free member
+      Given I sign in to view event activity
       And another member hosts "Club Showcase"
       And I respond "Going" to "Club Showcase"
       When I visit the event details for "Club Showcase"
       Then I cannot send a text blast
       And no text blast deliveries are queued
 
-    @wip @as3 @edge
+    @as3 @edge
     Scenario: A host has RSVPs but none are eligible
-      Given I sign in as a Free member
+      Given I sign in to view event activity
       And I host "Club Showcase"
       And "Club Showcase" has these attendees and SMS preferences:
         | attendee | response | admission  | SMS opt-in | phone   |
