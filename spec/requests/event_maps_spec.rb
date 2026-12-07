@@ -115,4 +115,32 @@ RSpec.describe "Events map view", type: :request do
       end
     end
   end
+
+  # Event coordinates come from OpenStreetMap data (ODbL), which must be credited.
+  describe "OpenStreetMap attribution" do
+    let(:event) { create_mapped_event("Board Game Night", 40.7295, -73.9972) }
+
+    def osm_credit
+      response.parsed_body.at_css("a[href='https://www.openstreetmap.org/copyright']")
+    end
+
+    it "credits OpenStreetMap under the events map" do
+      event
+      get events_path(view: "map")
+
+      expect(osm_credit&.text).to eq("© OpenStreetMap contributors")
+    end
+
+    it "credits OpenStreetMap under the venue map" do
+      get event_path(event)
+
+      expect(osm_credit&.text).to eq("© OpenStreetMap contributors")
+    end
+
+    it "shows no credit when there is no map" do
+      get event_path(create(:event, location: nil))
+
+      expect(osm_credit).to be_nil
+    end
+  end
 end
