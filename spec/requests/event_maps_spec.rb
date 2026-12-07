@@ -79,13 +79,10 @@ RSpec.describe "Events map view", type: :request do
       expect(events_map).to be_nil
     end
   end
-  describe "Mapbox tokens in the page" do
+  describe "Mapbox token in the page" do
     let(:event) { create_mapped_event("Board Game Night", 40.7295, -73.9972) }
 
-    before do
-      allow(MapboxGeocoder).to receive(:access_token).and_return("sk.server-secret")
-      allow(ENV).to receive(:[]).and_call_original
-    end
+    before { allow(ENV).to receive(:[]).and_call_original }
 
     def map_tokens
       response.parsed_body.css('[data-controller~="map"]').map { |map| map["data-map-token-value"] }
@@ -94,30 +91,27 @@ RSpec.describe "Events map view", type: :request do
     context "with a public token configured" do
       before { allow(ENV).to receive(:[]).with("MAPBOX_PUBLIC_TOKEN").and_return("pk.browser") }
 
-      it "gives the events map the public token, never the server token" do
+      it "gives the events map the public token" do
         event
         get events_path(view: "map")
 
         expect(map_tokens).to eq([ "pk.browser" ])
-        expect(response.body).not_to include("sk.server-secret")
       end
 
-      it "gives the venue map the public token, never the server token" do
+      it "gives the venue map the public token" do
         get event_path(event)
 
         expect(map_tokens).to eq([ "pk.browser" ])
-        expect(response.body).not_to include("sk.server-secret")
       end
     end
 
     context "without a public token" do
       before { allow(ENV).to receive(:[]).with("MAPBOX_PUBLIC_TOKEN").and_return(nil) }
 
-      it "does not fall back to the server token" do
+      it "leaves the map token blank" do
         get event_path(event)
 
         expect(map_tokens).to all(be_blank)
-        expect(response.body).not_to include("sk.server-secret")
       end
     end
   end

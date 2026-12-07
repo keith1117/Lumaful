@@ -25,7 +25,7 @@ RSpec.describe "Event locations", type: :request do
 
   describe "GET /events/:id" do
     context "for an in-person event with coordinates" do
-      before { stub_mapbox_location(address, 40.7295, -73.9972) }
+      before { stub_geocoder_location(address, 40.7295, -73.9972) }
 
       it "shows the address with a map pinned at the venue" do
         get event_path(create(:event, location: address))
@@ -75,8 +75,8 @@ RSpec.describe "Event locations", type: :request do
   end
 
   describe "POST /events" do
-    it "tells the host where Mapbox placed the address" do
-      stub_mapbox_location(address, 40.7295, -73.9972)
+    it "tells the host where the geocoder placed the address" do
+      stub_geocoder_location(address, 40.7295, -73.9972)
 
       post events_path, params: { event: event_params }
       follow_redirect!
@@ -84,7 +84,7 @@ RSpec.describe "Event locations", type: :request do
       expect(page_text).to include("Mapped to #{address}. If that's not the right place, edit the address.")
     end
 
-    it "warns the host when Mapbox can't find the address, but still creates the event" do
+    it "warns the host when the geocoder can't find the address, but still creates the event" do
       expect {
         post events_path, params: { event: event_params(location: "123 Nowhere Lane, Atlantis") }
       }.to change(Event, :count).by(1)
@@ -94,8 +94,8 @@ RSpec.describe "Event locations", type: :request do
       expect(page_text).to include(not_found_warning)
     end
 
-    it "creates the event without a warning when Mapbox is unavailable" do
-      stub_mapbox_unavailable
+    it "creates the event without a warning when the geocoder is unavailable" do
+      stub_geocoder_unavailable
 
       expect { post events_path, params: { event: event_params } }.to change(Event, :count).by(1)
 
@@ -108,7 +108,7 @@ RSpec.describe "Event locations", type: :request do
       post events_path, params: { event: event_params(online: "1") }
 
       expect(Event.last).to be_online
-      expect(mapbox_geocode_request(address)).not_to have_been_made
+      expect(geocode_request(address)).not_to have_been_made
     end
   end
 
@@ -116,7 +116,7 @@ RSpec.describe "Event locations", type: :request do
     before { sign_in host }
 
     it "removes the pin without a warning when the host clears the address" do
-      stub_mapbox_location(address, 40.7295, -73.9972)
+      stub_geocoder_location(address, 40.7295, -73.9972)
       event = create(:event, user: host, location: address)
 
       patch event_path(event), params: { event: { location: "" } }
@@ -127,8 +127,8 @@ RSpec.describe "Event locations", type: :request do
     end
 
     it "moves the map when the address changes" do
-      stub_mapbox_location(address, 40.7295, -73.9972)
-      stub_mapbox_location("60 Washington Square S, New York, NY", 40.7290, -73.9985)
+      stub_geocoder_location(address, 40.7295, -73.9972)
+      stub_geocoder_location("60 Washington Square S, New York, NY", 40.7290, -73.9985)
       event = create(:event, user: host, location: address)
 
       patch event_path(event), params: { event: { location: "60 Washington Square S, New York, NY" } }
@@ -138,7 +138,7 @@ RSpec.describe "Event locations", type: :request do
     end
 
     it "does not repeat where the address was placed when the address is unchanged" do
-      stub_mapbox_location(address, 40.7295, -73.9972)
+      stub_geocoder_location(address, 40.7295, -73.9972)
       event = create(:event, user: host, location: address)
 
       patch event_path(event), params: { event: { title: "Renamed" } }

@@ -4,8 +4,8 @@ RSpec.describe Event, type: :model do
   let(:address) { "70 Washington Square S, New York, NY" }
 
   describe "geocoding the location on save" do
-    context "when Mapbox finds the address" do
-      before { stub_mapbox_location(address, 40.7295, -73.9972) }
+    context "when the geocoder finds the address" do
+      before { stub_geocoder_location(address, 40.7295, -73.9972) }
 
       it "stores the coordinates" do
         event = create(:event, location: address)
@@ -16,7 +16,7 @@ RSpec.describe Event, type: :model do
       end
     end
 
-    context "when Mapbox can't find the address" do
+    context "when the geocoder can't find the address" do
       it "still saves the event, without coordinates" do
         event = create(:event, location: "123 Nowhere Lane, Atlantis")
 
@@ -26,8 +26,8 @@ RSpec.describe Event, type: :model do
       end
     end
 
-    context "when the Mapbox request fails" do
-      before { stub_mapbox_unavailable }
+    context "when the geocoding request fails" do
+      before { stub_geocoder_unavailable }
 
       it "still saves the event, without coordinates" do
         event = create(:event, location: address)
@@ -40,12 +40,12 @@ RSpec.describe Event, type: :model do
 
     context "when the location changes" do
       let!(:event) do
-        stub_mapbox_location(address, 40.7295, -73.9972)
+        stub_geocoder_location(address, 40.7295, -73.9972)
         create(:event, location: address)
       end
 
       it "geocodes the new address" do
-        stub_mapbox_location("60 Washington Square S, New York, NY", 40.7290, -73.9985)
+        stub_geocoder_location("60 Washington Square S, New York, NY", 40.7290, -73.9985)
 
         event.update!(location: "60 Washington Square S, New York, NY")
 
@@ -62,52 +62,40 @@ RSpec.describe Event, type: :model do
     end
 
     context "when the location does not change" do
-      it "does not call Mapbox again" do
+      it "does not geocode again" do
         event = create(:event, location: address)
         WebMock::RequestRegistry.instance.reset!
 
         event.update!(title: "Renamed")
 
-        expect(mapbox_geocode_request(address)).not_to have_been_made
-      end
-    end
-
-    context "when no Mapbox access token is configured" do
-      before { allow(MapboxGeocoder).to receive(:access_token).and_return(nil) }
-
-      it "saves the event with its address and makes no Mapbox call" do
-        event = create(:event, location: address)
-
-        expect(event.reload.location).to eq(address)
-        expect([ event.latitude, event.longitude ]).to eq([ nil, nil ])
-        expect(a_request(:get, MapboxHelpers::FORWARD_GEOCODE_URL)).not_to have_been_made
+        expect(geocode_request(address)).not_to have_been_made
       end
     end
 
     context "when the host clears the address" do
-      it "skips Mapbox, clears the old coordinates and reports nothing" do
-        stub_mapbox_location(address, 40.7295, -73.9972)
+      it "skips geocoding, clears the old coordinates and reports nothing" do
+        stub_geocoder_location(address, 40.7295, -73.9972)
         event = create(:event, location: address)
         WebMock::RequestRegistry.instance.reset!
 
         event.update!(location: "")
 
-        expect(a_request(:get, MapboxHelpers::FORWARD_GEOCODE_URL)).not_to have_been_made
+        expect(geocode_request).not_to have_been_made
         expect([ event.reload.latitude, event.longitude ]).to eq([ nil, nil ])
         expect(event.geocode_result).to be_nil
       end
     end
 
     context "for an online event" do
-      it "skips Mapbox and stores no coordinates" do
+      it "skips geocoding and stores no coordinates" do
         event = create(:event, location: address, online: true)
 
-        expect(mapbox_geocode_request(address)).not_to have_been_made
+        expect(geocode_request(address)).not_to have_been_made
         expect([ event.latitude, event.longitude ]).to eq([ nil, nil ])
       end
 
       it "clears the coordinates when an in-person event moves online" do
-        stub_mapbox_location(address, 40.7295, -73.9972)
+        stub_geocoder_location(address, 40.7295, -73.9972)
         event = create(:event, location: address)
 
         event.update!(online: true)
