@@ -23,7 +23,7 @@ class Event < ApplicationRecord
   # Events that get a pin on the events map.
   scope :mappable, -> { published.in_person.with_coordinates.not_ended }
 
-  before_save :geocode_location, if: -> { will_save_change_to_location? || will_save_change_to_online? }
+  before_save :geocode_location
 
   def self.visible_to(member)
     public_events = where(visibility: PUBLIC_VISIBILITY)
@@ -53,7 +53,10 @@ class Event < ApplicationRecord
   private
 
   def geocode_location
-    if online?
+    @geocoding = nil
+    return unless will_save_change_to_location? || will_save_change_to_online?
+
+    if online? || location.blank?
       self.latitude = self.longitude = nil
       return
     end
