@@ -67,10 +67,9 @@ Feature: User Dashboard
 
   Rule: Manage my RSVP from the dashboard
 
-    # These scenarios require the shared authenticated RSVP form and update action.
-    @wip @ud3 @happy
+    @ud3 @happy
     Scenario: Changing a response updates the dashboard
-      Given I sign in as a Free member
+      Given I sign in to view my dashboard
       And another member hosts "Design Meetup"
       And I respond "Going" to "Design Meetup"
       When I open my dashboard
@@ -79,9 +78,9 @@ Feature: User Dashboard
       And I open my dashboard
       Then Attending shows "Design Meetup" as "Maybe"
 
-    @wip @ud3 @sad
+    @ud3 @sad
     Scenario: Changing a response cannot overwrite another attendee's RSVP
-      Given I sign in as a Free member
+      Given I sign in to view my dashboard
       And another member hosts "Design Meetup"
       And a different attendee responds "Going" to "Design Meetup"
       And I respond "Going" to "Design Meetup"
@@ -92,9 +91,9 @@ Feature: User Dashboard
       Then Attending shows "Design Meetup" as "Maybe"
       And the other attendee's response is unchanged
 
-    @wip @ud3 @edge
+    @ud3 @edge
     Scenario: Declining the last RSVP leaves Attending empty
-      Given I sign in as a Free member
+      Given I sign in to view my dashboard
       And another member hosts "Design Meetup"
       And I respond "Going" to "Design Meetup"
       When I open my dashboard

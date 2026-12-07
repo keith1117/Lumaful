@@ -72,6 +72,27 @@ RSpec.describe "User dashboard", type: :request do
       [ "Change RSVP", event_path(mixer, anchor: "rsvp_event_#{mixer.id}") ],
       [ "Change RSVP", event_path(meetup, anchor: "rsvp_event_#{meetup.id}") ]
     ])
+
+    get event_path(meetup)
+
+    expect(response).to have_http_status(:ok)
+    panel = Nokogiri::HTML(response.body).at_css("#rsvp_event_#{meetup.id}")
+    expect(panel).to be_present
+    expect(panel.text).to include("Your RSVP: Maybe")
+    expect(panel.css("button").map(&:text)).to eq([ "Going", "Maybe", "Can't Go" ])
+    expect(panel.at_css('button[aria-pressed="true"]').text).to eq("Maybe")
+  end
+
+  it "keeps a canceled event in Attending without a Change RSVP link" do
+    event = create_event("Campus Mixer", owner: other_host)
+    event.update!(status: :canceled)
+    member.event_rsvps.create!(event: event, status: 0)
+
+    open_dashboard
+
+    attending = dashboard_section("attending")
+    expect(attending.text).to include(event.title)
+    expect(attending.css("a").map(&:text)).not_to include("Change RSVP")
   end
 
   def create_event(title, owner:, starts_at: 10.days.from_now, visibility: 0)
