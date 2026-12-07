@@ -1,11 +1,11 @@
-@wip @dashboard_bdd @allow-rescue @activity_stream
+@dashboard_bdd @allow-rescue @activity_stream
 Feature: Event Activity Stream and Text Blasts
 
   Rule: Read updates for an event
 
     @as1 @happy
     Scenario: Recent activity comes first
-      Given I sign in as a Free member
+      Given I sign in to view event activity
       And another member hosts "Club Showcase"
       And I respond "Going" to "Club Showcase"
       And "Club Showcase" has these recorded entries:
@@ -24,7 +24,7 @@ Feature: Event Activity Stream and Text Blasts
     Scenario: A guest cannot read private activity
       Given a private event "Club Showcase" has a post "Members only update"
       When I visit the event details for "Club Showcase"
-      Then the request is denied
+      Then the activity stream sends me to sign in
       And I do not see "Members only update"
 
     @as1 @edge
@@ -40,7 +40,7 @@ Feature: Event Activity Stream and Text Blasts
 
   Rule: Post a comment
 
-    @as2 @happy
+    @wip @as2 @happy
     Scenario: An attendee posts a question
       Given I sign in as a Free member
       And another member hosts "Club Showcase"
@@ -50,14 +50,14 @@ Feature: Event Activity Stream and Text Blasts
       And I visit the event details for "Club Showcase"
       Then the stream shows my comment "Can I bring a guest?"
 
-    @as2 @sad
+    @wip @as2 @sad
     Scenario: A guest must sign in to post
       Given another member hosts "Club Showcase"
       When I visit the event details for "Club Showcase"
       Then the stream says "Sign in to comment."
       And I cannot post a comment
 
-    @as2 @edge
+    @wip @as2 @edge
     Scenario: A whitespace-only comment is rejected
       Given I sign in as a Free member
       And another member hosts "Club Showcase"
@@ -69,7 +69,7 @@ Feature: Event Activity Stream and Text Blasts
 
   Rule: Send an urgent text
 
-    @as3 @happy
+    @wip @as3 @happy
     Scenario: Only eligible attendees get a queued text
       Given I sign in as a Free member
       And I host "Club Showcase"
@@ -90,7 +90,7 @@ Feature: Event Activity Stream and Text Blasts
         | Alex |
         | Casey |
 
-    @as3 @sad
+    @wip @as3 @sad
     Scenario: An attendee cannot send a host text blast
       Given I sign in as a Free member
       And another member hosts "Club Showcase"
@@ -99,7 +99,7 @@ Feature: Event Activity Stream and Text Blasts
       Then I cannot send a text blast
       And no text blast deliveries are queued
 
-    @as3 @edge
+    @wip @as3 @edge
     Scenario: A host has RSVPs but none are eligible
       Given I sign in as a Free member
       And I host "Club Showcase"

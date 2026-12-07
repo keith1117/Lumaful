@@ -1,3 +1,14 @@
+Given("I sign in to view event activity") do
+  @dashboard_user = bdd_account("Activity Member")
+  visit new_user_session_path
+  bdd_submit_sign_in(@dashboard_user)
+end
+
+Then("the activity stream sends me to sign in") do
+  page.assert_current_path(new_user_session_path)
+  page.assert_no_selector("#event-activity-stream")
+end
+
 Given("{string} has these recorded entries:") do |title, table|
   event = Event.find_by!(title: title)
   table.hashes.each do |row|
