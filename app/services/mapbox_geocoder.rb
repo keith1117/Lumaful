@@ -2,7 +2,8 @@ require "net/http"
 
 # Turns an address into coordinates with the Mapbox Geocoding v6 forward API.
 # Never raises for network or API problems: callers get a Result whose status
-# is :found, :not_found or :error, so an event can always be saved.
+# is :found, :not_found or :error, so an event can always be saved. Without an
+# access token (MAPBOX_ACCESS_TOKEN) it reports :error and makes no request.
 class MapboxGeocoder
   ENDPOINT = "https://api.mapbox.com/search/geocode/v6/forward".freeze
   TIMEOUT_SECONDS = 3
@@ -24,7 +25,7 @@ class MapboxGeocoder
 
   def geocode(address)
     return result(:not_found) if address.blank?
-    return result(:error) if @access_token.blank?
+    return result(:error) unless configured?
 
     response = request(address)
     return result(:error) unless response.is_a?(Net::HTTPSuccess)
@@ -37,6 +38,10 @@ class MapboxGeocoder
     result(:found, latitude, longitude, place_name)
   rescue *NETWORK_ERRORS, JSON::ParserError
     result(:error)
+  end
+
+  def configured?
+    @access_token.present?
   end
 
   private
