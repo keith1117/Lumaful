@@ -7,6 +7,20 @@ class BuddyRequest < ApplicationRecord
 
   # A request between two people for an event, no matter who sent it.
   scope :between, ->(user, other) { where(sender: user, receiver: other).or(where(sender: other, receiver: user)) }
+  # Requests I sent or received.
+  scope :involving, ->(user) { where(sender: user).or(where(receiver: user)) }
+
+  # My request status with each person at an event, like { priya.id => "pending" },
+  # so the buddies page knows when to hide the "Send buddy request" button.
+  def self.statuses_for(user, event)
+    where(event: event).involving(user).to_h do |request|
+      [ request.other_person_id(user), request.status ]
+    end
+  end
+
+  def other_person_id(user)
+    sender_id == user.id ? receiver_id : sender_id
+  end
 
   validate :not_sent_to_yourself
   validate :no_request_between_us_yet, on: :create

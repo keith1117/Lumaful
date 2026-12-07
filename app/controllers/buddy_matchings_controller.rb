@@ -1,6 +1,5 @@
 class BuddyMatchingsController < ApplicationController
-  before_action :authenticate_user!
-  before_action :set_event
+  include VisibleEvent
 
   # POST /events/:event_id/buddy_matching
   def create
@@ -18,10 +17,4 @@ class BuddyMatchingsController < ApplicationController
     current_user.event_rsvps.find_by(event: @event)&.update(open_to_buddies: false)
     redirect_to @event, notice: "You left buddy matching."
   end
-
-  private
-    def set_event
-      @event = Event.find(params.expect(:event_id))
-      deny_event_access unless Event.visible_to(current_user).exists?(@event.id)
-    end
 end
