@@ -81,9 +81,8 @@ class NotificationDeliveryJob < ApplicationJob
     client = TwilioMessaging.client
     return delivery.update!(status: "failed", retryable: true) unless client
 
-    message = TwilioMessaging.submit(client, to: number, body: delivery.notification.body)
-    status = NotificationDelivery::PROVIDER_STATUSES.fetch(message.status, "unknown")
-    delivery.update!(provider_id: message.sid, status: status)
+    message = TwilioMessaging.submit(client, to: number, delivery: delivery)
+    delivery.record_provider_status!(message.sid, message.status)
   end
 
   def check_sms_result(delivery)
