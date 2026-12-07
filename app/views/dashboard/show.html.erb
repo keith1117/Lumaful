@@ -28,7 +28,9 @@
         <li data-event-id="<%= rsvp.event_id %>">
           <%= rsvp.event.title %>
           <span><%= @dashboard.response_label(rsvp) %></span>
-          <%= link_to "Change RSVP", event_path(rsvp.event, anchor: dom_id(rsvp.event, :rsvp)) %>
+          <% if rsvp.event.accepts_rsvps? && rsvp.event.user_id != rsvp.user_id %>
+            <%= link_to "Change RSVP", event_path(rsvp.event, anchor: dom_id(rsvp.event, :rsvp)) %>
+          <% end %>
         </li>
       <% end %>
     </ul>

@@ -9,7 +9,7 @@
 <%= link_to "Saved Events", saved_events_path if current_user %>
 
 <% if current_user && @event.user_id != current_user.id && @event.accepts_rsvps? %>
-  <%= button_to "Going", event_attendance_path(@event), method: :put, params: { status: 0 } %>
+  <%= render "event_rsvps/rsvp_panel", event: @event, response: current_user.event_rsvps.find_by(event: @event) %>
 <% end %>
 <% if current_user&.id == @event.user_id && @event.published? %>
   <%= button_to "Cancel event", event_path(@event), method: :patch, params: { event: { status: "canceled" } } %>

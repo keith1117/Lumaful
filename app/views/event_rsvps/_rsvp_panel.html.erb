@@ -1,0 +1,14 @@
+<% responses = { 0 => "Going", 1 => "Maybe", 2 => "Can't Go" } %>
+<% current_status = response&.status %>
+
+<section id="<%= dom_id(event, :rsvp) %>" aria-label="RSVP">
+  <h2>RSVP</h2>
+  <% if responses.key?(current_status) %>
+    <p>Your RSVP: <%= responses.fetch(current_status) %></p>
+  <% end %>
+
+  <% responses.each do |status, label| %>
+    <%= button_to label, event_attendance_path(event), method: :put, params: { status: status },
+      aria: { pressed: current_status == status } %>
+  <% end %>
+</section>
