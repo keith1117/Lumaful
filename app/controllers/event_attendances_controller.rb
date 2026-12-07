@@ -13,7 +13,7 @@ class EventAttendancesController < ApplicationController
     return head :unprocessable_content unless rsvp
 
     respond_to do |format|
-      format.html { redirect_to @event, notice: "Your RSVP was saved.", status: :see_other }
+      format.html { redirect_to @event, notice: rsvp.status == EventRsvp::GOING ? "You're going!" : "Your RSVP was saved.", status: :see_other }
       format.json { render json: rsvp, only: %i[ id status admission_state ] }
     end
   end

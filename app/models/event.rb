@@ -59,6 +59,14 @@ class Event < ApplicationRecord
     hosted_by?(member) && !canceled? && !ended?
   end
 
+  def rsvp_for(member)
+    event_rsvps.find_by(user: member) if member
+  end
+
+  def rsvp_counts
+    { going: event_rsvps.going.count, maybe: event_rsvps.maybe.count }
+  end
+
   def cancelable_by?(member)
     hosted_by?(member) && !canceled?
   end

@@ -10,8 +10,17 @@
 <%= button_to "Save event", event_saved_event_path(@event) %>
 <%= link_to "Saved Events", saved_events_path if current_user %>
 
-<% if current_user && @event.user_id != current_user.id && @event.accepts_rsvps? %>
-  <%= button_to "Going", event_attendance_path(@event), method: :put, params: { status: 0 } %>
+<% counts = @event.rsvp_counts %>
+<p><%= counts[:going] %> Going · <%= counts[:maybe] %> Maybe</p>
+
+<% your_rsvp = @event.rsvp_for(current_user) %>
+<%= tag.p("Your RSVP: #{your_rsvp.label}") if your_rsvp %>
+
+<% if current_user && !@event.hosted_by?(current_user) && @event.accepts_rsvps? %>
+  <% EventRsvp::LABELS.each do |status, label| %>
+    <%= button_to label, event_attendance_path(@event), method: :put, params: { status: status },
+          aria: { pressed: your_rsvp&.status == status } %>
+  <% end %>
 <% end %>
 
 <% if @going_attendees %>
