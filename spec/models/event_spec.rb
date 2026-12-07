@@ -72,6 +72,18 @@ RSpec.describe Event, type: :model do
       end
     end
 
+    context "when no Mapbox access token is configured" do
+      before { allow(MapboxGeocoder).to receive(:access_token).and_return(nil) }
+
+      it "saves the event with its address and makes no Mapbox call" do
+        event = create(:event, location: address)
+
+        expect(event.reload.location).to eq(address)
+        expect([ event.latitude, event.longitude ]).to eq([ nil, nil ])
+        expect(a_request(:get, MapboxHelpers::FORWARD_GEOCODE_URL)).not_to have_been_made
+      end
+    end
+
     context "when the host clears the address" do
       it "skips Mapbox, clears the old coordinates and reports nothing" do
         stub_mapbox_location(address, 40.7295, -73.9972)

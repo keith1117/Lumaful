@@ -4,6 +4,9 @@ require "webmock/cucumber"
 # doesn't use the network, and localhost stays allowed for browser drivers.
 WebMock.disable_net_connect!(allow_localhost: true)
 
+# Scenarios use a fake access token so the geocoder makes its (stubbed) request.
+ENV["MAPBOX_ACCESS_TOKEN"] = "test-token"
+
 # Stubs the Mapbox Geocoding v6 forward endpoint used by MapboxGeocoder.
 module MapboxStubs
   FORWARD_GEOCODE_URL = %r{\Ahttps://api\.mapbox\.com/search/geocode/v6/forward}

@@ -43,5 +43,9 @@ RSpec.configure do |config|
 
   # Saving an Event geocodes its address, so every spec starts with Mapbox
   # finding nothing. Specs stub specific addresses on top of this default.
-  config.before { stub_mapbox_not_found }
+  # Specs use a fake access token so the geocoder makes its (stubbed) request.
+  config.before do
+    allow(MapboxGeocoder).to receive(:access_token).and_return("test-token")
+    stub_mapbox_not_found
+  end
 end

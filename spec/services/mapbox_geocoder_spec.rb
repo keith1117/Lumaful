@@ -61,6 +61,15 @@ RSpec.describe MapboxGeocoder do
       end
     end
 
+    context "when no access token is configured" do
+      subject(:geocoder) { described_class.new(access_token: nil) }
+
+      it "returns an error result without calling Mapbox" do
+        expect(geocoder.geocode(address).status).to eq(:error)
+        expect(a_request(:get, MapboxHelpers::FORWARD_GEOCODE_URL)).not_to have_been_made
+      end
+    end
+
     context "when the address is blank" do
       it "returns not_found without calling Mapbox" do
         expect(geocoder.geocode("  ").status).to eq(:not_found)
