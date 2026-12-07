@@ -24,6 +24,7 @@ class MapboxGeocoder
 
   def geocode(address)
     return result(:not_found) if address.blank?
+    return result(:error) if @access_token.blank?
 
     response = request(address)
     return result(:error) unless response.is_a?(Net::HTTPSuccess)
