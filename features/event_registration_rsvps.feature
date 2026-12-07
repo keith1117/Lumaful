@@ -75,7 +75,7 @@ Feature: Event registration and RSVPs
   # Story 3: See who else is going
   # ---------------------------------------------------------------------------
 
-  @wip @happy
+  @happy
   Scenario: Signed-in users see who is going
     Given "alice@example.com" has RSVPed "Going" to "Board Game Night"
     And "bob@example.com" has RSVPed "Going" to "Board Game Night"
@@ -89,7 +89,7 @@ Feature: Event registration and RSVPs
     And I should not see "Carol"
     And I should not see "Dave"
 
-  @wip @sad
+  @sad
   Scenario: Visitors see counts without attendee names
     Given "alice@example.com" has RSVPed "Going" to "Board Game Night"
     And "bob@example.com" has RSVPed "Going" to "Board Game Night"
@@ -101,7 +101,7 @@ Feature: Event registration and RSVPs
     And I should not see "Carol"
     And I should see "Sign in to see who's going"
 
-  @wip @edge
+  @edge
   Scenario: The guest list shows the empty state when nobody is Going
     Given "carol@example.com" has RSVPed "Maybe" to "Board Game Night"
     And I am signed in as "alex@example.com"
