@@ -81,6 +81,33 @@ RSpec.describe "RSVPing to events", type: :request do
     end
   end
 
+  context "as a visitor" do
+    it "sees the RSVP buttons" do
+      get event_path(event)
+
+      expect(rsvp_buttons.map(&:text)).to eq([ "Going", "Maybe", "Can't Go" ])
+    end
+
+    it "is asked to sign in, and no RSVP is recorded" do
+      put event_attendance_path(event), params: { status: "going" }
+
+      expect(response).to redirect_to(new_user_session_path)
+      expect(event.event_rsvps).to be_empty
+      follow_redirect!
+      expect(page_text).to include("You need to sign in to RSVP.")
+    end
+
+    it "returns to the event after signing in" do
+      password = "CampusExample123!"
+      visitor = create(:user, password: password)
+
+      put event_attendance_path(event), params: { status: "going" }
+      post user_session_path, params: { user: { email: visitor.email, password: password } }
+
+      expect(response).to redirect_to(event_path(event))
+    end
+  end
+
   context "as the host" do
     before { sign_in host }
 

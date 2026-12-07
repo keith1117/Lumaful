@@ -37,7 +37,7 @@ Feature: Event registration and RSVPs
     Then I should see "Your RSVP: Maybe"
     And I should have 1 RSVP for "Board Game Night"
 
-  @wip @sad @edge
+  @sad @edge
   Scenario: A visitor must sign in before RSVPing
     When I go to the event page for "Board Game Night"
     And I press "Going"
