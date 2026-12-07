@@ -9,6 +9,8 @@ class EventRsvp < ApplicationRecord
   belongs_to :event
   belongs_to :user
 
+  validates :user_id, uniqueness: { scope: :event_id }
+
   scope :going, -> { where(status: GOING) }
   scope :maybe, -> { where(status: MAYBE) }
   scope :confirmed, -> { going.where(admission_state: "confirmed") }
