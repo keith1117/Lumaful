@@ -4,6 +4,7 @@
 
 <h1>Events</h1>
 <%= link_to "School settings", new_school_verification_path if current_user %>
+<%= link_to "Notifications", notifications_path if current_user %>
 
 <% if @map_events %>
   <p><%= link_to "List View", events_path %></p>

@@ -1,6 +1,8 @@
 require "test_helper"
 
 class EventsControllerTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
+
   setup do
     @event = events(:one)
   end
@@ -34,6 +36,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should update event" do
+    sign_in @event.user
     patch event_url(@event), params: { event: { location: @event.location, starts_at: @event.starts_at, title: @event.title, user_id: @event.user_id, visibility: @event.visibility } }
     assert_redirected_to event_url(@event)
   end

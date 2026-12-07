@@ -19,6 +19,11 @@ module Lumaful
     config.x.school_verification.request_limit = 3
     config.x.school_verification.request_window = 1.hour
 
+    config.x.twilio.account_sid = ENV["TWILIO_ACCOUNT_SID"]
+    config.x.twilio.auth_token = ENV["TWILIO_AUTH_TOKEN"]
+    config.x.twilio.from_number = ENV["TWILIO_FROM_NUMBER"]
+    config.x.twilio.status_callback_url = ENV["TWILIO_STATUS_CALLBACK_URL"]
+
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.

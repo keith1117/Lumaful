@@ -113,9 +113,11 @@ RSpec.describe "Event locations", type: :request do
   end
 
   describe "PATCH /events/:id" do
+    before { sign_in host }
+
     it "removes the pin without a warning when the host clears the address" do
       stub_mapbox_location(address, 40.7295, -73.9972)
-      event = create(:event, location: address)
+      event = create(:event, user: host, location: address)
 
       patch event_path(event), params: { event: { location: "" } }
       follow_redirect!
@@ -127,7 +129,7 @@ RSpec.describe "Event locations", type: :request do
     it "moves the map when the address changes" do
       stub_mapbox_location(address, 40.7295, -73.9972)
       stub_mapbox_location("60 Washington Square S, New York, NY", 40.7290, -73.9985)
-      event = create(:event, location: address)
+      event = create(:event, user: host, location: address)
 
       patch event_path(event), params: { event: { location: "60 Washington Square S, New York, NY" } }
 
@@ -137,7 +139,7 @@ RSpec.describe "Event locations", type: :request do
 
     it "does not repeat where the address was placed when the address is unchanged" do
       stub_mapbox_location(address, 40.7295, -73.9972)
-      event = create(:event, location: address)
+      event = create(:event, user: host, location: address)
 
       patch event_path(event), params: { event: { title: "Renamed" } }
       follow_redirect!
@@ -146,7 +148,7 @@ RSpec.describe "Event locations", type: :request do
     end
 
     it "warns the host when the new address can't be found" do
-      event = create(:event)
+      event = create(:event, user: host)
 
       patch event_path(event), params: { event: { location: "123 Nowhere Lane, Atlantis" } }
       follow_redirect!

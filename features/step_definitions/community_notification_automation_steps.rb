@@ -341,7 +341,7 @@ end
 
 Then("I should get a location update for {string} by email") do |title|
   expect_received(title, CommunityNotifications::UPDATE, "email")
-  expect(@shown_notification.body).to include(@notice_event.location)
+  expect(@shown_notification.body).to include(@shown_notification.event.location)
 end
 
 Then("I should get a registration confirmation for {string} by email") do |title|
