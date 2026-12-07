@@ -4,7 +4,11 @@ class EventAttendancesController < ApplicationController
   before_action :authenticate_user!, except: :update
 
   def update
-    return deny_event_access unless Event.visible_to(current_user).exists?(@event.id)
+    unless Event.visible_to(current_user).exists?(@event.id)
+      return deny_access(t("rsvps.verify_school")) if @event.visibility_school_only?
+
+      return deny_event_access
+    end
     return deny_access("Hosts cannot RSVP to their own event.") if @event.user_id == current_user.id
 
     status = EventRsvp.response_status(params.permit(:status)[:status])
