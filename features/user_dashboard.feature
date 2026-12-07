@@ -12,6 +12,16 @@ Feature: User Dashboard
       When I choose "Edit Event" for "Campus Mixer" under "Hosting"
       Then I am editing "Campus Mixer"
 
+    @ud1 @edge
+    Scenario: Hosting keeps ended and canceled events without edit links
+      Given I am signed in as "dashboard@example.test"
+      And I have created an event "Alumni Panel" that ended 2 days ago
+      And I have created a public event "Club Night"
+      And the event "Club Night" has been canceled
+      When I open my dashboard
+      Then Hosting lists "Alumni Panel" without an Edit Event link
+      And Hosting lists "Club Night" without an Edit Event link
+
     @ud1 @sad
     Scenario: A guest visits the dashboard
       When I open my dashboard

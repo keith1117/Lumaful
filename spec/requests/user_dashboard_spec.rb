@@ -25,6 +25,23 @@ RSpec.describe "User dashboard", type: :request do
     expect(edit_links).to eq([ [ "Edit Event", edit_event_path(hosted_event) ] ])
   end
 
+  it "keeps ended and canceled events in Hosting without edit links" do
+    ended_event = create_event("Alumni Panel", owner: member)
+    ended_event.update_columns(starts_at: 2.days.ago, ends_at: 1.day.ago)
+    canceled_event = create_event("Club Night", owner: member)
+    canceled_event.cancel!
+
+    open_dashboard
+
+    hosting = dashboard_section("hosting")
+    [ ended_event, canceled_event ].each do |event|
+      row = hosting.at_css("[data-event-id='#{event.id}']")
+      expect(row).to be_present
+      expect(row.text).to include(event.title)
+      expect(row.at_css("a[href='#{edit_event_path(event)}']")).to be_nil
+    end
+  end
+
   it "lists only the member's visible upcoming Going and Maybe events in start-time order" do
     later = create_event("Design Meetup", owner: other_host, starts_at: 12.days.from_now)
     sooner = create_event("Running Club", owner: other_host)

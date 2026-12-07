@@ -41,6 +41,14 @@ Then("Hosting lists {string}") do |title|
   within("#hosting-events") { page.assert_text(title) }
 end
 
+Then("Hosting lists {string} without an Edit Event link") do |title|
+  event = Event.find_by!(title: title)
+  within("#hosting-events [data-event-id='#{event.id}']") do
+    page.assert_text(title)
+    page.assert_no_selector(:link, "Edit Event", exact: true)
+  end
+end
+
 Then("{string} says {string}") do |section, message|
   within("##{section.downcase}-events") { page.assert_text(message) }
 end
