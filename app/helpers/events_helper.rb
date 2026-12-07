@@ -32,6 +32,12 @@ module EventsHelper
     "https://www.google.com/maps/dir/?#{{ api: 1, destination: destination }.to_query}"
   end
 
+  # The browser's Mapbox GL token: a public pk. token (MAPBOX_PUBLIC_TOKEN),
+  # separate from the server's geocoding token so that one never reaches the page.
+  def mapbox_public_token
+    ENV["MAPBOX_PUBLIC_TOKEN"].presence || Rails.application.credentials.dig(:mapbox, :public_token)
+  end
+
   # Pin data for the events map's Stimulus controller.
   def event_map_pins(events)
     events.map do |event|
