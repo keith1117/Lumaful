@@ -3,6 +3,28 @@ require "rails_helper"
 RSpec.describe EventRsvp, "responses", type: :model do
   let(:event) { create(:event) }
 
+  describe "one RSVP per member per event" do
+    subject { EventRsvp.new(event: event, user: create(:user), status: EventRsvp::GOING) }
+
+    it { is_expected.to validate_uniqueness_of(:user_id).scoped_to(:event_id) }
+    it { is_expected.to have_db_index(%i[ event_id user_id ]).unique }
+
+    it "refuses a second RSVP even if the validation is skipped" do
+      member = create(:user)
+      EventRsvp.create!(event: event, user: member, status: EventRsvp::GOING)
+      duplicate = EventRsvp.new(event: event, user: member, status: EventRsvp::MAYBE)
+
+      expect { duplicate.save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
+    end
+
+    it "lets the same member RSVP to different events" do
+      member = create(:user)
+      EventRsvp.create!(event: event, user: member, status: EventRsvp::GOING)
+
+      expect(EventRsvp.new(event: create(:event), user: member, status: EventRsvp::GOING)).to be_valid
+    end
+  end
+
   describe "#label" do
     it "names each response the way the RSVP buttons do" do
       labels = [ EventRsvp::GOING, EventRsvp::MAYBE, EventRsvp::NOT_GOING ].map do |status|
