@@ -31,16 +31,14 @@ class EventAttendancesController < ApplicationController
 
   private
 
+  # A spot that isn't confirmed matters more than whether the RSVP is new.
   def rsvp_notice(rsvp, already_responded)
-    case rsvp.admission_state
-    when "waitlisted" then t("rsvps.waitlisted")
-    when "pending" then t("rsvps.pending")
-    else
-      if already_responded then t("rsvps.updated")
-      elsif rsvp.status == EventRsvp::GOING then t("rsvps.going")
-      else t("rsvps.saved")
-      end
+    outcome = if rsvp.admission_state.in?(%w[ waitlisted pending ]) then rsvp.admission_state
+    elsif already_responded then "updated"
+    elsif rsvp.status == EventRsvp::GOING then "going"
+    else "saved"
     end
+    t("rsvps.#{outcome}")
   end
 
   def set_event
