@@ -47,6 +47,8 @@ en:
     sign_in_required: "You need to sign in to RSVP."
     closed: "RSVPs are closed for this event."
     event_canceled: "This event was canceled."
+    sign_in_to_see_guests: "Sign in to see who's going"
+    no_guests: "No one has RSVPed yet. Be the first!"
   activerecord:
     errors:
       models:
