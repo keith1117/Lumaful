@@ -72,6 +72,20 @@ RSpec.describe Event, type: :model do
       end
     end
 
+    context "when the host clears the address" do
+      it "skips Mapbox, clears the old coordinates and reports nothing" do
+        stub_mapbox_location(address, 40.7295, -73.9972)
+        event = create(:event, location: address)
+        WebMock::RequestRegistry.instance.reset!
+
+        event.update!(location: "")
+
+        expect(a_request(:get, MapboxHelpers::FORWARD_GEOCODE_URL)).not_to have_been_made
+        expect([ event.reload.latitude, event.longitude ]).to eq([ nil, nil ])
+        expect(event.geocode_result).to be_nil
+      end
+    end
+
     context "for an online event" do
       it "skips Mapbox and stores no coordinates" do
         event = create(:event, location: address, online: true)

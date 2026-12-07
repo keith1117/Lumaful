@@ -113,6 +113,17 @@ RSpec.describe "Event locations", type: :request do
   end
 
   describe "PATCH /events/:id" do
+    it "removes the pin without a warning when the host clears the address" do
+      stub_mapbox_location(address, 40.7295, -73.9972)
+      event = create(:event, location: address)
+
+      patch event_path(event), params: { event: { location: "" } }
+      follow_redirect!
+
+      expect(event.reload.latitude).to be_nil
+      expect(page_text).not_to include(not_found_warning)
+    end
+
     it "moves the map when the address changes" do
       stub_mapbox_location(address, 40.7295, -73.9972)
       stub_mapbox_location("60 Washington Square S, New York, NY", 40.7290, -73.9985)
