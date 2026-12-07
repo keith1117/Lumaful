@@ -1,4 +1,4 @@
-@wip @discovery @attendee_matching
+@discovery @attendee_matching
 Feature: Attendee Matching / Buddy Check
   As a student going to an event
   I want to find other attendees who share my interests
