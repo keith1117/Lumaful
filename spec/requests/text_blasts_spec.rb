@@ -49,7 +49,8 @@ RSpec.describe "Event text blasts", type: :request do
     end.not_to have_enqueued_job
 
     follow_redirect!
-    expect(response.body).to include("Text message can't be blank.")
+    alert = Nokogiri::HTML(response.body).at_css('[role="alert"]')
+    expect(alert.text).to eq("Text message can't be blank.")
   end
 
   def log_in(user)

@@ -26,6 +26,7 @@
 <% end %>
 
 <%= render "activity_stream", event: @event, activities: @event.activity_entries.to_a %>
+<%= render "text_blast_form", event: @event if current_user&.id == @event.user_id %>
 
 <div>
   <%= link_to "Edit this event", edit_event_path(@event) %> |

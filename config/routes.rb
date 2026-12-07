@@ -32,6 +32,7 @@ Rails.application.routes.draw do
     resources :event_posts, only: :create
     resource :saved_event, only: :create
     resource :attendance, only: :update, controller: "event_attendances"
+    resource :text_blast, only: :create
   end
   resources :saved_events, only: %i[ index destroy ]
   get "me/communities", to: "communities#joined", as: :my_communities
