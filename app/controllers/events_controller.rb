@@ -7,6 +7,14 @@ class EventsController < ApplicationController
   # GET /events or /events.json
   def index
     @events = Event.visible_to(current_user)
+    # The search filters are only for the events page, the JSON API stays the same.
+    return unless request.format.html?
+
+    @events = @events.upcoming
+      .search(params[:q])
+      .in_category(params[:category])
+      .near(params[:location])
+      .order(:starts_at)
   end
 
   # GET /events/1 or /events/1.json
@@ -78,8 +86,16 @@ class EventsController < ApplicationController
       @event = Event.find(params.expect(:id))
     end
 
+    # Visitors on the website get sent to sign in, since the event might be
+    # visible once they do. JSON requests keep the normal 401/403.
     def require_event_visibility
-      deny_event_access unless Event.visible_to(current_user).exists?(@event.id)
+      return if Event.visible_to(current_user).exists?(@event.id)
+
+      if current_user.nil? && request.format.html?
+        redirect_to new_user_session_path, alert: "Sign in to view this event."
+      else
+        deny_event_access
+      end
     end
 
     def require_restricted_event_owner

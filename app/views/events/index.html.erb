@@ -6,13 +6,34 @@
 <%= link_to "School settings", new_school_verification_path if current_user %>
 <%= link_to "Notifications", notifications_path if current_user %>
 
-<div id="events">
-  <% @events.each do |event| %>
-    <%= render event %>
-    <p>
-      <%= link_to "Show this event", event %>
-    </p>
+<%= form_with url: events_path, method: :get do |form| %>
+  <%= form.label :q, "Search events" %>
+  <%= form.search_field :q, value: params[:q] %>
+
+  <%= form.label :category %>
+  <%= form.select :category, Event::CATEGORIES, include_blank: "All categories", selected: params[:category] %>
+
+  <%= form.label :location %>
+  <%= form.text_field :location, value: params[:location] %>
+
+  <%= form.submit "Search", name: nil %>
+  <%= link_to "Clear filters", events_path %>
+<% end %>
+
+<div id="discovery-results">
+  <% if @events.empty? %>
+    <p>No events match your search.</p>
   <% end %>
+
+  <div id="events">
+    <% @events.each do |event| %>
+      <h3><%= link_to event.title, event %></h3>
+      <%= render event %>
+      <p>
+        <%= link_to "Show this event", event %>
+      </p>
+    <% end %>
+  </div>
 </div>
 
 <%= link_to "New event", new_event_path %>
