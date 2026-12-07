@@ -3,6 +3,7 @@ class Event < ApplicationRecord
   PRIVATE_VISIBILITY = 1
   SCHOOL_VISIBILITY = 2
   REMINDER_GRACE_PERIOD = 5.minutes
+  CATEGORIES = %w[Tech Music Sports Art Business].freeze
 
   enum :status, { published: 0, canceled: 1 }, validate: true
 
@@ -12,6 +13,13 @@ class Event < ApplicationRecord
   has_many :going_attendees, -> { merge(EventRsvp.going) }, through: :event_rsvps, source: :user
   has_many :event_posts, dependent: :destroy
   has_many :saved_events, dependent: :delete_all
+
+  validates :category, inclusion: { in: CATEGORIES }, allow_blank: true
+
+  # Events that haven't started yet.
+  scope :upcoming, -> { where("events.starts_at > ?", Time.current) }
+  # No category picked means no filter.
+  scope :in_category, ->(category) { where(category: category) if category.present? }
 
   def self.visible_to(member)
     public_events = where(visibility: PUBLIC_VISIBILITY)
@@ -23,6 +31,24 @@ class Event < ApplicationRecord
     memberships = member.community_memberships.where(status: "active").joins(:community)
       .where(communities: { school_id: member.verified_school_id })
     visible_events.or(where(visibility: SCHOOL_VISIBILITY, community_id: memberships.select(:community_id)))
+  end
+
+  # Looks for the keyword in the title or description. Case and extra spaces
+  # don't matter, and an empty search returns every event.
+  def self.search(query)
+    term = query.to_s.squish
+    return all if term.blank?
+
+    pattern = "%#{sanitize_sql_like(term)}%"
+    where("events.title ILIKE :pattern OR events.description ILIKE :pattern", pattern: pattern)
+  end
+
+  # Matches part of the location, so "brook" finds Brooklyn.
+  def self.near(location)
+    place = location.to_s.squish
+    return all if place.blank?
+
+    where("events.location ILIKE ?", "%#{sanitize_sql_like(place)}%")
   end
 
   def public_event?
