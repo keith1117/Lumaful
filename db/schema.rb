@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_045505) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_084743) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -72,6 +72,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_045505) do
     t.string "category"
     t.index ["community_id"], name: "index_events_on_community_id"
     t.index ["user_id"], name: "index_events_on_user_id"
+  end
+
+  create_table "interests", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((name)::text)", name: "index_interests_on_lower_name", unique: true
   end
 
   create_table "notification_deliveries", force: :cascade do |t|
@@ -143,6 +150,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_045505) do
     t.index ["name"], name: "index_schools_on_name", unique: true
   end
 
+  create_table "user_interests", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "interest_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["interest_id"], name: "index_user_interests_on_interest_id"
+    t.index ["user_id", "interest_id"], name: "index_user_interests_on_user_id_and_interest_id", unique: true
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "name"
     t.string "email"
@@ -172,5 +188,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_045505) do
   add_foreign_key "saved_events", "events"
   add_foreign_key "saved_events", "users"
   add_foreign_key "school_verification_requests", "users"
+  add_foreign_key "user_interests", "interests"
+  add_foreign_key "user_interests", "users"
   add_foreign_key "users", "schools", column: "verified_school_id"
 end
