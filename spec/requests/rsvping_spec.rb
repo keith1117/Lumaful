@@ -56,6 +56,25 @@ RSpec.describe "RSVPing to events", type: :request do
     end
   end
 
+  context "when a double-tap saves the same RSVP first" do
+    before do
+      sign_in member
+      allow_any_instance_of(EventAttendance).to receive(:respond).and_wrap_original do |original, *args|
+        EventRsvp.create!(event: event, user: member, status: EventRsvp::GOING, admission_state: "confirmed")
+        original.call(*args)
+      end
+    end
+
+    it "tells the member their RSVP was updated" do
+      put event_attendance_path(event), params: { status: "going" }
+      follow_redirect!
+
+      expect(event.event_rsvps.where(user: member).count).to eq(1)
+      expect(page_text).to include("Your RSVP was updated.")
+      expect(page_text).not_to include("You're going!")
+    end
+  end
+
   context "when Going doesn't confirm a spot" do
     before { sign_in member }
 
