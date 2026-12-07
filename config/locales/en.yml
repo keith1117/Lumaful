@@ -41,6 +41,9 @@ en:
   rsvps:
     going: "You're going!"
     saved: "Your RSVP was saved."
+    updated: "Your RSVP was updated."
+    waitlisted: "You're on the waitlist."
+    pending: "The host will review your RSVP."
   activerecord:
     errors:
       models:

@@ -9,11 +9,12 @@ class EventAttendancesController < ApplicationController
     status = EventRsvp.response_status(params.permit(:status)[:status])
     return head :unprocessable_content unless status
 
+    already_responded = @event.event_rsvps.exists?(user: current_user)
     rsvp = EventAttendance.new(@event).respond(current_user, status)
     return head :unprocessable_content unless rsvp
 
     respond_to do |format|
-      format.html { redirect_to @event, notice: rsvp_notice(rsvp), status: :see_other }
+      format.html { redirect_to @event, notice: rsvp_notice(rsvp, already_responded), status: :see_other }
       format.json { render json: rsvp, only: %i[ id status admission_state ] }
     end
   end
@@ -30,8 +31,16 @@ class EventAttendancesController < ApplicationController
 
   private
 
-  def rsvp_notice(rsvp)
-    rsvp.status == EventRsvp::GOING ? t("rsvps.going") : t("rsvps.saved")
+  def rsvp_notice(rsvp, already_responded)
+    case rsvp.admission_state
+    when "waitlisted" then t("rsvps.waitlisted")
+    when "pending" then t("rsvps.pending")
+    else
+      if already_responded then t("rsvps.updated")
+      elsif rsvp.status == EventRsvp::GOING then t("rsvps.going")
+      else t("rsvps.saved")
+      end
+    end
   end
 
   def set_event
