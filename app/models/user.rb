@@ -15,6 +15,10 @@ class User < ApplicationRecord
   has_many :notifications, dependent: :destroy
   has_many :user_interests, dependent: :destroy
   has_many :interests, through: :user_interests
+  has_many :sent_buddy_requests, class_name: "BuddyRequest", foreign_key: :sender_id,
+    inverse_of: :sender, dependent: :delete_all
+  has_many :received_buddy_requests, class_name: "BuddyRequest", foreign_key: :receiver_id,
+    inverse_of: :receiver, dependent: :delete_all
 
   def school_verified?
     verified_school_id.present? && school_verified_at.present?
@@ -36,6 +40,13 @@ class User < ApplicationRecord
       chosen.each { |interest| interest.save! if interest.new_record? }
       self.interests = chosen
     end
+  end
+
+  # People I'm going to an event with: accepted requests I sent or received.
+  def buddies_for(event)
+    accepted = BuddyRequest.accepted.where(event: event)
+    User.where(id: accepted.where(sender: self).select(:receiver_id))
+      .or(User.where(id: accepted.where(receiver: self).select(:sender_id)))
   end
 
   # Upcoming events I'm allowed to see in the categories I'm interested in.

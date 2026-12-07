@@ -13,6 +13,7 @@ class Event < ApplicationRecord
   has_many :going_attendees, -> { merge(EventRsvp.going) }, through: :event_rsvps, source: :user
   has_many :event_posts, dependent: :destroy
   has_many :saved_events, dependent: :delete_all
+  has_many :buddy_requests, dependent: :delete_all
 
   validates :category, inclusion: { in: CATEGORIES }, allow_blank: true
 
