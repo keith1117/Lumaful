@@ -24,7 +24,7 @@ class TextBlastsController < ApplicationController
     attendees = User.where(id: event.event_rsvps.confirmed.select(:user_id)).includes(:notification_preference)
     attendees.select do |attendee|
       NotificationPreference.for(attendee).channel_available?("sms") &&
-        (event.public_event? || Event.visible_to(attendee).exists?(event.id))
+        Event.visible_to(attendee).exists?(event.id)
     end
   end
 end

@@ -32,6 +32,25 @@ RSpec.describe "Event text blasts", type: :request do
     expect(response).to redirect_to(event_path(event, anchor: "event-text-blast"))
   end
 
+  it "queues a text only for attendees who can see a school event" do
+    school = School.create!(name: "Example University")
+    community = Community.create!(name: "Example University Film Club", school: school)
+    event.update!(visibility: Event::SCHOOL_VISIBILITY, community: community)
+    attendee.update!(verified_school: school, school_verified_at: Time.current)
+    attendee.community_memberships.create!(community: community)
+
+    nonmember = User.create!(name: "Casey Attendee", email: "casey@example.test", phone_number: "+12125550102",
+      verified_school: school, school_verified_at: Time.current)
+    event.event_rsvps.create!(user: nonmember, status: EventRsvp::GOING, admission_state: "confirmed")
+    nonmember.create_notification_preference!(channels: [ "sms" ], sms_consent: true)
+    log_in(host)
+
+    expect do
+      post event_text_blast_path(event), params: { text_blast: { message: "Meet at the entrance." } }
+    end.to have_enqueued_job(TextBlastDeliveryJob).with(event.id, attendee.id, "Meet at the entrance.").once
+      .and have_enqueued_job(TextBlastDeliveryJob).once
+  end
+
   it "rejects a text submission by an attendee and queues nothing" do
     log_in(attendee)
 
