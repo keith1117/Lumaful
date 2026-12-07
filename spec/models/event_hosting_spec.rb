@@ -57,6 +57,12 @@ RSpec.describe Event, "hosting", type: :model do
     it "does not let anyone else edit the event" do
       expect(event.editable_by?(create(:user))).to be(false)
     end
+
+    it "does not let the host edit an event they canceled" do
+      event.cancel!
+
+      expect(event.editable_by?(host)).to be(false)
+    end
   end
 
   describe "#cancel!" do

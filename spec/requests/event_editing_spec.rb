@@ -56,6 +56,27 @@ RSpec.describe "Editing events", type: :request do
     end
   end
 
+  context "as the host of an event they canceled" do
+    before do
+      event.cancel!
+      sign_in host
+    end
+
+    it "hides the edit link" do
+      get event_path(event)
+
+      expect(edit_link).to be_nil
+    end
+
+    it "refuses changes without notifying attendees" do
+      expect do
+        patch event_path(event), params: { event: { title: "Back On" } }
+      end.not_to have_enqueued_job
+
+      expect(event.reload.title).to eq("Board Game Night")
+    end
+  end
+
   context "as a signed-in user who is not the host" do
     before { sign_in other_user }
 
