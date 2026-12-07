@@ -43,6 +43,18 @@ RSpec.describe "Events map view", type: :request do
       end
     end
 
+    context "when a mapped event has an end time but no start time" do
+      before do
+        create_mapped_event("Open Studio", 40.7295, -73.9972).update_columns(starts_at: nil, ends_at: 2.days.from_now)
+        get events_path(view: "map")
+      end
+
+      it "still shows its pin, without a date" do
+        expect(response).to have_http_status(:ok)
+        expect(pins.sole).to include("title" => "Open Studio", "date" => nil)
+      end
+    end
+
     context "when no events have coordinates" do
       before do
         create(:event, title: "Virtual Trivia", online: true)

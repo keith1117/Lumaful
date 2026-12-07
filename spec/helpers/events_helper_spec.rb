@@ -41,6 +41,13 @@ RSpec.describe EventsHelper, type: :helper do
           latitude: 40.7295, longitude: -73.9972 }
       ])
     end
+
+    it "leaves the date out when the event has no start time" do
+      event = build_stubbed(:event, starts_at: nil, ends_at: 2.days.from_now,
+                                    latitude: BigDecimal("40.7295"), longitude: BigDecimal("-73.9972"))
+
+      expect(helper.event_map_pins([ event ]).sole[:date]).to be_nil
+    end
   end
 
   describe "#unmapped_events_note" do
