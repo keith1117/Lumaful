@@ -1,7 +1,8 @@
 class EventsController < ApplicationController
   before_action :set_event, only: %i[ show edit update destroy ]
   before_action :require_event_visibility, only: :show
-  before_action :require_restricted_event_owner, only: %i[ edit update destroy ]
+  before_action :require_restricted_event_owner, only: %i[ edit destroy ]
+  before_action :require_event_host, only: :update
 
   # GET /events or /events.json
   def index
@@ -28,6 +29,7 @@ class EventsController < ApplicationController
 
     respond_to do |format|
       if @event.save
+        EventReminderJob.schedule(@event)
         format.html { redirect_to @event, notice: "Event was successfully created." }
         format.json { render :show, status: :created, location: @event }
       else
@@ -39,8 +41,18 @@ class EventsController < ApplicationController
 
   # PATCH/PUT /events/1 or /events/1.json
   def update
+    updated = @event.with_lock do
+      @event.assign_attributes(event_params.except(:user_id))
+      @notice_recipients = notification_recipient_ids
+      @event.save
+    end
+    if updated
+      EventNotificationJob.event_changed(@event, @notice_recipients)
+      EventReminderJob.schedule(@event) if @event.saved_change_to_starts_at? || @event.saved_change_to_status?
+    end
+
     respond_to do |format|
-      if @event.update(event_params)
+      if updated
         format.html { redirect_to @event, notice: "Event was successfully updated.", status: :see_other }
         format.json { render :show, status: :ok, location: @event }
       else
@@ -76,8 +88,24 @@ class EventsController < ApplicationController
       deny_event_access
     end
 
+    def require_event_host
+      deny_event_access unless @event.user_id == current_user&.id
+    end
+
+    def notification_recipient_ids
+      confirmed = @event.event_rsvps.confirmed
+      if @event.will_save_change_to_status? && @event.canceled?
+        confirmed.includes(:user).filter_map do |rsvp|
+          rsvp.user_id if Event.visible_to(rsvp.user).exists?(@event.id)
+        end
+      else
+        confirmed.pluck(:user_id)
+      end
+    end
+
     # Only allow a list of trusted parameters through.
     def event_params
-      params.expect(event: [ :title, :user_id, :starts_at, :location, :visibility ])
+      params.expect(event: [ :title, :user_id, :starts_at, :location, :visibility, :description,
+        :status, :ends_at, :capacity, :approval_required ])
     end
 end

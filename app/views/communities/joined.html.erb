@@ -1,0 +1,18 @@
+<h1>My communities</h1>
+<%= tag.p(notice) if notice %>
+
+<% if @memberships.empty? %>
+  <p>You have not joined a community yet.</p>
+<% else %>
+  <ul>
+    <% @memberships.each do |membership| %>
+      <% community = membership.community %>
+      <li data-community-membership>
+        <%= link_to_if community.eligible_for?(current_user), community.name, community_path(community) %>
+        <%= button_to "Leave community", community_membership_path(community, format: :html), method: :delete %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+
+<%= link_to "School communities", communities_path %>

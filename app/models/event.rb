@@ -2,8 +2,9 @@ class Event < ApplicationRecord
   PUBLIC_VISIBILITY = 0
   PRIVATE_VISIBILITY = 1
   SCHOOL_VISIBILITY = 2
+  REMINDER_GRACE_PERIOD = 5.minutes
 
-  enum :status, { published: 0, canceled: 1 }
+  enum :status, { published: 0, canceled: 1 }, validate: true
 
   belongs_to :user
   belongs_to :community, optional: true
@@ -26,5 +27,19 @@ class Event < ApplicationRecord
 
   def public_event?
     visibility == PUBLIC_VISIBILITY
+  end
+
+  def accepts_rsvps?
+    published? && starts_at&.future?
+  end
+
+  def reminder_due_at
+    starts_at - 24.hours if starts_at
+  end
+
+  def reminder_window_open?
+    due_at = reminder_due_at
+    now = Time.current
+    due_at && due_at <= now && now < due_at + REMINDER_GRACE_PERIOD
   end
 end

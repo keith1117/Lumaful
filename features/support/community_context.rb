@@ -161,7 +161,9 @@ module CommunityBddContext
 
   def bdd_queue_now
     yield if block_given?
-    perform_enqueued_jobs(at: Time.current)
+    loop do
+      break if perform_enqueued_jobs(at: Time.current).zero?
+    end
   end
 end
 

@@ -1,0 +1,10 @@
+<h1>School communities</h1>
+
+<ul>
+  <% @communities.each do |community| %>
+    <li><%= link_to community.name, community_path(community) %></li>
+  <% end %>
+</ul>
+
+<%= link_to "My communities", my_communities_path %>
+<%= link_to "School settings", new_school_verification_path %>
