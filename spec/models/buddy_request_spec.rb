@@ -51,9 +51,10 @@ RSpec.describe "BuddyRequest", type: :model do
 
     it "does not allow a second request between the same two people" do
       build_request.save!
+      second = build_request
 
-      expect(build_request).not_to be_valid
-      expect(build_request.errors[:receiver]).to include("already has a buddy request with you for this event")
+      expect(second).not_to be_valid
+      expect(second.errors[:receiver]).to include("already has a buddy request with you for this event")
     end
 
     it "does not allow a request back the other way either" do
