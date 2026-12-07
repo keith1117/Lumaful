@@ -43,7 +43,7 @@ class Event < ApplicationRecord
   end
 
   def editable_by?(member)
-    hosted_by?(member) && !ended?
+    hosted_by?(member) && !canceled? && !ended?
   end
 
   def cancelable_by?(member)
