@@ -10,6 +10,8 @@ module EventsHelper
   end
 
   def event_time_text(time)
+    return unless time
+
     time.in_time_zone(EVENT_TIME_ZONE).strftime(EVENT_TIME_FORMAT)
   end
 

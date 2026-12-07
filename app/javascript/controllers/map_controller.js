@@ -65,12 +65,16 @@ export default class extends Controller {
     const content = document.createElement("div")
     const title = document.createElement("strong")
     title.textContent = pin.title
-    const date = document.createElement("p")
-    date.textContent = pin.date
+    content.append(title)
+    if (pin.date) {
+      const date = document.createElement("p")
+      date.textContent = pin.date
+      content.append(date)
+    }
     const link = document.createElement("a")
     link.href = pin.url
     link.textContent = "View event"
-    content.append(title, date, link)
+    content.append(link)
     return new mapboxgl.Popup({ offset: 24 }).setDOMContent(content)
   }
 }
