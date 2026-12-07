@@ -94,7 +94,12 @@ class EventsController < ApplicationController
     end
 
     def deny_management
-      deny_access(t("events.not_authorized"))
+      message = t("events.not_authorized")
+      if request.format.json?
+        deny_access(message)
+      else
+        redirect_to events_path, alert: message, status: :see_other
+      end
     end
 
     def notification_recipient_ids
