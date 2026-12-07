@@ -40,9 +40,9 @@ Feature: Event Activity Stream and Text Blasts
 
   Rule: Post a comment
 
-    @wip @as2 @happy
+    @as2 @happy
     Scenario: An attendee posts a question
-      Given I sign in as a Free member
+      Given I sign in to view event activity
       And another member hosts "Club Showcase"
       And I respond "Going" to "Club Showcase"
       When I visit the event details for "Club Showcase"
@@ -50,16 +50,16 @@ Feature: Event Activity Stream and Text Blasts
       And I visit the event details for "Club Showcase"
       Then the stream shows my comment "Can I bring a guest?"
 
-    @wip @as2 @sad
+    @as2 @sad
     Scenario: A guest must sign in to post
       Given another member hosts "Club Showcase"
       When I visit the event details for "Club Showcase"
       Then the stream says "Sign in to comment."
       And I cannot post a comment
 
-    @wip @as2 @edge
+    @as2 @edge
     Scenario: A whitespace-only comment is rejected
-      Given I sign in as a Free member
+      Given I sign in to view event activity
       And another member hosts "Club Showcase"
       And I respond "Going" to "Club Showcase"
       When I visit the event details for "Club Showcase"
