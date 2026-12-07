@@ -12,7 +12,12 @@ class EventAttendancesController < ApplicationController
 
     already_responded = @event.event_rsvps.exists?(user: current_user)
     rsvp = EventAttendance.new(@event).respond(current_user, status)
-    return head :unprocessable_content unless rsvp
+    unless rsvp
+      return respond_to do |format|
+        format.html { redirect_to @event, alert: t("rsvps.closed"), status: :see_other }
+        format.json { head :unprocessable_content }
+      end
+    end
 
     respond_to do |format|
       format.html { redirect_to @event, notice: rsvp_notice(rsvp, already_responded), status: :see_other }
