@@ -6,6 +6,8 @@
 <%= link_to "School settings", new_school_verification_path if current_user %>
 <%= link_to "Notifications", notifications_path if current_user %>
 
+<%= render "recommended", recommended_events: @recommended_events %>
+
 <%= render "discovery_form" %>
 
 <div id="discovery-results">

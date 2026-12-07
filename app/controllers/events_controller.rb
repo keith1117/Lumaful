@@ -10,6 +10,8 @@ class EventsController < ApplicationController
     # The search filters are only for the events page, the JSON API stays the same.
     return unless request.format.html?
 
+    @recommended_events = current_user&.recommended_events
+
     @events = @events.discover(query: params[:q], category: params[:category], location: params[:location])
   end
 

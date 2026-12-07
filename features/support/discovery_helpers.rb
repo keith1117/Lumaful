@@ -61,3 +61,10 @@ module DiscoveryBddHelpers
 end
 
 World(DiscoveryBddHelpers)
+
+# Some fixtures add columns to users and events and then roll them back, which
+# leaves Postgres with saved query plans for the old columns. Clearing them
+# before my scenarios stops "cached plan must not change result type" errors.
+Before("@discovery") do
+  ActiveRecord::Base.connection.clear_cache!
+end
