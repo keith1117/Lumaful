@@ -52,17 +52,18 @@ class Event < ApplicationRecord
 
   private
 
+  # Geocodes only when where the event happens has changed. Online events and
+  # cleared addresses lose their pin without asking Mapbox.
   def geocode_location
     @geocoding = nil
     return unless will_save_change_to_location? || will_save_change_to_online?
 
-    if online? || location.blank?
-      self.latitude = self.longitude = nil
-      return
-    end
+    @geocoding = MapboxGeocoder.geocode(location) if needs_a_venue_pin?
+    self.latitude = geocoding&.latitude
+    self.longitude = geocoding&.longitude
+  end
 
-    @geocoding = MapboxGeocoder.geocode(location)
-    self.latitude = geocoding.latitude
-    self.longitude = geocoding.longitude
+  def needs_a_venue_pin?
+    !online? && location.present?
   end
 end
