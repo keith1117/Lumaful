@@ -44,6 +44,10 @@ class Event < ApplicationRecord
   end
 
   def activity_entries
-    event_posts.order(created_at: :desc, id: :desc)
+    event_posts.includes(:user).order(created_at: :desc, id: :desc)
+  end
+
+  def commentable_by?(member)
+    member.present? && (user_id == member.id || event_rsvps.going.exists?(user: member))
   end
 end

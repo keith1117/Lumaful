@@ -29,3 +29,7 @@
 
 en:
   hello: "Hello world"
+  activerecord:
+    attributes:
+      event_post:
+        body: "Comment"

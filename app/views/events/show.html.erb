@@ -1,4 +1,5 @@
 <p style="color: green"><%= notice %></p>
+<%= tag.p(alert, role: "alert") if alert %>
 
 <%= render @event %>
 <%= tag.p(@event.description) if @event.description.present? %>
@@ -24,7 +25,7 @@
   </ul>
 <% end %>
 
-<%= render "activity_stream", activities: @event.activity_entries.to_a %>
+<%= render "activity_stream", event: @event, activities: @event.activity_entries.to_a %>
 
 <div>
   <%= link_to "Edit this event", edit_event_path(@event) %> |

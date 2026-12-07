@@ -6,8 +6,19 @@
     <% activities.each do |activity| %>
       <article data-activity-entry data-activity-kind="<%= activity.activity_kind %>">
         <span><%= activity.activity_kind.humanize %></span>
+        <span><%= activity.user.name %></span>
         <p data-activity-body><%= activity.body %></p>
       </article>
     <% end %>
+  <% end %>
+
+  <% if event.commentable_by?(current_user) %>
+    <%= form_with scope: :event_post, url: event_event_posts_path(event) do |form| %>
+      <%= form.label :body, "Comment" %>
+      <%= form.text_area :body %>
+      <%= form.submit "Post Comment" %>
+    <% end %>
+  <% elsif current_user.nil? %>
+    <%= link_to "Sign in to comment.", new_user_session_path %>
   <% end %>
 </section>

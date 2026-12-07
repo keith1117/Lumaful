@@ -29,6 +29,7 @@ Rails.application.routes.draw do
   post "webhooks/twilio/status", to: "twilio_statuses#create", as: :twilio_status
   resources :event_rsvps
   resources :events do
+    resources :event_posts, only: :create
     resource :saved_event, only: :create
     resource :attendance, only: :update, controller: "event_attendances"
   end

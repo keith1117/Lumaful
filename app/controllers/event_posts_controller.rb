@@ -1,6 +1,8 @@
 class EventPostsController < ApplicationController
+  before_action :authenticate_user!, except: %i[ index show ]
   before_action :set_event_post, only: %i[ show edit update destroy ]
   before_action :require_event_visibility, only: %i[ show edit update destroy ]
+  before_action :require_comment_author, only: %i[ edit update destroy ]
 
   # GET /event_posts or /event_posts.json
   def index
@@ -20,16 +22,29 @@ class EventPostsController < ApplicationController
   def edit
   end
 
-  # POST /event_posts or /event_posts.json
+  # POST /events/:event_id/event_posts or /event_posts
   def create
-    @event_post = EventPost.new(event_post_params)
+    attributes = params.expect(event_post: [ :event_id, :body ])
+    route_event_id = request.path_parameters[:event_id]
+    event = Event.find(route_event_id || attributes[:event_id])
+    return deny_event_access unless visible_event?(event.id)
+    return deny_access("Only the host and attendees with a Going RSVP can comment.") unless event.commentable_by?(current_user)
+
+    @event_post = event.event_posts.build(user: current_user, body: attributes[:body])
+    activity_path = event_path(event, anchor: "event-activity-stream") if route_event_id
 
     respond_to do |format|
       if @event_post.save
-        format.html { redirect_to @event_post, notice: "Event post was successfully created." }
+        format.html { redirect_to activity_path || @event_post, notice: "Comment posted.", status: :see_other }
         format.json { render :show, status: :created, location: @event_post }
       else
-        format.html { render :new, status: :unprocessable_content }
+        format.html do
+          if activity_path
+            redirect_to activity_path, alert: @event_post.errors.full_messages.to_sentence, status: :see_other
+          else
+            render :new, status: :unprocessable_content
+          end
+        end
         format.json { render json: @event_post.errors, status: :unprocessable_content }
       end
     end
@@ -65,11 +80,19 @@ class EventPostsController < ApplicationController
     end
 
     def require_event_visibility
-      deny_event_access unless Event.visible_to(current_user).exists?(@event_post.event_id)
+      deny_event_access unless visible_event?(@event_post.event_id)
+    end
+
+    def visible_event?(event_id)
+      Event.visible_to(current_user).exists?(event_id)
+    end
+
+    def require_comment_author
+      deny_access("You can only manage your own comments.") unless @event_post.editable_by?(current_user)
     end
 
     # Only allow a list of trusted parameters through.
     def event_post_params
-      params.expect(event_post: [ :event_id, :user_id, :body ])
+      params.expect(event_post: [ :body ])
     end
 end
