@@ -23,14 +23,23 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_user_session_url
   end
 
-  test "should create event" do
-    sign_in @event.user
+  test "creates an event for the signed in host when a different user ID is submitted" do
+    host = @event.user
+    sign_in host
 
-    assert_difference("@event.user.events.count") do
-      post events_url, params: { event: { location: @event.location, starts_at: @event.starts_at, title: @event.title, visibility: @event.visibility } }
+    assert_difference("Event.count") do
+      post events_url, params: { event: {
+        title: @event.title,
+        location: @event.location,
+        starts_at: @event.starts_at,
+        visibility: @event.visibility,
+        user_id: users(:two).id
+      } }
     end
 
-    assert_redirected_to event_url(Event.last)
+    created_event = Event.last
+    assert_redirected_to event_url(created_event)
+    assert_equal host.id, created_event.user_id
   end
 
   test "should show event" do
@@ -44,11 +53,15 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "should update event" do
-    sign_in @event.user
-    patch event_url(@event), params: { event: { location: "Room 310" } }
+  test "keeps the event host when a different user ID is submitted on update" do
+    host = @event.user
+    sign_in host
+
+    patch event_url(@event), params: { event: { location: "Room 310", user_id: users(:two).id } }
+
     assert_redirected_to event_url(@event)
     assert_equal "Room 310", @event.reload.location
+    assert_equal host.id, @event.user_id
   end
 
   test "should destroy event" do
