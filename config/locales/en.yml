@@ -50,6 +50,7 @@ en:
     sign_in_to_see_guests: "Sign in to see who's going"
     no_guests: "No one has RSVPed yet. Be the first!"
     verify_school: "Verify your school email to RSVP to this event."
+    host: "Hosts cannot RSVP to their own event."
   activerecord:
     errors:
       models:
