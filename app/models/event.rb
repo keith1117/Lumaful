@@ -59,6 +59,12 @@ class Event < ApplicationRecord
     hosted_by?(member) && !canceled? && !ended?
   end
 
+  # Guests keep seeing the buttons on a canceled event, disabled, so they can
+  # tell why their RSVP can't change. Once an event starts they go away.
+  def shows_rsvp_buttons_to?(member)
+    !hosted_by?(member) && (accepts_rsvps? || canceled?)
+  end
+
   def rsvp_for(member)
     event_rsvps.find_by(user: member) if member
   end

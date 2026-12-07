@@ -27,6 +27,24 @@ RSpec.describe EventRsvp, "responses", type: :model do
     end
   end
 
+  describe "Event#shows_rsvp_buttons_to?" do
+    let(:host) { event.user }
+
+    it "shows them to guests and visitors of an upcoming event, not to its host" do
+      expect(event.shows_rsvp_buttons_to?(create(:user))).to be(true)
+      expect(event.shows_rsvp_buttons_to?(nil)).to be(true)
+      expect(event.shows_rsvp_buttons_to?(host)).to be(false)
+    end
+
+    it "keeps them for a canceled event and drops them once an event has started" do
+      event.cancel!
+      started = build(:event, starts_at: 1.hour.ago).tap { |e| e.save!(validate: false) }
+
+      expect(event.shows_rsvp_buttons_to?(nil)).to be(true)
+      expect(started.shows_rsvp_buttons_to?(nil)).to be(false)
+    end
+  end
+
   describe "Event#rsvp_counts" do
     it "counts Going and Maybe responses and leaves out Can't Go" do
       [ EventRsvp::GOING, EventRsvp::GOING, EventRsvp::MAYBE, EventRsvp::NOT_GOING ].each do |status|
