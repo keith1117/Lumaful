@@ -13,7 +13,7 @@ class Event < ApplicationRecord
   has_many :event_posts, dependent: :destroy
   has_many :saved_events, dependent: :delete_all
 
-  # The MapboxGeocoder::Result from the last save that geocoded the location,
+  # The NominatimGeocoder::Result from the last save that geocoded the location,
   # so the controller can tell the host what happened. Not stored.
   attr_reader :geocoding
 
@@ -68,12 +68,12 @@ class Event < ApplicationRecord
   private
 
   # Geocodes only when where the event happens has changed. Online events and
-  # cleared addresses lose their pin without asking Mapbox.
+  # cleared addresses lose their pin without geocoding.
   def geocode_location
     @geocoding = nil
     return unless will_save_change_to_location? || will_save_change_to_online?
 
-    @geocoding = MapboxGeocoder.geocode(location) if needs_a_venue_pin?
+    @geocoding = NominatimGeocoder.geocode(location) if needs_a_venue_pin?
     self.latitude = geocoding&.latitude
     self.longitude = geocoding&.longitude
   end

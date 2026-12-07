@@ -114,7 +114,7 @@ class EventsController < ApplicationController
     end
 
     # Tells the host where the address landed on the map, or warns them when
-    # Mapbox couldn't place it. Nothing when the address wasn't geocoded.
+    # the geocoder couldn't place it. Nothing when the address wasn't geocoded.
     def geocoding_flash
       case @event.geocode_result
       when :found then { location: t("events.map.mapped_to", place: @event.geocoding.place_name) }
