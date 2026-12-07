@@ -1,9 +1,10 @@
 class EventPostsController < ApplicationController
   before_action :set_event_post, only: %i[ show edit update destroy ]
+  before_action :require_event_visibility, only: %i[ show edit update destroy ]
 
   # GET /event_posts or /event_posts.json
   def index
-    @event_posts = EventPost.all
+    @event_posts = EventPost.where(event: Event.visible_to(current_user))
   end
 
   # GET /event_posts/1 or /event_posts/1.json
@@ -61,6 +62,10 @@ class EventPostsController < ApplicationController
     # Use callbacks to share common setup or constraints between actions.
     def set_event_post
       @event_post = EventPost.find(params.expect(:id))
+    end
+
+    def require_event_visibility
+      deny_event_access unless Event.visible_to(current_user).exists?(@event_post.event_id)
     end
 
     # Only allow a list of trusted parameters through.

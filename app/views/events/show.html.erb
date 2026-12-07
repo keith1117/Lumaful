@@ -24,9 +24,7 @@
   </ul>
 <% end %>
 
-<% if @event.visibility == 0 %>
-  <%= render "activity_stream", activities: @event.activity_entries.to_a %>
-<% end %>
+<%= render "activity_stream", activities: @event.activity_entries.to_a %>
 
 <div>
   <%= link_to "Edit this event", edit_event_path(@event) %> |
