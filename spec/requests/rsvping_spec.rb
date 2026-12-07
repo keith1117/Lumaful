@@ -37,6 +37,14 @@ RSpec.describe "RSVPing to events", type: :request do
       expect(page_text).to include("You're going!", "Your RSVP: Going", "1 Going · 0 Maybe")
       expect(pressed_labels).to eq([ "Going" ])
     end
+
+    it "puts the RSVP buttons in a section the dashboard can link to" do
+      get event_path(event)
+
+      section = response.parsed_body.at_css("section##{ActionView::RecordIdentifier.dom_id(event, :rsvp)}")
+      expect(section).to be_present
+      expect(section.css("button").map(&:text)).to eq([ "Going", "Maybe", "Can't Go" ])
+    end
   end
 
   context "when the member already has an RSVP" do
