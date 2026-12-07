@@ -14,8 +14,9 @@ Given("{string} has created a public event {string} that started {int} hour(s) a
 end
 
 Given("{string} has created a school-only event {string} for {string}") do |email, title, school_name|
-  event = create_hosted_event(find_or_create_user(email), title: title, visibility: "school_only")
-  event.update!(school: School.find_or_create_by!(name: school_name))
+  school = School.find_or_create_by!(name: school_name)
+  community = Community.find_or_create_by!(name: "#{school_name} Community", school: school)
+  create_hosted_event(find_or_create_user(email), title: title, visibility: "school_only", community: community)
 end
 
 Given("the event {string} has been canceled") do |title|
@@ -34,6 +35,14 @@ end
 Given("I am school-verified at {string}") do |school_name|
   school = School.find_or_create_by!(name: school_name)
   current_user_record.update!(verified_school_id: school.id, school_verified_at: Time.current)
+end
+
+Given("I am school-verified at {string} and in its community") do |school_name|
+  step %(I am school-verified at "#{school_name}")
+  Community.where(school: School.find_by!(name: school_name)).find_each do |community|
+    CommunityMembership.find_or_create_by!(user: current_user_record, community: community)
+                       .update!(status: "active")
+  end
 end
 
 # --- Actions -----------------------------------------------------------------
