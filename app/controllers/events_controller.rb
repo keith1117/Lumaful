@@ -118,6 +118,6 @@ class EventsController < ApplicationController
     # Only allow a list of trusted parameters through.
     def event_params
       params.expect(event: [ :title, :user_id, :starts_at, :location, :visibility, :description,
-        :status, :ends_at, :capacity, :approval_required ])
+        :status, :ends_at, :capacity, :approval_required, :category ])
     end
 end

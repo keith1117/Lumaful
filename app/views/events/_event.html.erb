@@ -19,6 +19,13 @@
     <%= event.location %>
   </div>
 
+  <% if event.category.present? %>
+    <div>
+      <strong>Category:</strong>
+      <%= event.category %>
+    </div>
+  <% end %>
+
   <div>
     <strong>Visibility:</strong>
     <%= event.visibility %>
