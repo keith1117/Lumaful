@@ -1,4 +1,4 @@
-<section aria-label="RSVP">
+<section id="<%= dom_id(event, :rsvp) %>" aria-label="RSVP">
   <p><%= rsvp_counts_text(event) %></p>
   <%= tag.p("Your RSVP: #{your_rsvp.label}") if your_rsvp %>
   <%= tag.p(t("rsvps.event_canceled")) if event.canceled? %>
