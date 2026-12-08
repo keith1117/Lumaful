@@ -103,4 +103,13 @@ RSpec.describe Event, type: :model do
       expect(results).to contain_exactly(showdown)
     end
   end
+
+  describe ".discover" do
+    it "leaves out canceled events" do
+      hackathon = create_event("Robotics Hackathon")
+      create_event("Rained Out Picnic").cancel!
+
+      expect(Event.discover).to contain_exactly(hackathon)
+    end
+  end
 end

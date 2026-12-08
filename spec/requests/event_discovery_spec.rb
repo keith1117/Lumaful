@@ -60,6 +60,15 @@ RSpec.describe "Event discovery", type: :request do
       expect(discovery_results).not_to include("Spring Career Fair", "Founders Dinner")
     end
 
+    it "hides events the host canceled" do
+      jazz.cancel!
+
+      get events_path
+
+      expect(discovery_results).to include("Robotics Hackathon")
+      expect(discovery_results).not_to include("Jazz in the Park")
+    end
+
     it "lets the host find their own private event" do
       log_in(host)
       get events_path, params: { q: "founders" }
