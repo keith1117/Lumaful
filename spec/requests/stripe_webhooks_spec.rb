@@ -109,6 +109,25 @@ RSpec.describe "Stripe webhooks", type: :request do
     end
   end
 
+  describe "pending checkout" do
+    let!(:pending) do
+      CheckoutSession.create!(user: user, stripe_checkout_session_id: "cs_sub_1",
+        url: "https://checkout.stripe.test/cs_sub_1", expires_at: 1.day.from_now)
+    end
+
+    it "is cleared once the checkout is paid" do
+      deliver(checkout_completed)
+
+      expect(CheckoutSession.exists?(pending.id)).to be(false)
+    end
+
+    it "is cleared when Stripe says it expired" do
+      deliver(stripe_event("checkout.session.expired", id: "cs_sub_1", object: "checkout.session"))
+
+      expect(CheckoutSession.exists?(pending.id)).to be(false)
+    end
+  end
+
   describe "payment status" do
     it "waits when the checkout completed but the payment is still pending" do
       deliver(checkout_completed(payment_status: "unpaid"))

@@ -86,6 +86,14 @@ RSpec.describe "Subscription page", type: :request do
         success_url: subscription_url(checkout: "success"), cancel_url: subscription_url(checkout: "canceled"))
     end
 
+    it "sends both of two quick submissions to the same checkout so only one can be paid" do
+      2.times { post checkout_subscription_path }
+
+      expect(gateway.checkouts.size).to eq(1)
+      expect(response).to redirect_to(gateway.checkout_url)
+      expect(CheckoutSession.where(user: user).count).to eq(1)
+    end
+
     it "asks me to try again when Stripe can't be reached to start checkout" do
       allow(gateway).to receive(:create_checkout).and_raise(Stripe::APIConnectionError.new("connection refused"))
 

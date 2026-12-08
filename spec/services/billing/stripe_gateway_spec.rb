@@ -24,13 +24,14 @@ RSpec.describe Billing::StripeGateway do
             params["success_url"] == "https://lumaful.test/subscription?checkout=success" &&
             params["cancel_url"] == "https://lumaful.test/subscription?checkout=canceled"
         end
-        .to_return(stripe_json(id: "cs_1", object: "checkout.session", url: "https://checkout.stripe.com/c/pay/cs_1"))
+        .to_return(stripe_json(id: "cs_1", object: "checkout.session", url: "https://checkout.stripe.com/c/pay/cs_1",
+          expires_at: 1_800_000_000))
 
-      url = gateway.create_checkout(user: user,
+      session = gateway.create_checkout(user: user,
         success_url: "https://lumaful.test/subscription?checkout=success",
         cancel_url: "https://lumaful.test/subscription?checkout=canceled")
 
-      expect(url).to eq("https://checkout.stripe.com/c/pay/cs_1")
+      expect(session).to eq(id: "cs_1", url: "https://checkout.stripe.com/c/pay/cs_1", expires_at: 1_800_000_000)
       expect(request).to have_been_made.once
     end
   end
