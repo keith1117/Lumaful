@@ -45,6 +45,14 @@ class User < ApplicationRecord
     premium? ? Plan.premium : Plan.free
   end
 
+  def active_hosted_events_count
+    events.still_happening.count
+  end
+
+  def over_event_limit?
+    active_hosted_events_count > current_plan.max_active_events
+  end
+
   def school_verified?
     verified_school_id.present? && school_verified_at.present?
   end
