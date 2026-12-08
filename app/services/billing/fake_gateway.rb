@@ -1,10 +1,11 @@
 module Billing
   # Used in tests: remembers what would have been sent to Stripe.
   class FakeGateway
-    attr_reader :checkouts, :cancellations, :resumptions, :stripe_subscriptions
+    attr_reader :checkouts, :cancellations, :resumptions, :stripe_subscriptions, :immediate_cancellations
 
     def initialize
       @stripe_subscriptions = {}
+      @immediate_cancellations = []
       @checkouts = []
       @cancellations = []
       @resumptions = []
@@ -29,6 +30,10 @@ module Billing
 
     def cancel_at_period_end(subscription)
       cancellations << subscription
+    end
+
+    def cancel_now(subscription)
+      immediate_cancellations << subscription.stripe_subscription_id
     end
 
     def resume(subscription)

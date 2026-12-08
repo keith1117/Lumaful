@@ -30,6 +30,11 @@ module Billing
       client.v1.subscriptions.update(subscription.stripe_subscription_id, cancel_at_period_end: true)
     end
 
+    # Ends the subscription in Stripe now, with no further renewals.
+    def cancel_now(subscription)
+      client.v1.subscriptions.cancel(subscription.stripe_subscription_id)
+    end
+
     def resume(subscription)
       client.v1.subscriptions.update(subscription.stripe_subscription_id, cancel_at_period_end: false)
     end
