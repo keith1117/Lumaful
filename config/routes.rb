@@ -48,7 +48,7 @@ Rails.application.routes.draw do
   resources :saved_events, only: %i[ index destroy ]
   get "me/communities", to: "communities#joined", as: :my_communities
   resources :communities, only: %i[ index show ], concerns: :community_membership_actions
-  resources :users
+  resources :users, except: %i[ new create ]
   # Students only ever edit their own interests, so there's no user id in the URL.
   get "profile/interests", to: "interests#edit", as: :edit_interests
   patch "profile/interests", to: "interests#update", as: :interests

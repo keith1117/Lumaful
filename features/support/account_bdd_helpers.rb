@@ -1,6 +1,5 @@
 # Shared fixture and UI contracts for account and check-in specifications.
-# Fixtures use today's scaffold columns. When Devise is added, the same fixtures
-# receive real passwords; authentication is always performed through the UI.
+# Fixture users get a real password; signing in always goes through the UI.
 module AccountBddHelpers
   BDD_PASSWORD = "CampusPass123!".freeze
   # Matches the EventRsvp enum in the RSVP feature (going/maybe/not_going).
@@ -9,13 +8,7 @@ module AccountBddHelpers
   def bdd_user(email, name: "Test User")
     User.find_by!(email: email)
   rescue ActiveRecord::RecordNotFound
-    user = User.new(name: name, email: email)
-    if user.respond_to?(:password=)
-      user.password = BDD_PASSWORD
-      user.password_confirmation = BDD_PASSWORD
-    end
-    user.save!
-    user
+    User.create!(name: name, email: email, password: BDD_PASSWORD, password_confirmation: BDD_PASSWORD)
   end
 
   def bdd_event(title)

@@ -71,6 +71,8 @@ class User < ApplicationRecord
 
   private
 
+  # Only check passwords when one is being set. Accounts created without a
+  # password (seeds, other features' fixtures) stay valid; sign-up always sends one.
   def password_required?
     !password.nil? || !password_confirmation.nil?
   end
