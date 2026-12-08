@@ -13,15 +13,20 @@ class Plan < ApplicationRecord
 
   before_create { assign_attributes(LIMITS.fetch(name, {})) }
 
-  # Two sign-ups can try to create the plan at the same moment; the loser
-  # uses the row the winner just inserted.
   def self.free
-    find_or_create_by!(name: FREE)
-  rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid
-    find_by!(name: FREE)
+    named(FREE)
   end
 
   def self.premium
-    find_or_create_by!(name: PREMIUM)
+    named(PREMIUM)
   end
+
+  # Two requests can try to create a plan at the same moment; the loser
+  # uses the row the winner just inserted.
+  def self.named(name)
+    find_or_create_by!(name: name)
+  rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid
+    find_by!(name: name)
+  end
+  private_class_method :named
 end
