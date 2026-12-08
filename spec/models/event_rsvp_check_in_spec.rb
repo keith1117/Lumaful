@@ -53,6 +53,22 @@ RSpec.describe EventRsvp, "check-in" do
       end
     end
 
+    it "rechecks eligibility after locking, in case the RSVP changed meanwhile" do
+      rsvp = rsvp_for
+      EventRsvp.where(id: rsvp.id).update_all(admission_state: "waitlisted")
+
+      expect(rsvp.check_in).to be(false)
+      expect(rsvp.errors[:base]).to include("Attendee is not eligible for check-in")
+      expect(rsvp.reload.checked_in_at).to be_nil
+    end
+
+    it "waits for the event lock that RSVP changes use" do
+      rsvp = rsvp_for
+      expect(rsvp.event).to receive(:with_lock).and_call_original
+
+      rsvp.check_in
+    end
+
     it "returns false and records nothing when the save fails" do
       rsvp = rsvp_for
       allow(rsvp).to receive(:save).and_return(false)
