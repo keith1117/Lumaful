@@ -18,7 +18,9 @@ class EventAttendance
           confirmations << response
         end
       else
+        # No longer a confirmed attendee, so an earlier arrival no longer counts.
         response.confirmed_at = nil
+        response.checked_in_at = nil
       end
       response.save!
       if was_confirmed && !response.confirmed_attendance?
