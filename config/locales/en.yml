@@ -41,6 +41,7 @@ en:
     sign_in_to_view: "Sign in to view this event."
     verify_school_to_view: "Verify your school email to view this event."
   subscriptions:
+    stripe_unavailable: "We couldn't reach Stripe. Nothing was charged. Please try again."
     past_due: "Your Premium payment is past due. Update your payment details with Stripe instead of starting a new checkout."
   rsvps:
     going: "You're going!"

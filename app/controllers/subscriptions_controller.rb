@@ -3,6 +3,11 @@ class SubscriptionsController < ApplicationController
   before_action :require_free, only: %i[ checkout create_checkout ]
   before_action :require_premium, only: %i[ cancel destroy resume ]
 
+  # Stripe down or unreachable: nothing changed on either side, so it's safe to retry.
+  rescue_from Stripe::StripeError do
+    redirect_to subscription_path, alert: t("subscriptions.stripe_unavailable")
+  end
+
   def show
     @plan = current_user.current_plan
     @subscription = current_user.subscription if current_user.premium?
