@@ -1,4 +1,4 @@
-@wip @subscription @account_flow
+@subscription @account_flow
 Feature: Subscription management
   As a signed-in user
   I want to see my plan and move between Free and Premium
@@ -10,7 +10,7 @@ Feature: Subscription management
 
   # Story 1: View my current plan
 
-  @happy
+  @wip @happy
   Scenario: A Free user sees the Free plan and an upgrade option
     Given I am signed in as "free@campus.test" on the Free plan
     When I open my subscription page
@@ -18,7 +18,7 @@ Feature: Subscription management
     And I see "Host up to 2 active events"
     And I should be offered an "Upgrade to Premium" button
 
-  @happy
+  @wip @happy
   Scenario: A Premium user sees the renewal date and a switch option
     Given I am signed in as "premium@campus.test" with Premium renewing in 20 days
     When I open my subscription page
@@ -28,13 +28,13 @@ Feature: Subscription management
     And I should be offered a "Switch to Free" button
     And I should not be offered a "Upgrade to Premium" button
 
-  @sad
+  @wip @sad
   Scenario: A visitor must sign in to see subscription details
     When I open my subscription page
     Then I should be on the sign-in page
     And I do not see "Current plan"
 
-  @edge
+  @wip @edge
   Scenario: A Premium subscription that Stripe has ended is shown as Free
     Given I am signed in as "lapsed@campus.test" with a Premium subscription that ended 3 days ago
     When I open my subscription page
@@ -42,7 +42,7 @@ Feature: Subscription management
     And I should be offered an "Upgrade to Premium" button
     And "lapsed@campus.test" should not have Premium access
 
-  @edge
+  @wip @edge
   Scenario: A new account with no subscription record is on the Free plan
     Given I am on "the sign up page"
     When I submit these registration details:
@@ -56,7 +56,7 @@ Feature: Subscription management
 
   # Story 2: Upgrade to Premium
 
-  @happy
+  @wip @happy
   Scenario: Upgrade to Premium after Stripe confirms the payment
     Given I am signed in as "free@campus.test" on the Free plan
     When I open my subscription page
@@ -69,7 +69,7 @@ Feature: Subscription management
     And "free@campus.test" should have Premium access
     And "free@campus.test" should have exactly 1 active subscription
 
-  @sad
+  @wip @sad
   Scenario: A canceled checkout leaves the user on Free
     Given I am signed in as "free@campus.test" on the Free plan
     When I return from a canceled checkout
@@ -77,7 +77,7 @@ Feature: Subscription management
     And "free@campus.test" should not have Premium access
     And "free@campus.test" should have no subscription record
 
-  @sad
+  @wip @sad
   Scenario: A webhook with an invalid signature is rejected
     Given an account exists for "free@campus.test"
     When someone sends a Premium checkout webhook for "free@campus.test" with an invalid signature
@@ -92,7 +92,7 @@ Feature: Subscription management
     Then "free@campus.test" should not have Premium access
     And "free@campus.test" should be on the Free plan
 
-  @edge
+  @wip @edge
   Scenario: A duplicate checkout confirmation creates only one subscription
     Given an account exists for "free@campus.test"
     When Stripe confirms a Premium checkout for "free@campus.test"
@@ -100,7 +100,7 @@ Feature: Subscription management
     Then "free@campus.test" should have exactly 1 active subscription
     And "free@campus.test" should have Premium access
 
-  @edge
+  @wip @edge
   Scenario: Returning before Stripe confirms shows a pending message
     Given I am signed in as "free@campus.test" on the Free plan
     When I return from a successful checkout
@@ -110,7 +110,7 @@ Feature: Subscription management
     And I open my subscription page
     Then I see "Current plan: Premium"
 
-  @edge
+  @wip @edge
   Scenario: An existing Premium user cannot start a second checkout
     Given I am signed in as "premium@campus.test" with Premium renewing in 20 days
     When I request a Premium checkout directly
@@ -119,7 +119,7 @@ Feature: Subscription management
 
   # Story 3: Switch back to Free
 
-  @happy
+  @wip @happy
   Scenario: Switching to Free keeps Premium until the paid period ends
     Given I am signed in as "premium@campus.test" with Premium renewing in 20 days
     When I open my subscription page
@@ -129,7 +129,7 @@ Feature: Subscription management
     And "premium@campus.test" should have Premium access
     And the subscription for "premium@campus.test" should be set to cancel at period end
 
-  @happy
+  @wip @happy
   Scenario: The user moves to Free when Stripe ends the subscription
     Given I am signed in as "premium@campus.test" with Premium renewing in 20 days
     When Stripe reports that the subscription for "premium@campus.test" has ended
@@ -137,7 +137,7 @@ Feature: Subscription management
     Then I see "Current plan: Free"
     And "premium@campus.test" should not have Premium access
 
-  @sad
+  @wip @sad
   Scenario: Keeping Premium on the confirmation page changes nothing
     Given I am signed in as "premium@campus.test" with Premium renewing in 20 days
     When I open my subscription page
@@ -149,7 +149,7 @@ Feature: Subscription management
     And I request a switch to Free directly
     Then I see "You are already on the Free plan."
 
-  @edge
+  @wip @edge
   Scenario: Ending Premium clears Featured labels but keeps every event
     Given I am signed in as "premium@campus.test" with Premium renewing in 20 days
     And "premium@campus.test" hosts these upcoming events:
@@ -165,7 +165,7 @@ Feature: Subscription management
     Then I see "You are hosting 4 active events. The Free plan allows 2."
     And I see "You can't publish new events until you are below the limit."
 
-  @edge
+  @wip @edge
   Scenario: Resume Premium before the paid period ends
     Given I am signed in as "premium@campus.test" with Premium ending in 5 days
     When I open my subscription page

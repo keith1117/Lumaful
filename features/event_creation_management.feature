@@ -140,7 +140,7 @@ Feature: Event creation and management
     Then I should see "You are not authorized to manage this event."
     And the event "Their Event" should not be canceled
 
-  @wip @cancel @edge
+  @cancel @edge
   Scenario: Canceling an event frees a slot under the hosting limit
     Given I am on the Free plan
     And I have created a public event "Board Game Night"
