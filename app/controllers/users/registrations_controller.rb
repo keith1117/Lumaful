@@ -4,10 +4,10 @@ module Users
 
     private
 
-    # The model skips the confirmation check when the field is missing
-    # (other code creates users without one), but sign-up always needs it.
+    # The model skips the confirmation check when it is nil (other code creates
+    # users without one), but sign-up always needs it, missing or null.
     def sign_up_params
-      super.with_defaults(password_confirmation: "")
+      super.tap { |attributes| attributes[:password_confirmation] = attributes[:password_confirmation].to_s }
     end
 
     def permit_name
