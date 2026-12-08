@@ -12,8 +12,11 @@ Given("a public event {string} exists") do |title|
   @registration_start_count = User.count
 end
 
+# School-only events belong to a school's community (see school verification).
 Given("a school-restricted event {string} exists") do |title|
-  bdd_create_event(title, visibility: 1)
+  school = School.find_or_create_by!(name: "Example University")
+  community = Community.find_or_create_by!(name: "Example University Community", school: school)
+  bdd_create_event(title, visibility: :school_only, community: community)
   @registration_start_count = User.count
 end
 
@@ -83,8 +86,9 @@ Then("{string} should have a Going RSVP for {string}") do |email, title|
   expect(rsvp.read_attribute_before_type_cast(:status)).to eq(AccountBddHelpers::RSVP_STATUSES.fetch("Going"))
 end
 
-When("I visit the protected dashboard") do
-  visit "/dashboard"
+# Any page behind sign-in works here. The interests page is one that exists on main.
+When("I visit a page that requires signing in") do
+  visit edit_interests_path
 end
 
 Then("I should be on the sign-in page") do

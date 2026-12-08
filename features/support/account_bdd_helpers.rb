@@ -22,9 +22,9 @@ module AccountBddHelpers
     Event.find_by!(title: title)
   end
 
-  def bdd_create_event(title, host_email: "host@sample.test", visibility: 0)
+  def bdd_create_event(title, host_email: "host@sample.test", visibility: 0, community: nil)
     Event.create!(title: title, user: bdd_user(host_email, name: "Event Host"),
-      starts_at: 1.hour.from_now, location: "Campus Center", visibility: visibility)
+      starts_at: 1.hour.from_now, location: "Campus Center", visibility: visibility, community: community)
   end
 
   def bdd_sign_in(email, password = BDD_PASSWORD)
