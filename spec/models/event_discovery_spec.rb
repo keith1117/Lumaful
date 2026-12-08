@@ -111,5 +111,12 @@ RSpec.describe Event, type: :model do
 
       expect(Event.discover).to contain_exactly(hackathon)
     end
+
+    it "keeps an event that already started until it ends" do
+      happening_now = create_event("Robotics Hackathon", starts_at: 1.hour.ago)
+      happening_now.update_columns(ends_at: 2.hours.from_now)
+
+      expect(Event.discover).to include(happening_now)
+    end
   end
 end

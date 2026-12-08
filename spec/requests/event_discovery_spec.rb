@@ -60,6 +60,14 @@ RSpec.describe "Event discovery", type: :request do
       expect(discovery_results).not_to include("Spring Career Fair", "Founders Dinner")
     end
 
+    it "keeps showing an event that is still going" do
+      jazz.update_columns(starts_at: 1.hour.ago, ends_at: 2.hours.from_now)
+
+      get events_path
+
+      expect(discovery_results).to include("Jazz in the Park")
+    end
+
     it "hides events the host canceled" do
       jazz.cancel!
 
