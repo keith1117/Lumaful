@@ -16,9 +16,9 @@ RSpec.describe "Stripe webhooks", type: :request do
     { id: "evt_#{SecureRandom.hex(4)}", object: "event", type: type, data: { object: object } }
   end
 
-  def checkout_completed(for_user: user, subscription: "sub_1")
-    stripe_event("checkout.session.completed",
-      id: "cs_#{subscription}", object: "checkout.session", mode: "subscription",
+  def checkout_completed(for_user: user, subscription: "sub_1", payment_status: "paid", type: "checkout.session.completed")
+    stripe_event(type,
+      id: "cs_#{subscription}", object: "checkout.session", mode: "subscription", payment_status: payment_status,
       client_reference_id: for_user.id.to_s, customer: "cus_1", subscription: subscription)
   end
 
@@ -106,6 +106,39 @@ RSpec.describe "Stripe webhooks", type: :request do
       expect(response).to have_http_status(:ok)
       expect(user.reload).not_to be_premium
       expect(user.plan).to eq(Plan.free)
+    end
+  end
+
+  describe "payment status" do
+    it "waits when the checkout completed but the payment is still pending" do
+      deliver(checkout_completed(payment_status: "unpaid"))
+
+      expect(response).to have_http_status(:ok)
+      expect(user.reload).not_to be_premium
+      expect(Subscription.count).to eq(0)
+    end
+
+    it "gives Premium once the delayed payment succeeds" do
+      deliver(checkout_completed(payment_status: "unpaid"))
+
+      deliver(checkout_completed(type: "checkout.session.async_payment_succeeded"))
+
+      expect(user.reload).to be_premium
+    end
+
+    it "stays on Free when the delayed payment fails" do
+      deliver(checkout_completed(payment_status: "unpaid"))
+
+      deliver(checkout_completed(type: "checkout.session.async_payment_failed", payment_status: "unpaid"))
+
+      expect(user.reload).not_to be_premium
+      expect(Subscription.count).to eq(0)
+    end
+
+    it "gives Premium when no payment is required" do
+      deliver(checkout_completed(payment_status: "no_payment_required"))
+
+      expect(user.reload).to be_premium
     end
   end
 
