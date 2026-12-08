@@ -97,6 +97,8 @@ class EventsController < ApplicationController
 
       if current_user.nil? && request.format.html?
         redirect_to new_user_session_path, alert: t("events.sign_in_to_view")
+      elsif current_user && @event.visibility_school_only? && !current_user.school_verified?
+        deny_access(t("events.verify_school_to_view"))
       else
         deny_event_access
       end
