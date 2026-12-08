@@ -8,12 +8,11 @@ class StripeWebhooksController < ActionController::API
     event = Stripe::Webhook.construct_event(request.raw_post, request.headers["Stripe-Signature"].to_s,
       ENV.fetch("STRIPE_WEBHOOK_SECRET"))
     StripeEvent.transaction do
-      StripeEvent.create!(stripe_event_id: event.id)
+      next unless StripeEvent.record(event.id) # already handled
+
       handle(event.type, event.data.object)
     end
     head :ok
-  rescue ActiveRecord::RecordNotUnique
-    head :ok # already handled this event
   rescue JSON::ParserError, Stripe::SignatureVerificationError
     head :bad_request
   end
