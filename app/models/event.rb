@@ -26,6 +26,8 @@ class Event < ApplicationRecord
 
   # No category picked means no filter.
   scope :in_category, ->(category) { where(category: category) if category.present? }
+  # Events people can still go to: not canceled and not over yet.
+  scope :still_happening, -> { published.not_ended }
 
   # The NominatimGeocoder::Result from the last save that geocoded the location,
   # so the controller can tell the host what happened. Not stored.
@@ -55,7 +57,7 @@ class Event < ApplicationRecord
   # Everything the events page filters by, soonest event first. Canceled
   # events are left out since nobody can go to them.
   def self.discover(query: nil, category: nil, location: nil)
-    published.not_ended.search(query).in_category(category).near(location).order(:starts_at)
+    still_happening.search(query).in_category(category).near(location).order(:starts_at)
   end
 
   # Looks for the keyword in the title or description. Case and extra spaces
