@@ -12,13 +12,21 @@
   <%= render "events_map", events: @map_events, unmapped_count: @unmapped_count %>
 <% else %>
   <p><%= link_to "Map View", events_path(view: "map") %></p>
-  <div id="events">
-    <% @events.each do |event| %>
-      <%= render event %>
-      <p>
-        <%= link_to "Show this event", event %>
-      </p>
+  <%= render "discovery_form" %>
+
+  <div id="discovery-results">
+    <% if @events.empty? %>
+      <p>No events match your search.</p>
     <% end %>
+
+    <div id="events">
+      <% @events.each do |event| %>
+        <%= render event %>
+        <p>
+          <%= link_to "Show this event", event %>
+        </p>
+      <% end %>
+    </div>
   </div>
 <% end %>
 
