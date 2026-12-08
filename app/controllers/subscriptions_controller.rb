@@ -1,6 +1,4 @@
 class SubscriptionsController < ApplicationController
-  PAST_DUE = "Your Premium payment is past due. Update your payment details with Stripe instead of starting a new checkout.".freeze
-
   before_action :authenticate_user!
   before_action :require_free, only: %i[ checkout create_checkout ]
   before_action :require_premium, only: %i[ cancel destroy resume ]
@@ -48,7 +46,7 @@ class SubscriptionsController < ApplicationController
   def require_free
     return unless current_user.subscription&.open?
 
-    redirect_to subscription_path, alert: current_user.premium? ? "You already have Premium." : PAST_DUE
+    redirect_to subscription_path, alert: current_user.premium? ? "You already have Premium." : t("subscriptions.past_due")
   end
 
   def require_premium

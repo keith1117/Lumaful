@@ -33,7 +33,7 @@
   <% end %>
   <%= button_to "Switch to Free", cancel_subscription_path, method: :get %>
 <% elsif current_user.subscription&.open? %>
-  <p><%= SubscriptionsController::PAST_DUE %></p>
+  <p><%= t("subscriptions.past_due") %></p>
 <% else %>
   <%= button_to "Upgrade to Premium", checkout_subscription_path, method: :get %>
 <% end %>
