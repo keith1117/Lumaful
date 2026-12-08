@@ -50,8 +50,11 @@ class Subscription < ApplicationRecord
   def sync_from_stripe!(data)
     return self unless open? # Stripe never reopens a canceled subscription
 
+    status = FROM_STRIPE.fetch(data[:status], "past_due")
+    return end! if status == "canceled" # back to Free, Featured cleared
+
     period_end = data[:current_period_end] || data.dig(:items, :data, 0, :current_period_end)
-    update!(status: FROM_STRIPE.fetch(data[:status], "past_due"),
+    update!(status: status,
       cancel_at_period_end: data[:cancel_at_period_end] || false,
       current_period_end: period_end ? Time.zone.at(period_end) : current_period_end)
   end
