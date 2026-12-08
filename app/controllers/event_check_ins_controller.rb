@@ -14,13 +14,7 @@ class EventCheckInsController < ApplicationController
     rsvp = @event.event_rsvps.find_by(id: params[:event_rsvp_id])
     return render plain: "Attendee not found for this event", status: :not_found unless rsvp
 
-    if rsvp.check_in
-      redirect_to event_check_ins_path(@event), notice: "#{rsvp.user.name} checked in."
-    elsif rsvp.eligible_for_check_in?
-      redirect_to event_check_ins_path(@event), alert: "Unable to check in attendee"
-    else
-      redirect_to event_check_ins_path(@event), alert: "Attendee is not eligible for check-in"
-    end
+    redirect_to event_check_ins_path(@event), check_in_flash(rsvp)
   end
 
   private
@@ -30,6 +24,16 @@ class EventCheckInsController < ApplicationController
   end
 
   def require_host
-    deny_access("Access denied") unless @event.user_id == current_user.id
+    deny_access("Access denied") unless @event.hosted_by?(current_user)
+  end
+
+  def check_in_flash(rsvp)
+    if rsvp.check_in
+      { notice: "#{rsvp.user.name} checked in." }
+    elsif rsvp.eligible_for_check_in?
+      { alert: "Unable to check in attendee" }
+    else
+      { alert: "Attendee is not eligible for check-in" }
+    end
   end
 end
