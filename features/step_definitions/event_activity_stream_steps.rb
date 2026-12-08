@@ -1,12 +1,23 @@
+Given("I sign in to view event activity") do
+  @dashboard_user = bdd_account("Activity Member")
+  visit new_user_session_path
+  bdd_submit_sign_in(@dashboard_user)
+end
+
+Then("the activity stream sends me to sign in") do
+  page.assert_current_path(new_user_session_path)
+  page.assert_no_selector("#event-activity-stream")
+end
+
 Given("{string} has these recorded entries:") do |title, table|
   event = Event.find_by!(title: title)
   table.hashes.each do |row|
-    post = event.event_posts.create!(
+    event.event_posts.create!(
       user: dashboard_member(row.fetch("actor")),
       body: row.fetch("text"),
+      activity_kind: row.fetch("kind"),
       created_at: row.fetch("minutes ago").to_i.minutes.ago
     )
-    DashboardBddActivityKind.set(post, row.fetch("kind"))
   end
 end
 
@@ -59,13 +70,15 @@ end
 Given("{string} has these attendees and SMS preferences:") do |title, table|
   table.hashes.each_with_index do |row, i|
     member = dashboard_member(row.fetch("attendee"))
-    phone_number = { "valid" => format("+1212555%04d", 100 + i), "invalid" => "123", "missing" => nil }.fetch(row.fetch("phone"))
-    DashboardBddFixtures.member_states[member.id] = {
-      sms_enabled: row.fetch("SMS opt-in") == "yes",
-      phone_number: phone_number
-    }
+    valid_phone = format("+1212555%04d", 100 + i)
+    if row.fetch("SMS opt-in") == "yes"
+      member.update!(phone_number: valid_phone)
+      member.create_notification_preference!(channels: [ "sms" ], sms_consent: true)
+    end
+    # A member's contact information can change after consent was recorded.
+    member.update!(phone_number: { "valid" => valid_phone, "invalid" => "123", "missing" => nil }.fetch(row.fetch("phone")))
     rsvp = dashboard_rsvp(title, row.fetch("response"), user: member)
-    DashboardBddAdmissionState.set(rsvp, row.fetch("admission"))
+    rsvp.update!(admission_state: row.fetch("admission"))
   end
 end
 

@@ -152,6 +152,14 @@ class Event < ApplicationRecord
     due_at && due_at <= now && now < due_at + REMINDER_GRACE_PERIOD
   end
 
+  def activity_entries
+    event_posts.includes(:user).order(created_at: :desc, id: :desc)
+  end
+
+  def commentable_by?(member)
+    member.present? && (user_id == member.id || event_rsvps.going.exists?(user: member))
+  end
+
   private
 
   # Geocodes only when where the event happens has changed. Online events and
