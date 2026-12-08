@@ -1,0 +1,11 @@
+<% content_for :title, "Switch to Free" %>
+
+<h1>Switch to Free?</h1>
+
+<% if @subscription.current_period_end %>
+  <p>You'll keep Premium until <%= billing_date(@subscription.current_period_end) %>, then move to the Free plan.</p>
+<% end %>
+<p>Featured labels are removed when Premium ends. Your events stay.</p>
+
+<%= button_to "Confirm switch to Free", subscription_path, method: :delete %>
+<%= button_to "Keep Premium", subscription_path, method: :get %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_200100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -52,6 +52,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_200100) do
     t.index "event_id, LEAST(sender_id, receiver_id), GREATEST(sender_id, receiver_id)", name: "index_buddy_requests_on_event_and_pair", unique: true
     t.index ["receiver_id"], name: "index_buddy_requests_on_receiver_id"
     t.index ["sender_id"], name: "index_buddy_requests_on_sender_id"
+  end
+
+  create_table "checkout_sessions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "stripe_checkout_session_id", null: false
+    t.string "url", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["stripe_checkout_session_id"], name: "index_checkout_sessions_on_stripe_checkout_session_id", unique: true
+    t.index ["user_id"], name: "index_checkout_sessions_on_user_id", unique: true
   end
 
   create_table "communities", force: :cascade do |t|
@@ -173,6 +184,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_200100) do
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "max_active_events", default: 2, null: false
+    t.boolean "featured_events", default: false, null: false
     t.index ["name"], name: "index_plans_on_name", unique: true
   end
 
@@ -202,6 +215,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_200100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_schools_on_name", unique: true
+  end
+
+  create_table "stripe_events", force: :cascade do |t|
+    t.string "stripe_event_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["stripe_event_id"], name: "index_stripe_events_on_stripe_event_id", unique: true
+  end
+
+  create_table "subscriptions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "stripe_customer_id"
+    t.string "stripe_subscription_id", null: false
+    t.string "status", default: "active", null: false
+    t.boolean "cancel_at_period_end", default: false, null: false
+    t.datetime "current_period_end"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["stripe_subscription_id"], name: "index_subscriptions_on_stripe_subscription_id", unique: true
+    t.index ["user_id"], name: "index_subscriptions_on_user_id", unique: true
   end
 
   create_table "user_interests", force: :cascade do |t|
@@ -235,6 +268,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_200100) do
   add_foreign_key "buddy_requests", "events"
   add_foreign_key "buddy_requests", "users", column: "receiver_id"
   add_foreign_key "buddy_requests", "users", column: "sender_id"
+  add_foreign_key "checkout_sessions", "users"
   add_foreign_key "communities", "schools"
   add_foreign_key "community_memberships", "communities"
   add_foreign_key "community_memberships", "users"
@@ -251,6 +285,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_200100) do
   add_foreign_key "saved_events", "events"
   add_foreign_key "saved_events", "users"
   add_foreign_key "school_verification_requests", "users"
+  add_foreign_key "subscriptions", "users"
   add_foreign_key "user_interests", "interests"
   add_foreign_key "user_interests", "users"
   add_foreign_key "users", "plans"

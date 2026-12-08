@@ -34,3 +34,29 @@ RSpec.describe Plan do
     end
   end
 end
+
+RSpec.describe Plan, "limits" do
+  it "lets Free hosts run 2 active events and no Featured events" do
+    expect(Plan.free).to have_attributes(max_active_events: 2, featured_events: false)
+  end
+
+  it "lets Premium hosts run 5 active events and mark events Featured" do
+    expect(Plan.premium).to have_attributes(name: "Premium", max_active_events: 5, featured_events: true)
+  end
+
+  it "uses the Premium plan a concurrent request just created" do
+    winner = Plan.create!(name: "Premium")
+    allow(Plan).to receive(:find_or_create_by!).and_raise(ActiveRecord::RecordNotUnique)
+
+    expect(Plan.premium).to eq(winner)
+  end
+
+  it "reuses the Premium plan once it exists" do
+    expect(Plan.premium).to eq(Plan.premium)
+    expect(Plan.where(name: "Premium").count).to eq(1)
+  end
+
+  it "fills in the limits for a plan created by name only" do
+    expect(Plan.find_or_create_by!(name: "Premium").max_active_events).to eq(5)
+  end
+end

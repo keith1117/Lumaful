@@ -17,6 +17,9 @@ gem "stimulus-rails"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
 gem "devise", "~> 5.0", ">= 5.0.4"
+
+# Premium payments: Checkout sessions and signed webhooks [https://github.com/stripe/stripe-ruby]
+gem "stripe"
 gem "twilio-ruby", "~> 7.13"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]

@@ -1,9 +1,8 @@
 require "openssl"
 
 # Fixtures and Stripe webhook helpers for features/subscription_management.feature.
-# They use the Plan and Subscription design in docs/subscription_management.md.
-# Until those models exist, steps that use them fail with errors naming the
-# missing piece, which is the expected red state for this BDD stage.
+# They build Plan and Subscription records directly and sign webhooks the way
+# Stripe does, so no Stripe account or network access is needed.
 module AccountBddHelpers
   SUBSCRIPTION_PATH = "/subscription".freeze
   STRIPE_WEBHOOK_PATH = "/webhooks/stripe".freeze

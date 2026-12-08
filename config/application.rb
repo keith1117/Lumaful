@@ -11,6 +11,9 @@ module Lumaful
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
 
+    # Where Premium payments go. The test environment swaps in a fake.
+    config.x.billing_gateway = "Billing::StripeGateway"
+
     config.x.school_verification.approved_domains = {
       "nyu.edu" => "NYU",
       "brooklyn.cuny.edu" => "Brooklyn College"

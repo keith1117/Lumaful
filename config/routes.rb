@@ -34,6 +34,7 @@ Rails.application.routes.draw do
   resource :notification_preference, only: %i[ edit update ], path: :notification_preferences
   resources :notifications, only: %i[ index show update ]
   post "webhooks/twilio/status", to: "twilio_statuses#create", as: :twilio_status
+  post "webhooks/stripe", to: "stripe_webhooks#create", as: :stripe_webhook
   resources :event_rsvps
   resources :events, except: :destroy do
     resources :event_posts, only: :create
@@ -47,6 +48,12 @@ Rails.application.routes.draw do
     resources :buddy_requests, only: %i[ create update ]
   end
   resources :saved_events, only: %i[ index destroy ]
+  resource :subscription, only: %i[ show destroy ] do
+    get :checkout
+    post :checkout, action: :create_checkout
+    get :cancel
+    patch :resume
+  end
   get "me/communities", to: "communities#joined", as: :my_communities
   resources :communities, only: %i[ index show ], concerns: :community_membership_actions
   resources :users, except: %i[ new create ]

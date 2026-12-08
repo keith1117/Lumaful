@@ -3,6 +3,10 @@ class UsersController < ApplicationController
   before_action :set_user, only: %i[ show edit update destroy ]
   before_action :require_account_owner, only: %i[ edit update destroy ]
 
+  rescue_from Stripe::StripeError do
+    redirect_to @user, alert: t("subscriptions.stripe_unavailable")
+  end
+
   # GET /users or /users.json
   def index
     @users = User.all
@@ -31,6 +35,7 @@ class UsersController < ApplicationController
 
   # DELETE /users/1 or /users/1.json
   def destroy
+    stop_billing
     @user.destroy!
 
     respond_to do |format|
@@ -40,6 +45,13 @@ class UsersController < ApplicationController
   end
 
   private
+    # Deleting the account removes the local subscription row, so cancel it in
+    # Stripe first or Stripe keeps billing. If Stripe can't be reached, keep the account.
+    def stop_billing
+      subscription = @user.subscription
+      Billing.gateway.cancel_now(subscription) if subscription&.open?
+    end
+
     # Use callbacks to share common setup or constraints between actions.
     def set_user
       @user = User.find(params.expect(:id))

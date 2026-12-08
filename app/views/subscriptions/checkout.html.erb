@@ -1,0 +1,12 @@
+<% content_for :title, "Upgrade to Premium" %>
+
+<h1>Upgrade to Premium</h1>
+
+<p>Premium: <%= number_to_currency(Plan::PREMIUM_MONTHLY_PRICE) %> per month</p>
+<ul>
+  <li>Host up to <%= Plan.premium.max_active_events %> active events</li>
+  <li>Mark your events as Featured</li>
+</ul>
+
+<%= button_to "Continue to secure payment", checkout_subscription_path, form: { data: { turbo: false } } %>
+<p><%= link_to "Back", subscription_path %></p>
