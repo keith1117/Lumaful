@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_043017) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_045505) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -101,6 +101,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_043017) do
     t.decimal "longitude", precision: 10, scale: 6
     t.datetime "canceled_at"
     t.boolean "approval_required", default: false, null: false
+    t.string "category"
     t.index ["community_id"], name: "index_events_on_community_id"
     t.index ["user_id"], name: "index_events_on_user_id"
   end

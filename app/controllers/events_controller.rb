@@ -8,10 +8,13 @@ class EventsController < ApplicationController
   # GET /events or /events.json
   def index
     @events = Event.visible_to(current_user)
-    return unless params[:view] == "map"
-
-    @map_events = @events.mappable.order(:starts_at)
-    @unmapped_count = @events.count - @map_events.count
+    # Map view shows the pins, the list view uses the search filters. The JSON API stays the same.
+    if params[:view] == "map"
+      @map_events = @events.mappable.order(:starts_at)
+      @unmapped_count = @events.count - @map_events.count
+    elsif request.format.html?
+      @events = @events.discover(query: params[:q], category: params[:category], location: params[:location])
+    end
   end
 
   # GET /events/1 or /events/1.json
@@ -85,8 +88,16 @@ class EventsController < ApplicationController
       @event = Event.find(params.expect(:id))
     end
 
+    # Visitors on the website get sent to sign in, since the event might be
+    # visible once they do. JSON requests keep the normal 401/403.
     def require_event_visibility
-      deny_event_access unless Event.visible_to(current_user).exists?(@event.id)
+      return if Event.visible_to(current_user).exists?(@event.id)
+
+      if current_user.nil? && request.format.html?
+        redirect_to new_user_session_path, alert: t("events.sign_in_to_view")
+      else
+        deny_event_access
+      end
     end
 
     def require_cancelable
@@ -120,7 +131,7 @@ class EventsController < ApplicationController
     # Only allow a list of trusted parameters through.
     def event_params
       params.expect(event: [ :title, :starts_at, :ends_at, :location, :visibility, :description, :online,
-        :capacity, :approval_required, :graphic ])
+        :capacity, :approval_required, :graphic, :category ])
     end
 
     # Tells the host where the address landed on the map, or warns them when

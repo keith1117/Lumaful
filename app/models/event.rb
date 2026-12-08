@@ -5,6 +5,7 @@ class Event < ApplicationRecord
   GRAPHIC_CONTENT_TYPES = %w[ image/jpeg image/png ].freeze
   GRAPHIC_MAX_SIZE = 5.megabytes
   REMINDER_GRACE_PERIOD = 5.minutes
+  CATEGORIES = %w[Tech Music Sports Art Business].freeze
 
   enum :status, { published: 0, canceled: 1 }, validate: true
   enum :visibility, { public: PUBLIC_VISIBILITY, private: PRIVATE_VISIBILITY, school_only: SCHOOL_VISIBILITY }, prefix: true
@@ -20,6 +21,11 @@ class Event < ApplicationRecord
   validates :title, presence: true
   validate :starts_in_the_future, on: :create
   validate :graphic_is_a_small_image, if: -> { graphic.attached? }
+
+  validates :category, inclusion: { in: CATEGORIES }, allow_blank: true
+
+  # No category picked means no filter.
+  scope :in_category, ->(category) { where(category: category) if category.present? }
 
   # The NominatimGeocoder::Result from the last save that geocoded the location,
   # so the controller can tell the host what happened. Not stored.
@@ -45,6 +51,37 @@ class Event < ApplicationRecord
       .where(communities: { school_id: member.verified_school_id })
     visible_events.or(visibility_school_only.where(community_id: memberships.select(:community_id)))
   end
+
+  # Everything the events page filters by, soonest event first. Canceled
+  # events are left out since nobody can go to them.
+  def self.discover(query: nil, category: nil, location: nil)
+    published.not_ended.search(query).in_category(category).near(location).order(:starts_at)
+  end
+
+  # Looks for the keyword in the title or description. Case and extra spaces
+  # don't matter, and an empty search returns every event.
+  def self.search(query)
+    pattern = contains_pattern(query)
+    return all unless pattern
+
+    where("events.title ILIKE :pattern OR events.description ILIKE :pattern", pattern: pattern)
+  end
+
+  # Matches part of the location, so "brook" finds Brooklyn.
+  def self.near(location)
+    pattern = contains_pattern(location)
+    return all unless pattern
+
+    where("events.location ILIKE ?", pattern)
+  end
+
+  # Turns what the user typed into a safe "contains" pattern for ILIKE, or nil
+  # if they left it blank.
+  def self.contains_pattern(text)
+    term = text.to_s.squish
+    "%#{sanitize_sql_like(term)}%" if term.present?
+  end
+  private_class_method :contains_pattern
 
   def hosted_by?(member)
     member.present? && user_id == member.id

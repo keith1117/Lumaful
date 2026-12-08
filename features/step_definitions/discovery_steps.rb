@@ -92,15 +92,12 @@ Then("the discovery search box should still contain {string}") do |query|
   page.assert_selector(:field, "Search events", with: query)
 end
 
-# Falls back to the planned Devise path until sign-in exists, so the scenario
-# still checks where the browser landed.
 Then("I should be sent to the Lumaful sign-in page") do
-  expected = discovery_sign_in_built? ? new_user_session_path : "/users/sign_in"
-  page.assert_current_path(expected)
+  page.assert_current_path(new_user_session_path)
 end
 
 Then("I should not see the details of {string}") do |title|
   event = discovery_find_event(title)
   page.assert_no_text(event.title)
-  page.assert_no_text(event.description) if event.respond_to?(:description) && event.description.present?
+  page.assert_no_text(event.description) if event.description.present?
 end

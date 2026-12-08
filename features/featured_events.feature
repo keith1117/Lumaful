@@ -1,9 +1,9 @@
-@wip @dashboard_bdd @allow-rescue
+@dashboard_bdd @allow-rescue
 Feature: Featured Events
 
   Rule: Feature my own events
 
-    @fe1 @happy
+    @wip @fe1 @happy
     Scenario: A Premium host features their own event
       Given I sign in as a Premium member
       And I host "Campus Mixer"
@@ -12,7 +12,7 @@ Feature: Featured Events
       When I visit the event details for "Campus Mixer"
       Then I see the Featured badge
 
-    @fe1 @sad
+    @wip @fe1 @sad
     Scenario: A Free host cannot feature an event
       Given I sign in as a Free member
       And I host "Campus Mixer"
@@ -20,7 +20,7 @@ Feature: Featured Events
       Then I see "Featuring events requires Premium."
       And I cannot select Featured
 
-    @fe1 @edge
+    @wip @fe1 @edge
     Scenario: A Premium host opens another host’s edit URL
       Given I sign in as a Premium member
       And another member hosts "Campus Mixer"
@@ -32,7 +32,7 @@ Feature: Featured Events
 
   Rule: Browse a feed ordered by date
 
-    @fe2 @happy
+    @wip @fe2 @happy
     Scenario: A later Featured event comes first on the same day
       Given discovery has these events:
         | title | day | hour | visibility | featured |
@@ -53,7 +53,7 @@ Feature: Featured Events
       Then discovery lists these events in order:
         | Public Meetup |
 
-    @fe2 @edge
+    @wip @fe2 @edge
     Scenario: Date comes first and start time orders each group
       Given discovery has these events:
         | title | day | hour | visibility | featured |
@@ -72,7 +72,7 @@ Feature: Featured Events
 
   Rule: Find Featured events on a selected date
 
-    @fe3 @happy
+    @wip @fe3 @happy
     Scenario: A date filter keeps only events on that date
       Given discovery has these events:
         | title | day | hour | visibility | featured |
@@ -84,7 +84,7 @@ Feature: Featured Events
         | Evening Mixer |
         | Morning Meetup |
 
-    @fe3 @sad
+    @wip @fe3 @sad
     Scenario: No events match the selected date
       Given discovery has these events:
         | title | day | hour | visibility | featured |
@@ -92,12 +92,13 @@ Feature: Featured Events
       When I visit discovery for the date 10 days from now
       Then discovery shows no events and says "No events match your filters."
 
-    @fe3 @edge
+    @wip @fe3 @edge
     Scenario: Only the regular event is visible on a selected date
       Given discovery has these events:
         | title | day | hour | visibility | featured |
         | Private Mixer | 10 | 18 | private | yes |
         | Public Meetup | 10 | 9 | public | no |
+        | Tomorrow Mixer | 11 | 18 | public | yes |
       When I visit discovery for the date 10 days from now
       Then discovery lists these events in order:
         | Public Meetup |
