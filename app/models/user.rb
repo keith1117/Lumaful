@@ -3,7 +3,10 @@ class User < ApplicationRecord
 
   devise :database_authenticatable
 
+  enum :role, { user: 0, moderator: 1, admin: 2 }, validate: true
+
   belongs_to :verified_school, class_name: "School", optional: true
+  belongs_to :plan, optional: true
 
   has_many :community_memberships, dependent: :delete_all
   has_many :events, dependent: :destroy
@@ -26,6 +29,8 @@ class User < ApplicationRecord
   validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }, uniqueness: { case_sensitive: false }
   validates :password, presence: true, length: { minimum: 8 }, confirmation: true, if: :password_required?
   validates :password_confirmation, presence: true, unless: -> { password_confirmation.nil? }
+
+  before_create { self.plan ||= Plan.free }
 
   def school_verified?
     verified_school_id.present? && school_verified_at.present?
