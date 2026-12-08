@@ -14,6 +14,7 @@ class EventRsvp < ApplicationRecord
   scope :going, -> { where(status: GOING) }
   scope :maybe, -> { where(status: MAYBE) }
   scope :confirmed, -> { going.where(admission_state: "confirmed") }
+  scope :checked_in, -> { where.not(checked_in_at: nil) }
   # Going attendees who joined buddy matching.
   scope :looking_for_buddies, -> { going.where(open_to_buddies: true) }
 
@@ -25,12 +26,33 @@ class EventRsvp < ApplicationRecord
     STATUSES[value.to_s]
   end
 
+  def self.matching(query)
+    term = query.to_s.squish
+    return all if term.empty?
+
+    joins(:user).where("users.name ILIKE :pattern OR users.email ILIKE :pattern",
+      pattern: "%#{sanitize_sql_like(term)}%")
+  end
+
   def label
     LABELS[status]
   end
 
   def confirmed_attendance?
     status == GOING && admission_state == "confirmed"
+  end
+
+  def checked_in?
+    checked_in_at.present?
+  end
+
+  def check_in
+    unless status == GOING && !admission_state.in?(%w[ pending waitlisted ])
+      errors.add(:base, "Attendee is not eligible for check-in")
+      return false
+    end
+
+    with_lock { checked_in? || update(checked_in_at: Time.current) }
   end
 
   private
