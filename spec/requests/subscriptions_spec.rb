@@ -71,6 +71,13 @@ RSpec.describe "Subscription page", type: :request do
       expect(buttons).to include("Continue to secure payment")
     end
 
+    it "submits the payment form without Turbo so the browser can follow the redirect to Stripe" do
+      get checkout_subscription_path
+
+      form = response.parsed_body.css("form").find { |f| f.text.include?("Continue to secure payment") }
+      expect(form["data-turbo"]).to eq("false")
+    end
+
     it "sends me to Stripe Checkout with links back to this page" do
       post checkout_subscription_path
 
