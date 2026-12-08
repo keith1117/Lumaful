@@ -1,4 +1,5 @@
 class Plan < ApplicationRecord
+  PREMIUM_MONTHLY_PRICE = 5
   FREE = "Free".freeze
   PREMIUM = "Premium".freeze
   LIMITS = {

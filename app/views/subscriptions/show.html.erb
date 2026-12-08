@@ -1,0 +1,37 @@
+<% content_for :title, "Subscription" %>
+
+<p style="color: green"><%= notice %></p>
+<%= render "shared/alert" %>
+
+<h1>Subscription</h1>
+
+<% if @checkout == "success" && !current_user.premium? %>
+  <p>We're confirming your payment. Premium will show here as soon as Stripe confirms it.</p>
+<% elsif @checkout == "canceled" %>
+  <p>Your payment was not completed. You are still on the Free plan.</p>
+<% end %>
+
+<p>Current plan: <%= @plan.name %></p>
+<p>Host up to <%= @plan.max_active_events %> active events</p>
+<% if @plan.featured_events %>
+  <p>Mark your events as Featured</p>
+<% end %>
+
+<% if current_user.over_event_limit? %>
+  <p>You are hosting <%= current_user.active_hosted_events_count %> active events. The <%= @plan.name %> plan allows <%= @plan.max_active_events %>.</p>
+  <p>You can't publish new events until you are below the limit.</p>
+<% end %>
+
+<% if @subscription&.cancel_at_period_end %>
+  <% if @subscription.current_period_end %>
+    <p>Premium ends on <%= billing_date(@subscription.current_period_end) %>. You keep Premium features until then.</p>
+  <% end %>
+  <%= button_to "Resume Premium", resume_subscription_path, method: :patch %>
+<% elsif @subscription %>
+  <% if @subscription.current_period_end %>
+    <p>Renews on <%= billing_date(@subscription.current_period_end) %></p>
+  <% end %>
+  <%= button_to "Switch to Free", cancel_subscription_path, method: :get %>
+<% else %>
+  <%= button_to "Upgrade to Premium", checkout_subscription_path, method: :get %>
+<% end %>

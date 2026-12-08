@@ -48,6 +48,12 @@ Rails.application.routes.draw do
     resources :buddy_requests, only: %i[ create update ]
   end
   resources :saved_events, only: %i[ index destroy ]
+  resource :subscription, only: %i[ show destroy ] do
+    get :checkout
+    post :checkout, action: :create_checkout
+    get :cancel
+    patch :resume
+  end
   get "me/communities", to: "communities#joined", as: :my_communities
   resources :communities, only: %i[ index show ], concerns: :community_membership_actions
   resources :users, except: %i[ new create ]

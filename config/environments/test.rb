@@ -10,6 +10,9 @@ Rails.application.configure do
     "college.test" => "Example College"
   }
 
+  # Record Stripe calls instead of making them.
+  config.x.billing_gateway = "Billing::FakeGateway"
+
   # Configure 'rails notes' to inspect Cucumber files
   config.annotations.register_directories("features")
   config.annotations.register_extensions("feature") { |tag| /#\s*(#{tag}):?\s*(.*)$/ }
