@@ -97,6 +97,20 @@ RSpec.describe "Stripe webhooks", type: :request do
     end
   end
 
+  describe "customer.subscription.updated with a canceled status" do
+    it "moves the user to Free and clears Featured, like a deletion" do
+      Subscription.activate!(user: user, stripe_customer_id: "cus_1", stripe_subscription_id: "sub_1")
+      featured = create(:event, user: user, featured: true)
+
+      deliver(subscription_event("updated", "sub_1", status: "canceled", cancel_at_period_end: false,
+        current_period_end: Time.current.to_i))
+
+      expect(user.reload).not_to be_premium
+      expect(user.plan).to eq(Plan.free)
+      expect(featured.reload).not_to be_featured
+    end
+  end
+
   describe "customer.subscription.deleted" do
     it "moves the user back to Free" do
       Subscription.activate!(user: user, stripe_customer_id: "cus_1", stripe_subscription_id: "sub_1")
