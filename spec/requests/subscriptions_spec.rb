@@ -94,6 +94,23 @@ RSpec.describe "Subscription page", type: :request do
       expect(CheckoutSession.where(user: user).count).to eq(1)
     end
 
+    it "starts no second session when the payment is confirmed while a second checkout is in flight" do
+      post checkout_subscription_path
+      # The second request has passed require_free; the paid webhook lands before it takes the lock.
+      allow(CheckoutSession).to receive(:reuse_or_start).and_wrap_original do |original, member, &start|
+        CheckoutSession.where(user: member).delete_all
+        Subscription.activate!(user: member, stripe_customer_id: "cus_1", stripe_subscription_id: "sub_1")
+        original.call(member, &start)
+      end
+
+      post checkout_subscription_path
+      follow_redirect!
+
+      expect(gateway.checkouts.size).to eq(1)
+      expect(CheckoutSession.where(user: user)).to be_empty
+      expect(body_text).to include("You already have Premium.")
+    end
+
     it "asks me to try again when Stripe can't be reached to start checkout" do
       allow(gateway).to receive(:create_checkout).and_raise(Stripe::APIConnectionError.new("connection refused"))
 

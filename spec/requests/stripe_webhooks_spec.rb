@@ -109,6 +109,14 @@ RSpec.describe "Stripe webhooks", type: :request do
     end
   end
 
+  it "activates Premium under the same user lock that checkout uses" do
+    expect_any_instance_of(User).to receive(:with_lock).and_call_original
+
+    deliver(checkout_completed)
+
+    expect(user.reload).to be_premium
+  end
+
   describe "pending checkout" do
     let!(:pending) do
       CheckoutSession.create!(user: user, stripe_checkout_session_id: "cs_sub_1",
