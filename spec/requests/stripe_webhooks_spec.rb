@@ -209,6 +209,52 @@ RSpec.describe "Stripe webhooks", type: :request do
     end
   end
 
+  describe "asking Stripe before activating" do
+    let(:gateway) { Billing::FakeGateway.new }
+
+    before { allow(Billing).to receive(:gateway).and_return(gateway) }
+
+    it "doesn't reactivate for a late confirmation of a checkout Stripe already canceled" do
+      Subscription.activate!(user: user, stripe_customer_id: "cus_1", stripe_subscription_id: "sub_2").end!
+      gateway.stripe_subscriptions["sub_1"] = { id: "sub_1", status: "canceled", cancel_at_period_end: false,
+                                                current_period_end: 1.day.ago.to_i }
+
+      deliver(checkout_completed(subscription: "sub_1"))
+
+      expect(response).to have_http_status(:ok)
+      expect(user.reload).not_to be_premium
+      expect(user.subscription).to have_attributes(stripe_subscription_id: "sub_2", status: "canceled")
+    end
+
+    it "calls Stripe before opening the database transaction" do
+      baseline = ActiveRecord::Base.connection.open_transactions
+      allow(gateway).to receive(:subscription).and_wrap_original do |original, *args|
+        expect(ActiveRecord::Base.connection.open_transactions).to eq(baseline)
+        original.call(*args)
+      end
+
+      deliver(checkout_completed)
+
+      expect(user.reload).to be_premium
+    end
+
+    it "applies nothing and asks Stripe to retry when Stripe can't be reached" do
+      event = checkout_completed
+      allow(gateway).to receive(:subscription).and_raise(Stripe::APIConnectionError.new("timeout"))
+
+      deliver(event)
+
+      expect(response).to have_http_status(:service_unavailable)
+      expect(user.reload).not_to be_premium
+      expect(StripeEvent.count).to eq(0)
+
+      allow(gateway).to receive(:subscription).and_call_original
+      deliver(event)
+
+      expect(user.reload).to be_premium
+    end
+  end
+
   describe "late and repeated events" do
     it "ignores a redelivery of an event it already handled, even after two cancellations" do
       first_checkout = checkout_completed(subscription: "sub_1")
