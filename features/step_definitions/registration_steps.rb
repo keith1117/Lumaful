@@ -12,8 +12,11 @@ Given("a public event {string} exists") do |title|
   @registration_start_count = User.count
 end
 
+# School-only events belong to a school's community (see school verification).
 Given("a school-restricted event {string} exists") do |title|
-  bdd_create_event(title, visibility: 1)
+  school = School.find_or_create_by!(name: "Example University")
+  community = Community.find_or_create_by!(name: "Example University Community", school: school)
+  bdd_create_event(title, visibility: :school_only, community: community)
   @registration_start_count = User.count
 end
 
@@ -84,7 +87,7 @@ Then("{string} should have a Going RSVP for {string}") do |email, title|
 end
 
 When("I visit the protected dashboard") do
-  visit "/dashboard"
+  visit dashboard_path
 end
 
 Then("I should be on the sign-in page") do

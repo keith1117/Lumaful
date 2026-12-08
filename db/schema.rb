@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_200100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -169,6 +169,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_120000) do
     t.index ["user_id"], name: "index_notifications_on_user_id"
   end
 
+  create_table "plans", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_plans_on_name", unique: true
+  end
+
   create_table "saved_events", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "event_id", null: false
@@ -216,6 +223,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_120000) do
     t.datetime "school_verified_at"
     t.string "verified_school_email"
     t.string "phone_number"
+    t.integer "role", default: 0, null: false
+    t.bigint "plan_id"
+    t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["plan_id"], name: "index_users_on_plan_id"
     t.index ["verified_school_id"], name: "index_users_on_verified_school_id"
   end
 
@@ -242,5 +253,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_120000) do
   add_foreign_key "school_verification_requests", "users"
   add_foreign_key "user_interests", "interests"
   add_foreign_key "user_interests", "users"
+  add_foreign_key "users", "plans"
   add_foreign_key "users", "schools", column: "verified_school_id"
 end

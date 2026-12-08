@@ -1,9 +1,12 @@
 class User < ApplicationRecord
   MAX_INTERESTS = 10
 
-  devise :database_authenticatable
+  devise :database_authenticatable, :registerable
+
+  enum :role, { user: 0, moderator: 1, admin: 2 }, validate: true
 
   belongs_to :verified_school, class_name: "School", optional: true
+  belongs_to :plan, optional: true
 
   has_many :community_memberships, dependent: :delete_all
   has_many :events, dependent: :destroy
@@ -19,6 +22,19 @@ class User < ApplicationRecord
     inverse_of: :sender, dependent: :delete_all
   has_many :received_buddy_requests, class_name: "BuddyRequest", foreign_key: :receiver_id,
     inverse_of: :receiver, dependent: :delete_all
+
+  normalizes :email, with: ->(email) { email.strip.downcase }
+
+  # Checked when the value is set, so older rows with bad data can still save
+  # other changes. Uniqueness is always checked.
+  validates :name, presence: true, if: -> { new_record? || will_save_change_to_name? }
+  validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP },
+    if: -> { new_record? || will_save_change_to_email? }
+  validates :email, uniqueness: { case_sensitive: false }
+  validates :password, presence: true, length: { minimum: 8 }, confirmation: true, if: :password_required?
+  validates :password_confirmation, presence: true, unless: -> { password_confirmation.nil? }
+
+  before_create { self.plan ||= Plan.free }
 
   def school_verified?
     verified_school_id.present? && school_verified_at.present?
@@ -55,5 +71,13 @@ class User < ApplicationRecord
     Event.visible_to(self).still_happening
       .where("LOWER(events.category) IN (?)", interests.select("LOWER(interests.name)"))
       .order(:starts_at)
+  end
+
+  private
+
+  # Only check passwords when one is being set. Accounts created without a
+  # password (seeds, other features' fixtures) stay valid; sign-up always sends one.
+  def password_required?
+    !password.nil? || !password_confirmation.nil?
   end
 end
