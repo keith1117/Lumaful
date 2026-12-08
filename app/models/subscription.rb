@@ -14,7 +14,11 @@ class Subscription < ApplicationRecord
   # upgrading again after Premium was canceled moves that row to the new id.
   def self.activate!(user:, stripe_customer_id:, stripe_subscription_id:)
     transaction do
-      subscription = find_by(stripe_subscription_id: stripe_subscription_id) || find_or_initialize_by(user: user)
+      existing = find_by(stripe_subscription_id: stripe_subscription_id)
+      # Stripe never reopens a canceled subscription, so this is a late retry.
+      return existing if existing && !existing.open?
+
+      subscription = existing || find_or_initialize_by(user: user)
       # A different id while the row is still open is a late retry for an
       # older checkout (Stripe can redeliver events), so keep the current one.
       return subscription if subscription.persisted? && subscription.open? &&
