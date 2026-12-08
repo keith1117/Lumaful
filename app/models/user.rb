@@ -15,6 +15,7 @@ class User < ApplicationRecord
   has_many :saved_events, dependent: :delete_all
   has_many :school_verification_requests, dependent: :delete_all
   has_one :notification_preference, dependent: :destroy
+  has_one :subscription, dependent: :destroy
   has_many :notifications, dependent: :destroy
   has_many :user_interests, dependent: :destroy
   has_many :interests, through: :user_interests
@@ -35,6 +36,14 @@ class User < ApplicationRecord
   validates :password_confirmation, presence: true, unless: -> { password_confirmation.nil? }
 
   before_create { self.plan ||= Plan.free }
+
+  def premium?
+    subscription.present? && subscription.current?
+  end
+
+  def current_plan
+    premium? ? Plan.premium : Plan.free
+  end
 
   def school_verified?
     verified_school_id.present? && school_verified_at.present?

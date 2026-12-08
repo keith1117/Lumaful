@@ -173,6 +173,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_200100) do
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "max_active_events", default: 2, null: false
+    t.boolean "featured_events", default: false, null: false
     t.index ["name"], name: "index_plans_on_name", unique: true
   end
 
@@ -202,6 +204,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_200100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_schools_on_name", unique: true
+  end
+
+  create_table "subscriptions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "stripe_customer_id"
+    t.string "stripe_subscription_id", null: false
+    t.string "status", default: "active", null: false
+    t.boolean "cancel_at_period_end", default: false, null: false
+    t.datetime "current_period_end"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["stripe_subscription_id"], name: "index_subscriptions_on_stripe_subscription_id", unique: true
+    t.index ["user_id"], name: "index_subscriptions_on_user_id", unique: true
   end
 
   create_table "user_interests", force: :cascade do |t|
@@ -251,6 +266,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_200100) do
   add_foreign_key "saved_events", "events"
   add_foreign_key "saved_events", "users"
   add_foreign_key "school_verification_requests", "users"
+  add_foreign_key "subscriptions", "users"
   add_foreign_key "user_interests", "interests"
   add_foreign_key "user_interests", "users"
   add_foreign_key "users", "plans"

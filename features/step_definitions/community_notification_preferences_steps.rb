@@ -3,7 +3,9 @@ Given("I am signed in as {string} on the {string} plan") do |name, plan|
   if account.has_attribute?(:plan)
     bdd_update(account, plan: plan.downcase)
   elsif plan == "Premium"
-    bdd_model("Subscription").create!(user: account, plan: "premium", status: "active")
+    # Premium comes from a real, current Subscription (subscription management).
+    account.update!(plan: Plan.premium)
+    Subscription.create!(user: account, status: "active", stripe_subscription_id: "sub_bdd_#{account.id}")
   end
   sign_in_lumaful_member(account)
 end
