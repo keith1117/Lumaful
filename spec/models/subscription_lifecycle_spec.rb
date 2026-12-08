@@ -36,6 +36,21 @@ RSpec.describe Subscription, "starting and ending Premium" do
     end
   end
 
+  describe ".activate! with a late confirmation for an old subscription" do
+    it "keeps the current subscription when the old checkout is confirmed again" do
+      Subscription.activate!(user: user, stripe_customer_id: "cus_1", stripe_subscription_id: "sub_1").end!
+      current = Subscription.activate!(user: user, stripe_customer_id: "cus_1", stripe_subscription_id: "sub_2")
+      current.update!(current_period_end: 20.days.from_now.change(usec: 0))
+
+      Subscription.activate!(user: user, stripe_customer_id: "cus_1", stripe_subscription_id: "sub_1")
+
+      expect(current.reload).to have_attributes(stripe_subscription_id: "sub_2", status: "active",
+        current_period_end: 20.days.from_now.change(usec: 0))
+      expect(Subscription.where(user: user).count).to eq(1)
+      expect(user.reload).to be_premium
+    end
+  end
+
   describe "#end!" do
     let!(:subscription) { activate }
     let!(:featured) { create(:event, user: user, featured: true) }
