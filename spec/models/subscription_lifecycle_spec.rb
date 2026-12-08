@@ -21,6 +21,19 @@ RSpec.describe Subscription, "starting and ending Premium" do
       expect { activate }.not_to change(Subscription, :count)
       expect(user.reload.subscription.status).to eq("active")
     end
+
+    it "reuses the user's row when they upgrade again with a new Stripe subscription" do
+      first = activate
+      first.update!(current_period_end: 3.days.ago, cancel_at_period_end: true)
+      first.end!
+
+      again = Subscription.activate!(user: user, stripe_customer_id: "cus_1", stripe_subscription_id: "sub_2")
+
+      expect(Subscription.where(user: user).count).to eq(1)
+      expect(again).to have_attributes(id: first.id, stripe_subscription_id: "sub_2", status: "active",
+        cancel_at_period_end: false, current_period_end: nil)
+      expect(user.reload).to be_premium
+    end
   end
 
   describe "#end!" do
