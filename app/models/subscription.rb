@@ -15,8 +15,9 @@ class Subscription < ApplicationRecord
   def self.activate!(user:, stripe_customer_id:, stripe_subscription_id:)
     transaction do
       existing = find_by(stripe_subscription_id: stripe_subscription_id)
-      # Stripe never reopens a canceled subscription, so this is a late retry.
-      return existing if existing && !existing.open?
+      # Already activated once. Its status now comes from subscription updates
+      # (it may be past due or canceled), so a repeated confirmation changes nothing.
+      return existing if existing
 
       subscription = existing || find_or_initialize_by(user: user)
       # A different id while the row is still open is a late retry for an
@@ -47,6 +48,8 @@ class Subscription < ApplicationRecord
 
   # Copies a Stripe subscription object (as a hash with symbol keys).
   def sync_from_stripe!(data)
+    return self unless open? # Stripe never reopens a canceled subscription
+
     period_end = data[:current_period_end] || data.dig(:items, :data, 0, :current_period_end)
     update!(status: FROM_STRIPE.fetch(data[:status], "past_due"),
       cancel_at_period_end: data[:cancel_at_period_end] || false,
