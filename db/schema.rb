@@ -78,7 +78,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_045505) do
     t.datetime "updated_at", null: false
     t.string "admission_state"
     t.datetime "confirmed_at"
-    t.index ["event_id"], name: "index_event_rsvps_on_event_id"
+    t.index ["event_id", "user_id"], name: "index_event_rsvps_on_event_id_and_user_id", unique: true
     t.index ["user_id"], name: "index_event_rsvps_on_user_id"
   end
 
@@ -96,6 +96,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_045505) do
     t.datetime "ends_at"
     t.integer "status", default: 0, null: false
     t.text "description"
+    t.boolean "online", default: false, null: false
+    t.decimal "latitude", precision: 10, scale: 6
+    t.decimal "longitude", precision: 10, scale: 6
     t.datetime "canceled_at"
     t.boolean "approval_required", default: false, null: false
     t.string "category"

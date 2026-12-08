@@ -8,10 +8,13 @@ class EventsController < ApplicationController
   # GET /events or /events.json
   def index
     @events = Event.visible_to(current_user)
-    # The search filters are only for the events page, the JSON API stays the same.
-    return unless request.format.html?
-
-    @events = @events.discover(query: params[:q], category: params[:category], location: params[:location])
+    # Map view shows the pins, the list view uses the search filters. The JSON API stays the same.
+    if params[:view] == "map"
+      @map_events = @events.mappable.order(:starts_at)
+      @unmapped_count = @events.count - @map_events.count
+    elsif request.format.html?
+      @events = @events.discover(query: params[:q], category: params[:category], location: params[:location])
+    end
   end
 
   # GET /events/1 or /events/1.json
@@ -35,7 +38,7 @@ class EventsController < ApplicationController
     respond_to do |format|
       if @event.save
         EventReminderJob.schedule(@event)
-        format.html { redirect_to @event, notice: "Event was successfully created." }
+        format.html { redirect_to @event, notice: "Event was successfully created.", flash: geocoding_flash }
         format.json { render :show, status: :created, location: @event }
       else
         format.html { render :new, status: :unprocessable_content }
@@ -58,7 +61,7 @@ class EventsController < ApplicationController
 
     respond_to do |format|
       if updated
-        format.html { redirect_to @event, notice: "Event was successfully updated.", status: :see_other }
+        format.html { redirect_to @event, notice: "Event was successfully updated.", flash: geocoding_flash, status: :see_other }
         format.json { render :show, status: :ok, location: @event }
       else
         format.html { render :edit, status: :unprocessable_content }
@@ -127,7 +130,17 @@ class EventsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def event_params
-      params.expect(event: [ :title, :starts_at, :ends_at, :location, :visibility, :description,
+      params.expect(event: [ :title, :starts_at, :ends_at, :location, :visibility, :description, :online,
         :capacity, :approval_required, :graphic, :category ])
+    end
+
+    # Tells the host where the address landed on the map, or warns them when
+    # the geocoder couldn't place it. Nothing when the address wasn't geocoded.
+    def geocoding_flash
+      case @event.geocode_result
+      when :found then { location: t("events.map.mapped_to", place: @event.geocoding.place_name) }
+      when :not_found then { alert: t("events.map.address_not_found") }
+      else {}
+      end
     end
 end
