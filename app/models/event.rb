@@ -57,7 +57,7 @@ class Event < ApplicationRecord
   # Everything the events page filters by, soonest event first. Canceled
   # events are left out since nobody can go to them.
   def self.discover(query: nil, category: nil, location: nil)
-    published.upcoming.search(query).in_category(category).near(location).order(:starts_at)
+    published.not_ended.search(query).in_category(category).near(location).order(:starts_at)
   end
 
   # Looks for the keyword in the title or description. Case and extra spaces
