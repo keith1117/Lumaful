@@ -16,6 +16,7 @@ class User < ApplicationRecord
   has_many :school_verification_requests, dependent: :delete_all
   has_one :notification_preference, dependent: :destroy
   has_one :subscription, dependent: :destroy
+  has_one :checkout_session, dependent: :delete
   has_many :notifications, dependent: :destroy
   has_many :user_interests, dependent: :destroy
   has_many :interests, through: :user_interests

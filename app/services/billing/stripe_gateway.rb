@@ -8,15 +8,17 @@ module Billing
       @premium_price_id = premium_price_id
     end
 
+    # Returns the new session's id, URL and expiry (epoch seconds).
     def create_checkout(user:, success_url:, cancel_url:)
-      client.v1.checkout.sessions.create(
+      session = client.v1.checkout.sessions.create(
         mode: "subscription",
         line_items: [ { price: premium_price_id, quantity: 1 } ],
         client_reference_id: user.id.to_s,
         customer_email: user.email,
         success_url: success_url,
         cancel_url: cancel_url
-      ).url
+      )
+      { id: session.id, url: session.url, expires_at: session.expires_at }
     end
 
     # The subscription's current state, as a hash with symbol keys.

@@ -18,9 +18,11 @@ class SubscriptionsController < ApplicationController
   end
 
   def create_checkout
-    url = Billing.gateway.create_checkout(user: current_user,
-      success_url: subscription_url(checkout: "success"), cancel_url: subscription_url(checkout: "canceled"))
-    redirect_to url, allow_other_host: true
+    checkout = CheckoutSession.reuse_or_start(current_user) do
+      Billing.gateway.create_checkout(user: current_user,
+        success_url: subscription_url(checkout: "success"), cancel_url: subscription_url(checkout: "canceled"))
+    end
+    redirect_to checkout.url, allow_other_host: true
   end
 
   def cancel

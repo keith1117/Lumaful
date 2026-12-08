@@ -24,6 +24,7 @@ class StripeWebhooksController < ActionController::API
     user = User.find_by(id: session.client_reference_id)
     return unless user
 
+    CheckoutSession.where(user: user).delete_all
     subscription = Subscription.activate!(user: user, stripe_customer_id: session.customer,
       stripe_subscription_id: session.subscription)
     return unless subscription.saved_change_to_stripe_subscription_id? # a repeat, nothing new
@@ -34,6 +35,8 @@ class StripeWebhooksController < ActionController::API
 
   def handle(type, object)
     case type
+    when "checkout.session.expired"
+      CheckoutSession.where(stripe_checkout_session_id: object.id).delete_all
     when "checkout.session.completed", "checkout.session.async_payment_succeeded"
       # Delayed payment methods complete the checkout before the money arrives.
       start_premium(object) if object.payment_status.in?(PAID)

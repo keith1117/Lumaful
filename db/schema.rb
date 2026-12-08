@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -52,6 +52,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_210000) do
     t.index "event_id, LEAST(sender_id, receiver_id), GREATEST(sender_id, receiver_id)", name: "index_buddy_requests_on_event_and_pair", unique: true
     t.index ["receiver_id"], name: "index_buddy_requests_on_receiver_id"
     t.index ["sender_id"], name: "index_buddy_requests_on_sender_id"
+  end
+
+  create_table "checkout_sessions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "stripe_checkout_session_id", null: false
+    t.string "url", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["stripe_checkout_session_id"], name: "index_checkout_sessions_on_stripe_checkout_session_id", unique: true
+    t.index ["user_id"], name: "index_checkout_sessions_on_user_id", unique: true
   end
 
   create_table "communities", force: :cascade do |t|
@@ -257,6 +268,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_210000) do
   add_foreign_key "buddy_requests", "events"
   add_foreign_key "buddy_requests", "users", column: "receiver_id"
   add_foreign_key "buddy_requests", "users", column: "sender_id"
+  add_foreign_key "checkout_sessions", "users"
   add_foreign_key "communities", "schools"
   add_foreign_key "community_memberships", "communities"
   add_foreign_key "community_memberships", "users"

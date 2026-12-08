@@ -16,7 +16,7 @@ module Billing
 
     def create_checkout(user:, success_url:, cancel_url:)
       checkouts << { user: user, success_url: success_url, cancel_url: cancel_url }
-      checkout_url
+      { id: "cs_fake_#{checkouts.size}", url: checkout_url, expires_at: 24.hours.from_now.to_i }
     end
 
     # Unknown ids look like a fresh, active monthly subscription.
