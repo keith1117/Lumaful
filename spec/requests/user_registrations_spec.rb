@@ -60,6 +60,12 @@ RSpec.describe "User registration" do
         expect(response.body).to include("Password confirmation can&#39;t be blank")
       end
 
+      it "creates no account when the confirmation is sent as null" do
+        params = { user: valid_params.merge(password_confirmation: nil) }
+
+        expect { post user_registration_path, params: params, as: :json }.not_to change(User, :count)
+      end
+
       it "does not refill the password fields" do
         sign_up(password_confirmation: "Different123!")
 
