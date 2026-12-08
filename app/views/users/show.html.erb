@@ -2,6 +2,13 @@
 
 <%= render @user %>
 
+<h2>Interests</h2>
+<ul id="user-interests">
+  <% @user.interests.each do |interest| %>
+    <li><%= interest.name %></li>
+  <% end %>
+</ul>
+
 <div>
   <%= link_to "Back to users", users_path %>
 

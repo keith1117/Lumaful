@@ -37,6 +37,9 @@ Rails.application.routes.draw do
   get "me/communities", to: "communities#joined", as: :my_communities
   resources :communities, only: %i[ index show ], concerns: :community_membership_actions
   resources :users
+  # Students only ever edit their own interests, so there's no user id in the URL.
+  get "profile/interests", to: "interests#edit", as: :edit_interests
+  patch "profile/interests", to: "interests#update", as: :interests
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

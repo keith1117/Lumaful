@@ -12,6 +12,8 @@
   <%= render "events_map", events: @map_events, unmapped_count: @unmapped_count %>
 <% else %>
   <p><%= link_to "Map View", events_path(view: "map") %></p>
+  <%= render "recommended", recommended_events: @recommended_events %>
+
   <%= render "discovery_form" %>
 
   <div id="discovery-results">

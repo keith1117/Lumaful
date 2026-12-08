@@ -13,6 +13,7 @@ class EventsController < ApplicationController
       @map_events = @events.mappable.order(:starts_at)
       @unmapped_count = @events.count - @map_events.count
     elsif request.format.html?
+      @recommended_events = current_user&.recommended_events
       @events = @events.discover(query: params[:q], category: params[:category], location: params[:location])
     end
   end
