@@ -22,6 +22,8 @@ class SubscriptionsController < ApplicationController
       Billing.gateway.create_checkout(user: current_user,
         success_url: subscription_url(checkout: "success"), cancel_url: subscription_url(checkout: "canceled"))
     end
+    return redirect_to(subscription_path, alert: already_subscribed_message) unless checkout
+
     redirect_to checkout.url, allow_other_host: true
   end
 
@@ -53,7 +55,11 @@ class SubscriptionsController < ApplicationController
   def require_free
     return unless current_user.subscription&.open?
 
-    redirect_to subscription_path, alert: current_user.premium? ? "You already have Premium." : t("subscriptions.past_due")
+    redirect_to subscription_path, alert: already_subscribed_message
+  end
+
+  def already_subscribed_message
+    current_user.reload.premium? ? "You already have Premium." : t("subscriptions.past_due")
   end
 
   def require_premium
