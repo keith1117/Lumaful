@@ -8,5 +8,5 @@
   <li>Mark your events as Featured</li>
 </ul>
 
-<%= button_to "Continue to secure payment", checkout_subscription_path %>
+<%= button_to "Continue to secure payment", checkout_subscription_path, form: { data: { turbo: false } } %>
 <p><%= link_to "Back", subscription_path %></p>
