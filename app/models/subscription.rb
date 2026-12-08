@@ -1,5 +1,8 @@
 class Subscription < ApplicationRecord
   STATUSES = %w[ active past_due canceled ].freeze
+  # Stripe has more statuses than we need. Anything not listed here means the
+  # subscription isn't paid up, so it is stored as past_due.
+  FROM_STRIPE = { "active" => "active", "trialing" => "active", "canceled" => "canceled" }.freeze
 
   belongs_to :user
 
@@ -21,6 +24,14 @@ class Subscription < ApplicationRecord
   # Right after checkout Stripe hasn't sent the period end yet.
   def current?
     status == "active" && (current_period_end.nil? || current_period_end.future?)
+  end
+
+  # Copies a Stripe subscription object (as a hash with symbol keys).
+  def sync_from_stripe!(data)
+    period_end = data[:current_period_end] || data.dig(:items, :data, 0, :current_period_end)
+    update!(status: FROM_STRIPE.fetch(data[:status], "past_due"),
+      cancel_at_period_end: data[:cancel_at_period_end] || false,
+      current_period_end: period_end ? Time.zone.at(period_end) : current_period_end)
   end
 
   # Premium is over: back to Free, and Featured labels go away. Events stay.

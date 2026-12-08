@@ -18,8 +18,7 @@ class StripeWebhooksController < ActionController::API
       user = User.find_by(id: object.client_reference_id)
       Subscription.activate!(user: user, stripe_customer_id: object.customer, stripe_subscription_id: object.subscription) if user
     when "customer.subscription.updated"
-      Subscription.find_by(stripe_subscription_id: object.id)&.update!(status: object.status,
-        cancel_at_period_end: object.cancel_at_period_end, current_period_end: Time.zone.at(object.current_period_end))
+      Subscription.find_by(stripe_subscription_id: object.id)&.sync_from_stripe!(object.to_hash)
     when "customer.subscription.deleted"
       Subscription.find_by(stripe_subscription_id: object.id)&.end!
     end
