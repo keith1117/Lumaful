@@ -25,8 +25,12 @@ class User < ApplicationRecord
 
   normalizes :email, with: ->(email) { email.strip.downcase }
 
-  validates :name, presence: true
-  validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }, uniqueness: { case_sensitive: false }
+  # Checked when the value is set, so older rows with bad data can still save
+  # other changes. Uniqueness is always checked.
+  validates :name, presence: true, if: -> { new_record? || will_save_change_to_name? }
+  validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP },
+    if: -> { new_record? || will_save_change_to_email? }
+  validates :email, uniqueness: { case_sensitive: false }
   validates :password, presence: true, length: { minimum: 8 }, confirmation: true, if: :password_required?
   validates :password_confirmation, presence: true, unless: -> { password_confirmation.nil? }
 
