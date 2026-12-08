@@ -19,6 +19,11 @@ module Billing
       ).url
     end
 
+    # The subscription's current state, as a hash with symbol keys.
+    def subscription(stripe_subscription_id)
+      client.v1.subscriptions.retrieve(stripe_subscription_id).to_hash
+    end
+
     def cancel_at_period_end(subscription)
       client.v1.subscriptions.update(subscription.stripe_subscription_id, cancel_at_period_end: true)
     end

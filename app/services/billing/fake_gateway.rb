@@ -1,9 +1,10 @@
 module Billing
   # Used in tests: remembers what would have been sent to Stripe.
   class FakeGateway
-    attr_reader :checkouts, :cancellations, :resumptions
+    attr_reader :checkouts, :cancellations, :resumptions, :stripe_subscriptions
 
     def initialize
+      @stripe_subscriptions = {}
       @checkouts = []
       @cancellations = []
       @resumptions = []
@@ -16,6 +17,14 @@ module Billing
     def create_checkout(user:, success_url:, cancel_url:)
       checkouts << { user: user, success_url: success_url, cancel_url: cancel_url }
       checkout_url
+    end
+
+    # Unknown ids look like a fresh, active monthly subscription.
+    def subscription(stripe_subscription_id)
+      stripe_subscriptions.fetch(stripe_subscription_id) do
+        { id: stripe_subscription_id, status: "active", cancel_at_period_end: false,
+          current_period_end: 1.month.from_now.to_i }
+      end
     end
 
     def cancel_at_period_end(subscription)

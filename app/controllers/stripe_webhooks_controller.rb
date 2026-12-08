@@ -21,7 +21,14 @@ class StripeWebhooksController < ActionController::API
     case type
     when "checkout.session.completed"
       user = User.find_by(id: object.client_reference_id)
-      Subscription.activate!(user: user, stripe_customer_id: object.customer, stripe_subscription_id: object.subscription) if user
+      return unless user
+
+      subscription = Subscription.activate!(user: user, stripe_customer_id: object.customer,
+        stripe_subscription_id: object.subscription)
+      return unless subscription.saved_change_to_stripe_subscription_id? # a repeat, nothing new
+
+      # Updates that arrived before this had no row to land on, so take Stripe's current state.
+      subscription.sync_from_stripe!(Billing.gateway.subscription(subscription.stripe_subscription_id))
     when "customer.subscription.updated"
       Subscription.find_by(stripe_subscription_id: object.id)&.sync_from_stripe!(object.to_hash)
     when "customer.subscription.deleted"
