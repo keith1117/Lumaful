@@ -13,6 +13,20 @@ RSpec.describe Plan do
       expect(Plan.free.name).to eq("Free")
     end
 
+    it "uses the plan another sign-up just created when both try to create it at once" do
+      winner = Plan.create!(name: "Free")
+      allow(Plan).to receive(:find_or_create_by!).and_raise(ActiveRecord::RecordNotUnique)
+
+      expect(Plan.free).to eq(winner)
+    end
+
+    it "uses the winner when the uniqueness validation catches the race instead" do
+      winner = Plan.create!(name: "Free")
+      allow(Plan).to receive(:find_or_create_by!).and_raise(ActiveRecord::RecordInvalid.new(Plan.new))
+
+      expect(Plan.free).to eq(winner)
+    end
+
     it "reuses the Free plan after that" do
       first = Plan.free
       expect(Plan.free).to eq(first)
