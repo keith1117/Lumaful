@@ -46,6 +46,28 @@ RSpec.describe "Event check-in", type: :request do
         expect(listed_emails).not_to include("maybe@campus.test")
       end
 
+      it "shows when a Going attendee is waitlisted or waiting for approval, without a Check in button" do
+        alex.update!(admission_state: "waitlisted")
+        sam.update!(admission_state: "pending")
+
+        get event_check_ins_path(event)
+
+        rows = response.parsed_body.css("table#attendee-list tbody tr")
+        alex_row = rows.find { |tr| tr.text.include?("alex@campus.test") }
+        sam_row = rows.find { |tr| tr.text.include?("sam@campus.test") }
+        expect(alex_row.at_css(".rsvp-state").text).to eq("Going (waitlisted)")
+        expect(sam_row.at_css(".rsvp-state").text).to eq("Going (pending approval)")
+        expect(alex_row.css("button").map(&:text)).not_to include("Check in")
+        expect(sam_row.css("button").map(&:text)).not_to include("Check in")
+      end
+
+      it "offers Check in to a confirmed attendee" do
+        get event_check_ins_path(event)
+
+        row = response.parsed_body.css("table#attendee-list tbody tr").find { |tr| tr.text.include?("alex@campus.test") }
+        expect(row.css("button").map(&:text)).to include("Check in")
+      end
+
       it "counts attendees who have already arrived" do
         alex.check_in
 
