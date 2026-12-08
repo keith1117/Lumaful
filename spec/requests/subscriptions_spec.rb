@@ -86,6 +86,15 @@ RSpec.describe "Subscription page", type: :request do
         success_url: subscription_url(checkout: "success"), cancel_url: subscription_url(checkout: "canceled"))
     end
 
+    it "asks me to try again when Stripe can't be reached to start checkout" do
+      allow(gateway).to receive(:create_checkout).and_raise(Stripe::APIConnectionError.new("connection refused"))
+
+      post checkout_subscription_path
+      follow_redirect!
+
+      expect(body_text).to include("We couldn't reach Stripe. Nothing was charged. Please try again.")
+    end
+
     it "says the payment is still being confirmed after returning from Stripe" do
       get subscription_path(checkout: "success")
 
@@ -202,6 +211,16 @@ RSpec.describe "Subscription page", type: :request do
         "Premium ends on #{long_date(20.days.from_now)}. You keep Premium features until then.")
       expect(buttons).to include("Resume Premium")
       expect(user.reload).to be_premium
+    end
+
+    it "leaves Premium unchanged and asks me to try again when Stripe can't be reached" do
+      allow(gateway).to receive(:cancel_at_period_end).and_raise(Stripe::APIConnectionError.new("timeout"))
+
+      delete subscription_path
+      follow_redirect!
+
+      expect(subscription.reload.cancel_at_period_end).to be(false)
+      expect(body_text).to include("We couldn't reach Stripe. Nothing was charged. Please try again.")
     end
 
     it "resumes Premium before the period ends" do
