@@ -51,13 +51,19 @@ class EventRsvp < ApplicationRecord
     status == GOING && !admission_state.in?(%w[ pending waitlisted ])
   end
 
+  # Locks the event, like RSVP changes do, so a check-in and an RSVP update
+  # for the same event wait for each other. Eligibility is checked on the
+  # reloaded row, not on what the page showed.
   def check_in
-    unless eligible_for_check_in?
-      errors.add(:base, "Attendee is not eligible for check-in")
-      return false
-    end
+    event.with_lock do
+      reload
+      unless eligible_for_check_in?
+        errors.add(:base, "Attendee is not eligible for check-in")
+        next false
+      end
 
-    with_lock { checked_in? || update(checked_in_at: Time.current) }
+      checked_in? || update(checked_in_at: Time.current)
+    end
   end
 
   private
