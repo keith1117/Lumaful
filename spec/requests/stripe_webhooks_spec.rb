@@ -1,0 +1,108 @@
+require "rails_helper"
+
+RSpec.describe "Stripe webhooks", type: :request do
+  let(:secret) { "whsec_spec_secret" }
+  let(:user) { create(:user) }
+
+  around do |example|
+    previous = ENV["STRIPE_WEBHOOK_SECRET"]
+    ENV["STRIPE_WEBHOOK_SECRET"] = secret
+    example.run
+  ensure
+    ENV["STRIPE_WEBHOOK_SECRET"] = previous
+  end
+
+  def stripe_event(type, object)
+    { id: "evt_#{SecureRandom.hex(4)}", object: "event", type: type, data: { object: object } }
+  end
+
+  def checkout_completed(for_user: user)
+    stripe_event("checkout.session.completed",
+      id: "cs_1", object: "checkout.session", mode: "subscription",
+      client_reference_id: for_user.id.to_s, customer: "cus_1", subscription: "sub_1")
+  end
+
+  def deliver(event, signed_with: secret)
+    payload = event.to_json
+    timestamp = Time.current.to_i
+    signature = OpenSSL::HMAC.hexdigest("SHA256", signed_with, "#{timestamp}.#{payload}")
+    post stripe_webhook_path, params: payload,
+      headers: { "CONTENT_TYPE" => "application/json", "Stripe-Signature" => "t=#{timestamp},v1=#{signature}" }
+  end
+
+  describe "checkout.session.completed" do
+    it "gives the user Premium" do
+      deliver(checkout_completed)
+
+      expect(response).to have_http_status(:ok)
+      expect(user.reload).to be_premium
+      expect(user.subscription).to have_attributes(stripe_customer_id: "cus_1", stripe_subscription_id: "sub_1")
+    end
+
+    it "creates only one subscription when Stripe sends it twice" do
+      2.times { deliver(checkout_completed) }
+
+      expect(Subscription.where(user: user).count).to eq(1)
+    end
+
+    it "ignores a checkout for an account that no longer exists" do
+      gone = create(:user).tap(&:destroy)
+
+      deliver(checkout_completed(for_user: gone))
+
+      expect(response).to have_http_status(:ok)
+      expect(Subscription.count).to eq(0)
+    end
+  end
+
+  describe "customer.subscription.updated" do
+    let!(:subscription) do
+      Subscription.activate!(user: user, stripe_customer_id: "cus_1", stripe_subscription_id: "sub_1")
+    end
+
+    it "copies the renewal date and cancel setting from Stripe" do
+      period_end = 20.days.from_now.change(usec: 0)
+
+      deliver(stripe_event("customer.subscription.updated",
+        id: "sub_1", object: "subscription", status: "active",
+        cancel_at_period_end: true, current_period_end: period_end.to_i))
+
+      expect(subscription.reload).to have_attributes(cancel_at_period_end: true, current_period_end: period_end)
+    end
+  end
+
+  describe "customer.subscription.deleted" do
+    it "moves the user back to Free" do
+      Subscription.activate!(user: user, stripe_customer_id: "cus_1", stripe_subscription_id: "sub_1")
+
+      deliver(stripe_event("customer.subscription.deleted", id: "sub_1", object: "subscription", status: "canceled"))
+
+      expect(response).to have_http_status(:ok)
+      expect(user.reload).not_to be_premium
+      expect(user.plan).to eq(Plan.free)
+    end
+  end
+
+  it "accepts event types it doesn't handle" do
+    deliver(stripe_event("invoice.paid", id: "in_1", object: "invoice"))
+
+    expect(response).to have_http_status(:ok)
+  end
+
+  describe "signature checks" do
+    it "rejects a webhook signed with the wrong secret" do
+      deliver(checkout_completed, signed_with: "whsec_wrong")
+
+      expect(response).to have_http_status(:bad_request)
+      expect(user.reload).not_to be_premium
+      expect(Subscription.count).to eq(0)
+    end
+
+    it "rejects a webhook without a signature" do
+      post stripe_webhook_path, params: checkout_completed.to_json, headers: { "CONTENT_TYPE" => "application/json" }
+
+      expect(response).to have_http_status(:bad_request)
+      expect(Subscription.count).to eq(0)
+    end
+  end
+end
