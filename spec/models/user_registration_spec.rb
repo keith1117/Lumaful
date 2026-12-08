@@ -54,6 +54,10 @@ RSpec.describe User, "registration" do
       it "is taken when only surrounding spaces differ" do
         expect(registering(email: "  casey@campus.test ")).not_to be_valid
       end
+
+      it "is refused by the database even if the validation is skipped" do
+        expect { registering(name: "Race").save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
+      end
     end
   end
 
