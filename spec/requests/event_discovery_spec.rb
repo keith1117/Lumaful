@@ -14,8 +14,11 @@ RSpec.describe "Event discovery", type: :request do
 
   def create_event(title, category:, location: "Brooklyn", starts_at: 3.days.from_now,
                    visibility: Event::PUBLIC_VISIBILITY)
-    Event.create!(user: host, title: title, category: category, location: location,
-                  starts_at: starts_at, visibility: visibility)
+    event = Event.create!(user: host, title: title, category: category, location: location,
+                          starts_at: 1.day.from_now, visibility: visibility)
+    # New events can't start in the past, so move the start time after saving.
+    event.update_columns(starts_at: starts_at)
+    event
   end
 
   def log_in(account)

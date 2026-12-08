@@ -5,8 +5,11 @@ RSpec.describe Event, type: :model do
   let(:host) { User.create!(name: "Event Host", email: "host@example.test") }
 
   def create_event(title, category: nil, location: "Brooklyn", description: nil, starts_at: 3.days.from_now)
-    Event.create!(user: host, title: title, category: category, location: location,
-                  description: description, starts_at: starts_at, visibility: Event::PUBLIC_VISIBILITY)
+    event = Event.create!(user: host, title: title, category: category, location: location,
+                          description: description, starts_at: 1.day.from_now, visibility: Event::PUBLIC_VISIBILITY)
+    # New events can't start in the past, so move the start time after saving.
+    event.update_columns(starts_at: starts_at)
+    event
   end
 
   describe "category" do

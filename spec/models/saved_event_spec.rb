@@ -13,6 +13,20 @@ RSpec.describe "SavedEvent", type: :model do
     expect(saved_event.reload).to have_attributes(user: member, event: event)
   end
 
+  it "requires a member" do
+    saved_event = SavedEvent.new(event: event)
+
+    expect(saved_event).not_to be_valid
+    expect(saved_event.errors[:user]).to be_present
+  end
+
+  it "requires an event" do
+    saved_event = SavedEvent.new(user: member)
+
+    expect(saved_event).not_to be_valid
+    expect(saved_event.errors[:event]).to be_present
+  end
+
   it "rejects a second save for the same member and event" do
     SavedEvent.create!(user: member, event: event)
 

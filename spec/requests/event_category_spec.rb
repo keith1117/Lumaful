@@ -11,9 +11,8 @@ RSpec.describe "Event category", type: :request do
   end
 
   def create_event(category:)
-    post events_path, params: { event: { title: "Robotics Hackathon", user_id: host.id, starts_at: 3.days.from_now,
-                                         location: "Brooklyn", visibility: Event::PUBLIC_VISIBILITY,
-                                         category: category } }
+    post events_path, params: { event: { title: "Robotics Hackathon", starts_at: 3.days.from_now,
+                                         location: "Brooklyn", visibility: "public", category: category } }
   end
 
   it "offers every category in the event form" do
