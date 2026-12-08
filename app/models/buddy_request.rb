@@ -4,6 +4,8 @@ class BuddyRequest < ApplicationRecord
   belongs_to :receiver, class_name: "User"
 
   enum :status, { pending: 0, accepted: 1, declined: 2 }
+  # What the receiver can reply with.
+  ANSWERS = %w[accepted declined].freeze
 
   # A request between two people for an event, no matter who sent it.
   scope :between, ->(user, other) { where(sender: user, receiver: other).or(where(sender: other, receiver: user)) }
@@ -20,6 +22,14 @@ class BuddyRequest < ApplicationRecord
 
   def other_person_id(user)
     sender_id == user.id ? receiver_id : sender_id
+  end
+
+  # Saves the receiver's reply. False if it was already answered or the
+  # reply isn't accept or decline.
+  def answer(reply)
+    return false unless pending? && reply.in?(ANSWERS)
+
+    update(status: reply)
   end
 
   validate :not_sent_to_yourself
