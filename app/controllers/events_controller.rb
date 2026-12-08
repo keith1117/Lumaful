@@ -8,13 +8,19 @@ class EventsController < ApplicationController
   # GET /events or /events.json
   def index
     @events = Event.visible_to(current_user)
+    # Map view shows the pins, the list view uses the search filters. The JSON API stays the same.
+    if params[:view] == "map"
+      @map_events = @events.mappable.order(:starts_at)
+      @unmapped_count = @events.count - @map_events.count
+    elsif request.format.html?
+      @recommended_events = current_user&.recommended_events
+      @events = @events.discover(query: params[:q], category: params[:category], location: params[:location])
+    end
   end
 
   # GET /events/1 or /events/1.json
   def show
     @going_attendees = @event.going_attendees if current_user
-    @show_rsvp_panel = @event.accepts_rsvp_from?(current_user)
-    @current_rsvp = @event.event_rsvps.find_by(user: current_user) if @show_rsvp_panel
   end
 
   # GET /events/new
@@ -33,7 +39,7 @@ class EventsController < ApplicationController
     respond_to do |format|
       if @event.save
         EventReminderJob.schedule(@event)
-        format.html { redirect_to @event, notice: "Event was successfully created." }
+        format.html { redirect_to @event, notice: "Event was successfully created.", flash: geocoding_flash }
         format.json { render :show, status: :created, location: @event }
       else
         format.html { render :new, status: :unprocessable_content }
@@ -56,7 +62,7 @@ class EventsController < ApplicationController
 
     respond_to do |format|
       if updated
-        format.html { redirect_to @event, notice: "Event was successfully updated.", status: :see_other }
+        format.html { redirect_to @event, notice: "Event was successfully updated.", flash: geocoding_flash, status: :see_other }
         format.json { render :show, status: :ok, location: @event }
       else
         format.html { render :edit, status: :unprocessable_content }
@@ -83,8 +89,16 @@ class EventsController < ApplicationController
       @event = Event.find(params.expect(:id))
     end
 
+    # Visitors on the website get sent to sign in, since the event might be
+    # visible once they do. JSON requests keep the normal 401/403.
     def require_event_visibility
-      deny_event_access unless Event.visible_to(current_user).exists?(@event.id)
+      return if Event.visible_to(current_user).exists?(@event.id)
+
+      if current_user.nil? && request.format.html?
+        redirect_to new_user_session_path, alert: t("events.sign_in_to_view")
+      else
+        deny_event_access
+      end
     end
 
     def require_cancelable
@@ -117,7 +131,17 @@ class EventsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def event_params
-      params.expect(event: [ :title, :starts_at, :ends_at, :location, :visibility, :description,
-        :capacity, :approval_required, :graphic ])
+      params.expect(event: [ :title, :starts_at, :ends_at, :location, :visibility, :description, :online,
+        :capacity, :approval_required, :graphic, :category ])
+    end
+
+    # Tells the host where the address landed on the map, or warns them when
+    # the geocoder couldn't place it. Nothing when the address wasn't geocoded.
+    def geocoding_flash
+      case @event.geocode_result
+      when :found then { location: t("events.map.mapped_to", place: @event.geocoding.place_name) }
+      when :not_found then { alert: t("events.map.address_not_found") }
+      else {}
+      end
     end
 end

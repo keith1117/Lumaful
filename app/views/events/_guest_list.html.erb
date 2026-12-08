@@ -1,0 +1,14 @@
+<section data-guest-list>
+  <h2>Guest list</h2>
+  <% if attendees.nil? %>
+    <p><%= t("rsvps.sign_in_to_see_guests") %></p>
+  <% elsif attendees.empty? %>
+    <p><%= t("rsvps.no_guests") %></p>
+  <% else %>
+    <ul>
+      <% attendees.each do |attendee| %>
+        <li><%= attendee.name %></li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

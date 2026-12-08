@@ -27,7 +27,7 @@
       <% @attending_rsvps.each do |rsvp| %>
         <li data-event-id="<%= rsvp.event_id %>">
           <%= rsvp.event.title %>
-          <span><%= rsvp.response_label %></span>
+          <span><%= rsvp.label %></span>
           <% if rsvp.event.accepts_rsvp_from?(current_user) %>
             <%= link_to "Change RSVP", event_path(rsvp.event, anchor: dom_id(rsvp.event, :rsvp)) %>
           <% end %>

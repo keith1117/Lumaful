@@ -1,0 +1,30 @@
+<% content_for :title, "My interests" %>
+
+<p style="color: green"><%= notice %></p>
+<%= tag.p(alert, role: "alert") if alert %>
+<%= tag.p(@error, role: "alert") if @error %>
+
+<h1>My interests</h1>
+
+<% if @interest_names.empty? %>
+  <p>You haven't picked any interests yet.</p>
+<% end %>
+
+<%= form_with url: interests_path, method: :patch do |form| %>
+  <%# The presets first, then any custom interests so they can be unticked too. %>
+  <% (Interest::PRESETS | @interest_names).each do |name| %>
+    <div>
+      <%= check_box_tag "interest_names[]", name, @interest_names.include?(name), id: "interest_#{name.parameterize}" %>
+      <%= label_tag "interest_#{name.parameterize}", name %>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :custom_interest, "Add your own interest" %>
+    <%= form.text_field :custom_interest %>
+  </div>
+
+  <%= form.submit "Save interests" %>
+<% end %>
+
+<%= link_to "Back to events", events_path %>
