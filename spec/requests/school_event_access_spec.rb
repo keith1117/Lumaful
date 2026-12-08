@@ -55,4 +55,34 @@ RSpec.describe "School event access", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to include("title" => event.title, "description" => event.description)
   end
+
+  context "when a signed-in student has not verified a school email" do
+    let(:unverified) { User.create!(name: "New Student", email: "new@campus.test", password: password) }
+
+    before { post user_session_path, params: { user: { email: unverified.email, password: password } } }
+
+    it "asks them to verify instead of showing the school event" do
+      get event_path(restricted_event)
+
+      expect(response).to have_http_status(:forbidden)
+      expect(response.body).to include("Verify your school email to view this event.")
+      expect(response.body).not_to include(restricted_event.title, restricted_event.location)
+    end
+
+    it "does not offer an RSVP button" do
+      get event_path(restricted_event)
+
+      expect(response.body).not_to include("Going")
+    end
+  end
+
+  it "keeps the general message for a verified student outside the event's community" do
+    log_in
+
+    get event_path(restricted_event)
+
+    expect(response).to have_http_status(:forbidden)
+    expect(response.body).to include("You do not have access to this event.")
+    expect(response.body).not_to include("Verify your school email")
+  end
 end
