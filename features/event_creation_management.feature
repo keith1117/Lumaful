@@ -145,10 +145,14 @@ Feature: Event creation and management
     Given I am on the Free plan
     And I have created a public event "Board Game Night"
     And I have created a public event "Study Group"
+    When I submit a valid event creation request for "Trivia Night"
+    Then I should see "You've reached the Free plan's limit of 2 active events."
+    And I should still host 2 events
     When I go to the event page for "Board Game Night"
     And I press "Cancel Event"
-    And I go to "the new event page"
-    Then I should see a "Create Event" button
+    And I submit a valid event creation request for "Trivia Night"
+    Then I should see "Event was successfully created."
+    And I should still host 3 events
 
   # ---------------------------------------------------------------------------
   # Story 4: Add an event graphic
