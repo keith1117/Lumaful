@@ -9,12 +9,12 @@ class BuddyRequestsController < ApplicationController
     if buddy_request.save
       redirect_to event_buddies_path(@event), notice: "Buddy request sent to #{receiver.name}."
     else
-      redirect_to event_buddies_path(@event), alert: "You can't send a buddy request to #{receiver.name}."
+      refuse_request(receiver)
     end
   # Two requests for the same pair at the same moment both pass validation, and
   # the database index stops the second one.
   rescue ActiveRecord::RecordNotUnique
-    redirect_to event_buddies_path(@event), alert: "You can't send a buddy request to #{receiver.name}."
+    refuse_request(receiver)
   end
 
   # PATCH /events/:event_id/buddy_requests/:id
@@ -31,4 +31,9 @@ class BuddyRequestsController < ApplicationController
       redirect_to event_buddies_path(@event), alert: "That buddy request can't be changed."
     end
   end
+
+  private
+    def refuse_request(receiver)
+      redirect_to event_buddies_path(@event), alert: "You can't send a buddy request to #{receiver.name}."
+    end
 end
