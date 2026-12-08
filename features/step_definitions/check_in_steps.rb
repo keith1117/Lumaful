@@ -46,7 +46,7 @@ end
 
 When("I check in {string}") do |email|
   @check_in_requested_at = Time.current
-  within bdd_attendee_row(email) { click_button "Check in" }
+  within(bdd_attendee_row(email)) { click_button "Check in" }
 end
 
 Then("{string} should have a recorded arrival time for {string}") do |email, title|
