@@ -48,6 +48,17 @@ RSpec.describe Billing::StripeGateway do
     end
   end
 
+  describe "#cancel_now" do
+    it "cancels the subscription in Stripe immediately" do
+      request = stub_request(:delete, "https://api.stripe.com/v1/subscriptions/sub_1")
+        .to_return(stripe_json(id: "sub_1", object: "subscription", status: "canceled"))
+
+      gateway.cancel_now(subscription)
+
+      expect(request).to have_been_made.once
+    end
+  end
+
   describe "#resume" do
     it "asks Stripe to keep renewing the subscription" do
       request = stub_request(:post, "https://api.stripe.com/v1/subscriptions/sub_1")
