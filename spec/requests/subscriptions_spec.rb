@@ -106,6 +106,50 @@ RSpec.describe "Subscription page", type: :request do
     end
   end
 
+  context "with a past-due subscription Stripe is still trying to bill" do
+    before do
+      sign_in user
+      subscribe(status: "past_due")
+    end
+
+    let(:past_due) { "Your Premium payment is past due. Update your payment details with Stripe instead of starting a new checkout." }
+
+    it "explains the problem instead of offering an upgrade" do
+      get subscription_path
+
+      expect(body_text).to include("Current plan: Free", past_due)
+      expect(buttons).not_to include("Upgrade to Premium")
+    end
+
+    it "refuses a new checkout so they aren't billed twice" do
+      post checkout_subscription_path
+      follow_redirect!
+
+      expect(body_text).to include(past_due)
+      expect(gateway.checkouts).to be_empty
+    end
+
+    it "refuses the checkout review page too" do
+      get checkout_subscription_path
+
+      expect(response).to redirect_to(subscription_path)
+    end
+  end
+
+  context "after Premium was canceled" do
+    before do
+      sign_in user
+      subscribe(status: "canceled", period_end: 3.days.ago)
+    end
+
+    it "lets them check out again" do
+      post checkout_subscription_path
+
+      expect(response).to redirect_to(gateway.checkout_url)
+      expect(gateway.checkouts.size).to eq(1)
+    end
+  end
+
   context "on Premium" do
     before { sign_in user }
 
