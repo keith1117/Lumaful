@@ -24,8 +24,6 @@ class Event < ApplicationRecord
 
   validates :category, inclusion: { in: CATEGORIES }, allow_blank: true
 
-  # Events that haven't started yet.
-  scope :upcoming, -> { where("events.starts_at > ?", Time.current) }
   # No category picked means no filter.
   scope :in_category, ->(category) { where(category: category) if category.present? }
 

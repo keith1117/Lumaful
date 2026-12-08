@@ -80,16 +80,6 @@ RSpec.describe Event, type: :model do
     end
   end
 
-  describe ".upcoming" do
-    it "leaves out events that already started and events with no start time" do
-      upcoming = create_event("Robotics Hackathon", starts_at: 3.days.from_now)
-      create_event("Spring Career Fair", starts_at: 10.days.ago)
-      create_event("Date TBD", starts_at: nil)
-
-      expect(Event.upcoming).to contain_exactly(upcoming)
-    end
-  end
-
   describe "combining the discovery scopes" do
     it "only returns events that match the keyword, category and location together" do
       showdown = create_event("Trivia Showdown", category: "Tech", location: "Brooklyn")
@@ -98,7 +88,7 @@ RSpec.describe Event, type: :model do
       create_event("Brooklyn Tech Social", category: "Tech", location: "Brooklyn")
       create_event("Old Trivia Night", category: "Tech", location: "Brooklyn", starts_at: 1.day.ago)
 
-      results = Event.upcoming.search("trivia").in_category("Tech").near("Brooklyn")
+      results = Event.not_ended.search("trivia").in_category("Tech").near("Brooklyn")
 
       expect(results).to contain_exactly(showdown)
     end
