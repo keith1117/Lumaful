@@ -25,10 +25,10 @@
         <tr>
           <td class="attendee-name"><%= rsvp.user.name %></td>
           <td class="attendee-email"><%= rsvp.user.email %></td>
-          <td class="rsvp-state"><%= rsvp.label %></td>
+          <td class="rsvp-state"><%= check_in_rsvp_state(rsvp) %></td>
           <td class="check-in-status"><%= rsvp.checked_in? ? "Checked in" : "Not checked in" %></td>
           <td>
-            <% unless rsvp.checked_in? %>
+            <% if rsvp.eligible_for_check_in? && !rsvp.checked_in? %>
               <%= button_to "Check in", event_check_ins_path(@event), params: { event_rsvp_id: rsvp.id } %>
             <% end %>
           </td>
