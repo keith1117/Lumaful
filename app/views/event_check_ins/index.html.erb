@@ -1,0 +1,41 @@
+<% content_for :title, "Check-in: #{@event.title}" %>
+
+<p style="color: green"><%= notice %></p>
+<%= render "shared/alert" %>
+
+<h1>Check-in: <%= @event.title %></h1>
+
+<p>Checked in: <strong id="checked-in-count"><%= @checked_in_count %></strong></p>
+
+<%= form_with url: event_check_ins_path(@event), method: :get do |form| %>
+  <%= form.label :q, "Search attendees" %>
+  <%= form.search_field :q, value: @query %>
+  <%= form.submit "Search", name: nil %>
+<% end %>
+
+<% if @rsvps.empty? %>
+  <p>No matching attendees</p>
+<% else %>
+  <table id="attendee-list">
+    <thead>
+      <tr><th>Name</th><th>Email</th><th>RSVP</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+      <% @rsvps.each do |rsvp| %>
+        <tr>
+          <td class="attendee-name"><%= rsvp.user.name %></td>
+          <td class="attendee-email"><%= rsvp.user.email %></td>
+          <td class="rsvp-state"><%= rsvp.label %></td>
+          <td class="check-in-status"><%= rsvp.checked_in? ? "Checked in" : "Not checked in" %></td>
+          <td>
+            <% unless rsvp.checked_in? %>
+              <%= button_to "Check in", event_check_ins_path(@event), params: { event_rsvp_id: rsvp.id } %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<p><%= link_to "Back to event", @event %></p>

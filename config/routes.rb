@@ -34,6 +34,7 @@ Rails.application.routes.draw do
     resources :event_posts, only: :create
     resource :saved_event, only: :create
     resource :attendance, only: :update, controller: "event_attendances"
+    resources :check_ins, only: %i[ index create ], controller: "event_check_ins"
     resource :text_blast, only: :create
     patch :cancel, on: :member
     resource :buddy_matching, only: %i[ create destroy ]

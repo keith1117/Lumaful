@@ -46,8 +46,13 @@ class EventRsvp < ApplicationRecord
     checked_in_at.present?
   end
 
+  # Going RSVPs that aren't still pending approval or on the waitlist.
+  def eligible_for_check_in?
+    status == GOING && !admission_state.in?(%w[ pending waitlisted ])
+  end
+
   def check_in
-    unless status == GOING && !admission_state.in?(%w[ pending waitlisted ])
+    unless eligible_for_check_in?
       errors.add(:base, "Attendee is not eligible for check-in")
       return false
     end
