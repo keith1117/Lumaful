@@ -69,6 +69,28 @@ RSpec.describe "Stripe webhooks", type: :request do
 
       expect(subscription.reload).to have_attributes(cancel_at_period_end: true, current_period_end: period_end)
     end
+
+    it "reads the renewal date from the subscription item when Stripe sends it there" do
+      period_end = 20.days.from_now.change(usec: 0)
+
+      deliver(stripe_event("customer.subscription.updated",
+        id: "sub_1", object: "subscription", status: "active", cancel_at_period_end: false,
+        items: { object: "list", data: [ { id: "si_1", object: "subscription_item", current_period_end: period_end.to_i } ] }))
+
+      expect(response).to have_http_status(:ok)
+      expect(subscription.reload.current_period_end).to eq(period_end)
+    end
+
+    { "trialing" => "active", "unpaid" => "past_due", "incomplete" => "past_due", "paused" => "past_due" }.each do |stripe_status, stored|
+      it "stores Stripe's #{stripe_status} status as #{stored}" do
+        deliver(stripe_event("customer.subscription.updated",
+          id: "sub_1", object: "subscription", status: stripe_status,
+          cancel_at_period_end: false, current_period_end: 20.days.from_now.to_i))
+
+        expect(response).to have_http_status(:ok)
+        expect(subscription.reload.status).to eq(stored)
+      end
+    end
   end
 
   describe "customer.subscription.deleted" do
