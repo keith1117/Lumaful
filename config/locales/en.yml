@@ -29,3 +29,36 @@
 
 en:
   hello: "Hello world"
+  events:
+    map:
+      mapped_to: "Mapped to %{place}. If that's not the right place, edit the address."
+      address_not_found: "We couldn't find that address on the map. Check the address and try again."
+      unmapped_note:
+        one: "%{count} listed event isn't on the map."
+        other: "%{count} listed events aren't on the map."
+    not_authorized: "You are not authorized to manage this event."
+    canceled: "Event was canceled."
+    sign_in_to_view: "Sign in to view this event."
+  rsvps:
+    going: "You're going!"
+    saved: "Your RSVP was saved."
+    updated: "Your RSVP was updated."
+    waitlisted: "You're on the waitlist."
+    pending: "The host will review your RSVP."
+    sign_in_required: "You need to sign in to RSVP."
+    closed: "RSVPs are closed for this event."
+    event_canceled: "This event was canceled."
+    sign_in_to_see_guests: "Sign in to see who's going"
+    no_guests: "No one has RSVPed yet. Be the first!"
+    verify_school: "Verify your school email to RSVP to this event."
+    host: "Hosts cannot RSVP to their own event."
+  activerecord:
+    errors:
+      models:
+        event:
+          attributes:
+            base:
+              starts_in_the_past: "Start time must be in the future"
+            graphic:
+              not_an_image: "must be a JPEG or PNG image"
+              too_large: "must be smaller than 5 MB"

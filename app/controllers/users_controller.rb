@@ -1,5 +1,7 @@
 class UsersController < ApplicationController
+  before_action :authenticate_user!, only: %i[ edit update destroy ]
   before_action :set_user, only: %i[ show edit update destroy ]
+  before_action :require_account_owner, only: %i[ edit update destroy ]
 
   # GET /users or /users.json
   def index
@@ -61,6 +63,10 @@ class UsersController < ApplicationController
     # Use callbacks to share common setup or constraints between actions.
     def set_user
       @user = User.find(params.expect(:id))
+    end
+
+    def require_account_owner
+      deny_access("You can only manage your own account.") unless @user.id == current_user.id
     end
 
     # Only allow a list of trusted parameters through.

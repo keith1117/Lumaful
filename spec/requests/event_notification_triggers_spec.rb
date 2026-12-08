@@ -29,8 +29,8 @@ RSpec.describe "Event notification triggers", type: :request do
     starts_at = 1.week.from_now.change(usec: 0)
 
     expect do
-      post events_path, params: { event: { title: "Campus Game Night", user_id: host.id,
-        visibility: Event::PUBLIC_VISIBILITY, starts_at: starts_at.iso8601, location: "Room 204" } }
+      post events_path, params: { event: { title: "Campus Game Night",
+        visibility: "public", starts_at: starts_at.iso8601, location: "Room 204" } }
       expect(response).to have_http_status(:redirect)
     end.to have_enqueued_job(EventReminderJob).with(kind_of(Integer), starts_at.utc.iso8601(6)).at(starts_at - 24.hours)
   end
@@ -99,7 +99,7 @@ RSpec.describe "Event notification triggers", type: :request do
     rsvp = EventRsvp.create!(user: member, event: event, status: 0, admission_state: "confirmed")
     log_in(host)
 
-    patch event_path(event), params: { event: { status: "canceled" } }
+    patch cancel_event_path(event)
     expect(event.reload).to be_canceled
     rsvp.update!(admission_state: "canceled")
     perform_enqueued_jobs
@@ -114,7 +114,7 @@ RSpec.describe "Event notification triggers", type: :request do
       patch event_path(event), params: { event: { location: "Unexpected location" } }
     end.not_to have_enqueued_job
 
-    expect(response).to have_http_status(:forbidden)
+    expect(response).to redirect_to(events_path)
     expect(event.reload.location).to eq("Room 204")
   end
 end

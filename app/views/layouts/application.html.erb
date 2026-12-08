@@ -24,6 +24,10 @@
   </head>
 
   <body>
+    <% if current_user %>
+      <nav><%= button_to "Sign out", destroy_user_session_path, method: :delete %></nav>
+    <% end %>
+
     <%= yield %>
   </body>
 </html>

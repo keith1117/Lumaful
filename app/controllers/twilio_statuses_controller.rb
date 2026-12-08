@@ -11,9 +11,19 @@ class TwilioStatusesController < ApplicationController
     return head :forbidden unless validator.validate(request.original_url, fields, signature)
 
     sid = fields["MessageSid"]
-    if sid.present?
-      NotificationDelivery.find_by(channel: "sms", provider_id: sid)&.record_provider_status!(sid, fields["MessageStatus"])
-    end
+    delivery_for_callback(sid)&.record_provider_status!(sid, fields["MessageStatus"]) if sid.present?
     head :no_content
+  end
+
+  private
+
+  def delivery_for_callback(sid)
+    delivery_token = request.query_parameters["delivery_token"]
+    case delivery_token
+    when nil
+      NotificationDelivery.find_by(channel: "sms", provider_id: sid)
+    when String
+      NotificationDelivery.find_signed(delivery_token, purpose: NotificationDelivery::TWILIO_CALLBACK_PURPOSE)
+    end
   end
 end

@@ -45,6 +45,10 @@ RSpec.describe "Interest", type: :model do
       expect(Interest.for("  tech ")).to eq(tech)
     end
 
+    it "uses the preset's spelling when a preset is typed in another case" do
+      expect(Interest.for(" tech ").name).to eq("Tech")
+    end
+
     it "builds a new unsaved interest when none match" do
       interest = Interest.for(" Chess ")
 

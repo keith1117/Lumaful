@@ -14,8 +14,11 @@ RSpec.describe "Event discovery", type: :request do
 
   def create_event(title, category:, location: "Brooklyn", starts_at: 3.days.from_now,
                    visibility: Event::PUBLIC_VISIBILITY)
-    Event.create!(user: host, title: title, category: category, location: location,
-                  starts_at: starts_at, visibility: visibility)
+    event = Event.create!(user: host, title: title, category: category, location: location,
+                          starts_at: 1.day.from_now, visibility: visibility)
+    # New events can't start in the past, so move the start time after saving.
+    event.update_columns(starts_at: starts_at)
+    event
   end
 
   def log_in(account)
@@ -55,6 +58,23 @@ RSpec.describe "Event discovery", type: :request do
 
       expect(discovery_results).to include("Robotics Hackathon", "Jazz in the Park", "AI Reading Group")
       expect(discovery_results).not_to include("Spring Career Fair", "Founders Dinner")
+    end
+
+    it "keeps showing an event that is still going" do
+      jazz.update_columns(starts_at: 1.hour.ago, ends_at: 2.hours.from_now)
+
+      get events_path
+
+      expect(discovery_results).to include("Jazz in the Park")
+    end
+
+    it "hides events the host canceled" do
+      jazz.cancel!
+
+      get events_path
+
+      expect(discovery_results).to include("Robotics Hackathon")
+      expect(discovery_results).not_to include("Jazz in the Park")
     end
 
     it "lets the host find their own private event" do

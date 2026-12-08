@@ -69,7 +69,10 @@ RSpec.describe User, type: :model do
     let(:host) { User.create!(name: "Event Host", email: "host@example.test") }
 
     def create_event(title, category:, starts_at: 3.days.from_now, visibility: Event::PUBLIC_VISIBILITY)
-      Event.create!(user: host, title: title, category: category, starts_at: starts_at, visibility: visibility)
+      event = Event.create!(user: host, title: title, category: category, starts_at: 1.day.from_now, visibility: visibility)
+      # New events can't start in the past, so move the start time after saving.
+      event.update_columns(starts_at: starts_at)
+      event
     end
 
     it "lists upcoming events in the user's interests, soonest first" do
@@ -87,6 +90,20 @@ RSpec.describe User, type: :model do
       user.replace_interests!(%w[Tech])
 
       expect(user.recommended_events).to be_empty
+    end
+
+    it "leaves out events the host canceled" do
+      create_event("Rained Out Hackathon", category: "Tech").cancel!
+      user.replace_interests!(%w[Tech])
+
+      expect(user.recommended_events).to be_empty
+    end
+
+    it "still matches an interest that was saved in lowercase" do
+      hackathon = create_event("Robotics Hackathon", category: "Tech")
+      user.interests << Interest.create!(name: "tech")
+
+      expect(user.recommended_events).to eq([ hackathon ])
     end
 
     it "is empty when the user has no interests" do

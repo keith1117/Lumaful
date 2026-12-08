@@ -1,7 +1,10 @@
 <div id="<%= dom_id event %>">
+  <%= event_graphic_tag(event) %>
+
   <div>
     <strong>Title:</strong>
-    <%= event.title %>
+    <%# Links to the event from the list, but stays plain text on the event's own page. %>
+    <%= link_to_unless_current event.title, event %>
   </div>
 
   <div>
@@ -18,6 +21,13 @@
     <strong>Location:</strong>
     <%= event.location %>
   </div>
+
+  <% if event.category.present? %>
+    <div>
+      <strong>Category:</strong>
+      <%= event.category %>
+    </div>
+  <% end %>
 
   <div>
     <strong>Visibility:</strong>
