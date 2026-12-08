@@ -1,0 +1,17 @@
+<% if current_user %>
+  <section id="recommended-events">
+    <h2>Recommended for you</h2>
+    <% if recommended_events.empty? %>
+      <p>No recommended events right now. Try adding more interests.</p>
+    <% else %>
+      <ul>
+        <% recommended_events.each do |event| %>
+          <li><%= link_to event.title, event %></li>
+        <% end %>
+      </ul>
+    <% end %>
+    <%= link_to "My interests", edit_interests_path %>
+  </section>
+<% else %>
+  <p>Sign in and pick your interests to get recommendations.</p>
+<% end %>

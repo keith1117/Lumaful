@@ -40,8 +40,8 @@ Given("I already host {int} active event(s)") do |count|
 end
 
 Given("{string} has RSVPed {string} to {string}") do |email, response, title|
-  status = { "Going" => :going, "Maybe" => :maybe, "Can't Go" => :not_going }.fetch(response)
-  EventRsvp.create!(event: event_titled(title), user: find_or_create_user(email), status: status)
+  EventRsvp.create!(event: event_titled(title), user: find_or_create_user(email),
+                    status: EventRsvp.response_status(RSVP_STATUS_PARAMS.fetch(response)))
 end
 
 # --- Navigation ------------------------------------------------------------

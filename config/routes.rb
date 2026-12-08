@@ -28,16 +28,20 @@ Rails.application.routes.draw do
   resources :notifications, only: %i[ index show update ]
   post "webhooks/twilio/status", to: "twilio_statuses#create", as: :twilio_status
   resources :event_rsvps
-  resources :events do
+  resources :events, except: :destroy do
     resources :event_posts, only: :create
     resource :saved_event, only: :create
     resource :attendance, only: :update, controller: "event_attendances"
     resource :text_blast, only: :create
+    patch :cancel, on: :member
   end
   resources :saved_events, only: %i[ index destroy ]
   get "me/communities", to: "communities#joined", as: :my_communities
   resources :communities, only: %i[ index show ], concerns: :community_membership_actions
   resources :users
+  # Students only ever edit their own interests, so there's no user id in the URL.
+  get "profile/interests", to: "interests#edit", as: :edit_interests
+  patch "profile/interests", to: "interests#update", as: :interests
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

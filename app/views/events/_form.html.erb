@@ -17,11 +17,6 @@
   </div>
 
   <div>
-    <%= form.label :user_id, style: "display: block" %>
-    <%= form.text_field :user_id %>
-  </div>
-
-  <div>
     <%= form.label :starts_at, style: "display: block" %>
     <%= form.datetime_field :starts_at %>
   </div>
@@ -32,13 +27,28 @@
   </div>
 
   <div>
+    <%= form.label :category, style: "display: block" %>
+    <%= form.select :category, Event::CATEGORIES, include_blank: "No category" %>
+  </div>
+
+  <div>
     <%= form.label :description, style: "display: block" %>
     <%= form.text_area :description %>
   </div>
 
   <div>
+    <%= form.check_box :online %>
+    <%= form.label :online, "Online event" %>
+  </div>
+
+  <div>
     <%= form.label :visibility, style: "display: block" %>
-    <%= form.number_field :visibility %>
+    <%= form.select :visibility, event_visibility_options %>
+  </div>
+
+  <div>
+    <%= form.label :graphic, style: "display: block" %>
+    <%= form.file_field :graphic, accept: Event::GRAPHIC_CONTENT_TYPES.join(",") %>
   </div>
 
   <div>

@@ -14,8 +14,9 @@ Given("{string} has created a public event {string} that started {int} hour(s) a
 end
 
 Given("{string} has created a school-only event {string} for {string}") do |email, title, school_name|
-  event = create_hosted_event(find_or_create_user(email), title: title, visibility: "school_only")
-  event.update!(school: School.find_or_create_by!(name: school_name))
+  school = School.find_or_create_by!(name: school_name)
+  community = Community.find_or_create_by!(name: "#{school_name} Community", school: school)
+  create_hosted_event(find_or_create_user(email), title: title, visibility: "school_only", community: community)
 end
 
 Given("the event {string} has been canceled") do |title|
@@ -24,7 +25,7 @@ end
 
 Given("I have RSVPed {string} to {string}") do |response, title|
   EventRsvp.create!(event: event_titled(title), user: current_user_record,
-                    status: RSVP_STATUS_PARAMS.fetch(response))
+                    status: EventRsvp.response_status(RSVP_STATUS_PARAMS.fetch(response)))
 end
 
 Given("I am not school-verified") do
@@ -36,17 +37,22 @@ Given("I am school-verified at {string}") do |school_name|
   current_user_record.update!(verified_school_id: school.id, school_verified_at: Time.current)
 end
 
+Given("I am school-verified at {string} and in its community") do |school_name|
+  step %(I am school-verified at "#{school_name}")
+  Community.where(school: School.find_by!(name: school_name)).find_each do |community|
+    CommunityMembership.find_or_create_by!(user: current_user_record, community: community)
+                       .update!(status: "active")
+  end
+end
+
 # --- Actions -----------------------------------------------------------------
 
 # Sends the RSVP request without using the page's buttons, the way a user
-# could by crafting the request themselves. A record the user may not see is
-# reported as 404, as Rails does in production; a missing route still fails.
+# could by crafting the request themselves.
 When("I send a {string} RSVP request for {string}") do |response, title|
-  page.driver.submit :post, "/events/#{event_titled(title).id}/rsvp",
+  page.driver.submit :put, event_attendance_path(event_titled(title)),
                      { status: RSVP_STATUS_PARAMS.fetch(response) }
   @last_response_status = page.status_code
-rescue ActiveRecord::RecordNotFound
-  @last_response_status = 404
 end
 
 # --- Outcomes ----------------------------------------------------------------

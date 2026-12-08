@@ -7,28 +7,28 @@ EVENTS_MAP_SELECTOR = %([data-controller~="map"][data-map-pins-value]).freeze
 COORDINATE_TOLERANCE = 0.0001
 MAP_VISIBILITIES = { "public" => 0, "private" => 1, "school_only" => 2 }.freeze
 
-# --- Mapbox ------------------------------------------------------------------
+# --- Geocoding ---------------------------------------------------------------
 
-Given("Mapbox can locate these addresses:") do |table|
+Given("the geocoder can locate these addresses:") do |table|
   table.hashes.each do |row|
-    stub_mapbox_location(row["address"], row["latitude"].to_f, row["longitude"].to_f)
+    stub_geocoder_location(row["address"], row["latitude"].to_f, row["longitude"].to_f)
   end
 end
 
-Given("Mapbox cannot find {string}") do |address|
-  stub_mapbox_not_found(address)
+Given("the geocoder cannot find {string}") do |address|
+  stub_geocoder_not_found(address)
 end
 
-Given("Mapbox is unavailable") do
-  stub_mapbox_unavailable
+Given("the geocoder is unavailable") do
+  stub_geocoder_unavailable
 end
 
-Then("Mapbox should not have been asked to geocode anything") do
-  expect(a_request(:get, MapboxStubs::FORWARD_GEOCODE_URL)).not_to have_been_made
+Then("the geocoder should not have been asked to geocode anything") do
+  expect(a_request(:get, GeocoderStubs::SEARCH_URL)).not_to have_been_made
 end
 
-Then("Mapbox should have been asked to geocode {string}") do |address|
-  request = a_request(:get, MapboxStubs::FORWARD_GEOCODE_URL).with(query: hash_including("q" => address))
+Then("the geocoder should have been asked to geocode {string}") do |address|
+  request = a_request(:get, GeocoderStubs::SEARCH_URL).with(query: hash_including("q" => address))
   expect(request).to have_been_made.once
 end
 
