@@ -5,8 +5,11 @@ RSpec.describe Event, type: :model do
   let(:host) { User.create!(name: "Event Host", email: "host@example.test") }
 
   def create_event(title, category: nil, location: "Brooklyn", description: nil, starts_at: 3.days.from_now)
-    Event.create!(user: host, title: title, category: category, location: location,
-                  description: description, starts_at: starts_at, visibility: Event::PUBLIC_VISIBILITY)
+    event = Event.create!(user: host, title: title, category: category, location: location,
+                          description: description, starts_at: 1.day.from_now, visibility: Event::PUBLIC_VISIBILITY)
+    # New events can't start in the past, so move the start time after saving.
+    event.update_columns(starts_at: starts_at)
+    event
   end
 
   describe "category" do
@@ -77,16 +80,6 @@ RSpec.describe Event, type: :model do
     end
   end
 
-  describe ".upcoming" do
-    it "leaves out events that already started and events with no start time" do
-      upcoming = create_event("Robotics Hackathon", starts_at: 3.days.from_now)
-      create_event("Spring Career Fair", starts_at: 10.days.ago)
-      create_event("Date TBD", starts_at: nil)
-
-      expect(Event.upcoming).to contain_exactly(upcoming)
-    end
-  end
-
   describe "combining the discovery scopes" do
     it "only returns events that match the keyword, category and location together" do
       showdown = create_event("Trivia Showdown", category: "Tech", location: "Brooklyn")
@@ -95,9 +88,25 @@ RSpec.describe Event, type: :model do
       create_event("Brooklyn Tech Social", category: "Tech", location: "Brooklyn")
       create_event("Old Trivia Night", category: "Tech", location: "Brooklyn", starts_at: 1.day.ago)
 
-      results = Event.upcoming.search("trivia").in_category("Tech").near("Brooklyn")
+      results = Event.not_ended.search("trivia").in_category("Tech").near("Brooklyn")
 
       expect(results).to contain_exactly(showdown)
+    end
+  end
+
+  describe ".discover" do
+    it "leaves out canceled events" do
+      hackathon = create_event("Robotics Hackathon")
+      create_event("Rained Out Picnic").cancel!
+
+      expect(Event.discover).to contain_exactly(hackathon)
+    end
+
+    it "keeps an event that already started until it ends" do
+      happening_now = create_event("Robotics Hackathon", starts_at: 1.hour.ago)
+      happening_now.update_columns(ends_at: 2.hours.from_now)
+
+      expect(Event.discover).to include(happening_now)
     end
   end
 end

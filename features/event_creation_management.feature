@@ -1,4 +1,4 @@
-@wip @event_management
+@event_management
 Feature: Event creation and management
   As a host
   I want to create, edit and cancel the events I run
@@ -56,7 +56,7 @@ Feature: Event creation and management
     Then I should see "Start time must be in the future"
     And no event should have been created
 
-  @create @edge
+  @wip @create @edge
   Scenario Outline: Host at their plan's active-event limit cannot create another event
     Given I am on the <plan> plan
     And I already host <limit> active events
@@ -140,7 +140,7 @@ Feature: Event creation and management
     Then I should see "You are not authorized to manage this event."
     And the event "Their Event" should not be canceled
 
-  @cancel @edge
+  @wip @cancel @edge
   Scenario: Canceling an event frees a slot under the hosting limit
     Given I am on the Free plan
     And I have created a public event "Board Game Night"

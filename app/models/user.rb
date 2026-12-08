@@ -40,6 +40,6 @@ class User < ApplicationRecord
 
   # Upcoming events I'm allowed to see in the categories I'm interested in.
   def recommended_events
-    Event.visible_to(self).upcoming.where(category: interests.select(:name)).order(:starts_at)
+    Event.visible_to(self).not_ended.where(category: interests.select(:name)).order(:starts_at)
   end
 end

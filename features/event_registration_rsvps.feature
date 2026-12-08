@@ -1,4 +1,4 @@
-@wip @event_rsvps
+@event_rsvps
 Feature: Event registration and RSVPs
   As an attendee
   I want to RSVP to events and see who else is going
@@ -114,12 +114,13 @@ Feature: Event registration and RSVPs
   # Story 4: RSVP only to events I'm allowed to attend
   # ---------------------------------------------------------------------------
 
-  Scenario Outline: Only school-verified users from the event's school can RSVP to a school-only event
+  # School-only events belong to a school community, and only school-verified
+  # members of that community can open them (see school verification).
+  Scenario Outline: Only verified members of the event's school community can RSVP to a school-only event
     Given "host@example.com" has created a school-only event "Example University Mixer" for "Example University"
     And I am signed in as "alex@example.com"
     And I am <verification>
-    When I go to the event page for "Example University Mixer"
-    And I press "Going"
+    When I send a "Going" RSVP request for "Example University Mixer"
     Then I should see "<message>"
     And I should have <count> RSVPs for "Example University Mixer"
 
@@ -130,8 +131,8 @@ Feature: Event registration and RSVPs
 
     @happy
     Examples: Verified at the event's school
-      | verification             | message       | count |
-      | school-verified at "Example University" | You're going! | 1     |
+      | verification                                    | message       | count |
+      | school-verified at "Example University" and in its community | You're going! | 1     |
 
     @edge
     Examples: Verified at a different school
@@ -143,5 +144,5 @@ Feature: Event registration and RSVPs
     Given "host@example.com" has created a private event "Secret Dinner"
     And I am signed in as "alex@example.com"
     When I send a "Going" RSVP request for "Secret Dinner"
-    Then I should get a "not found" response
+    Then I should get a "forbidden" response
     And I should have 0 RSVPs for "Secret Dinner"

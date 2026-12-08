@@ -1,11 +1,9 @@
 module EventMapFixtures
+  # Columns the map scenarios need that other features still have to add.
+  # canceled_at comes with Event Creation and Management; the rest are real
+  # columns already, so this is skipped once it exists.
   COLUMNS = {
-    online: [ :boolean, { default: false } ],
-    latitude: [ :decimal, { precision: 10, scale: 6 } ],
-    longitude: [ :decimal, { precision: 10, scale: 6 } ],
-    status: [ :integer, { default: 0 } ],
-    canceled_at: [ :datetime, {} ],
-    ends_at: [ :datetime, {} ]
+    canceled_at: [ :datetime, {} ]
   }.freeze
 
   def self.with_event_columns
