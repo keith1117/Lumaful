@@ -1,6 +1,8 @@
 Rails.application.routes.draw do
   devise_for :users, only: :sessions
 
+  get "dashboard", to: "dashboard#show", as: :dashboard
+
   resource :school_verification, only: %i[ new create ] do
     get :confirm, action: :confirmation
     post :confirm, as: :submit_confirmation

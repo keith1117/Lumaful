@@ -1,16 +1,26 @@
-@wip @dashboard_bdd @allow-rescue
+@dashboard_bdd @allow-rescue
 Feature: User Dashboard
 
   Rule: Review the events I host
 
     @ud1 @happy
     Scenario: A host opens an event edit page from Hosting
-      Given I sign in as a Free member
+      Given I sign in to view my dashboard
       And I host "Campus Mixer"
       When I open my dashboard
       Then Hosting lists "Campus Mixer"
       When I choose "Edit Event" for "Campus Mixer" under "Hosting"
       Then I am editing "Campus Mixer"
+
+    @ud1 @edge
+    Scenario: Hosting keeps ended and canceled events without edit links
+      Given I am signed in as "dashboard@example.test"
+      And I have created an event "Alumni Panel" that ended 2 days ago
+      And I have created a public event "Club Night"
+      And the event "Club Night" has been canceled
+      When I open my dashboard
+      Then Hosting lists "Alumni Panel" without an Edit Event link
+      And Hosting lists "Club Night" without an Edit Event link
 
     @ud1 @sad
     Scenario: A guest visits the dashboard
@@ -19,7 +29,7 @@ Feature: User Dashboard
 
     @ud1 @edge
     Scenario: A member attends but hosts nothing
-      Given I sign in as a Free member
+      Given I sign in to view my dashboard
       And another member hosts "Running Club"
       And I respond "Going" to "Running Club"
       When I open my dashboard
@@ -30,7 +40,7 @@ Feature: User Dashboard
 
     @ud2 @happy
     Scenario: Going events appear in schedule order
-      Given I sign in as a Free member
+      Given I sign in to view my dashboard
       And another member hosts "Film Night" 12 days from now
       And another member hosts "Running Club" 10 days from now
       And another member's event "Alumni Panel" ended 2 days ago
@@ -47,7 +57,7 @@ Feature: User Dashboard
 
     @ud2 @sad
     Scenario: Other members’ responses and declined events are excluded
-      Given I sign in as a Free member
+      Given I sign in to view my dashboard
       And another member hosts "Study Group"
       And another member hosts "Film Night"
       And a different attendee responds "Going" to "Study Group"
@@ -59,7 +69,7 @@ Feature: User Dashboard
 
     @ud2 @edge
     Scenario: A Maybe event appears without any Going events
-      Given I sign in as a Free member
+      Given I sign in to view my dashboard
       And another member hosts "Design Meetup"
       And I respond "Maybe" to "Design Meetup"
       When I open my dashboard
@@ -69,7 +79,7 @@ Feature: User Dashboard
 
     @ud3 @happy
     Scenario: Changing a response updates the dashboard
-      Given I sign in as a Free member
+      Given I sign in to view my dashboard
       And another member hosts "Design Meetup"
       And I respond "Going" to "Design Meetup"
       When I open my dashboard
@@ -80,7 +90,7 @@ Feature: User Dashboard
 
     @ud3 @sad
     Scenario: Changing a response cannot overwrite another attendee's RSVP
-      Given I sign in as a Free member
+      Given I sign in to view my dashboard
       And another member hosts "Design Meetup"
       And a different attendee responds "Going" to "Design Meetup"
       And I respond "Going" to "Design Meetup"
@@ -93,7 +103,7 @@ Feature: User Dashboard
 
     @ud3 @edge
     Scenario: Declining the last RSVP leaves Attending empty
-      Given I sign in as a Free member
+      Given I sign in to view my dashboard
       And another member hosts "Design Meetup"
       And I respond "Going" to "Design Meetup"
       When I open my dashboard
