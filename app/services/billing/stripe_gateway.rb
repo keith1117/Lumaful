@@ -1,0 +1,36 @@
+module Billing
+  # Talks to Stripe. Needs STRIPE_SECRET_KEY and STRIPE_PREMIUM_PRICE_ID.
+  class StripeGateway
+    attr_reader :api_key, :premium_price_id
+
+    def initialize(api_key: ENV["STRIPE_SECRET_KEY"], premium_price_id: ENV["STRIPE_PREMIUM_PRICE_ID"])
+      @api_key = api_key
+      @premium_price_id = premium_price_id
+    end
+
+    def create_checkout(user:, success_url:, cancel_url:)
+      client.v1.checkout.sessions.create(
+        mode: "subscription",
+        line_items: [ { price: premium_price_id, quantity: 1 } ],
+        client_reference_id: user.id.to_s,
+        customer_email: user.email,
+        success_url: success_url,
+        cancel_url: cancel_url
+      ).url
+    end
+
+    def cancel_at_period_end(subscription)
+      client.v1.subscriptions.update(subscription.stripe_subscription_id, cancel_at_period_end: true)
+    end
+
+    def resume(subscription)
+      client.v1.subscriptions.update(subscription.stripe_subscription_id, cancel_at_period_end: false)
+    end
+
+    private
+
+    def client
+      @client ||= Stripe::StripeClient.new(api_key)
+    end
+  end
+end
