@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_084743) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_050000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_084743) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "buddy_requests", force: :cascade do |t|
+    t.bigint "event_id", null: false
+    t.bigint "sender_id", null: false
+    t.bigint "receiver_id", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "event_id, LEAST(sender_id, receiver_id), GREATEST(sender_id, receiver_id)", name: "index_buddy_requests_on_event_and_pair", unique: true
+    t.index ["receiver_id"], name: "index_buddy_requests_on_receiver_id"
+    t.index ["sender_id"], name: "index_buddy_requests_on_sender_id"
   end
 
   create_table "communities", force: :cascade do |t|
@@ -79,6 +91,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_084743) do
     t.datetime "updated_at", null: false
     t.string "admission_state"
     t.datetime "confirmed_at"
+    t.boolean "open_to_buddies", default: false, null: false
     t.index ["event_id", "user_id"], name: "index_event_rsvps_on_event_id_and_user_id", unique: true
     t.index ["user_id"], name: "index_event_rsvps_on_user_id"
   end
@@ -207,6 +220,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_084743) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "buddy_requests", "events"
+  add_foreign_key "buddy_requests", "users", column: "receiver_id"
+  add_foreign_key "buddy_requests", "users", column: "sender_id"
   add_foreign_key "communities", "schools"
   add_foreign_key "community_memberships", "communities"
   add_foreign_key "community_memberships", "users"

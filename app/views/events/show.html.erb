@@ -12,6 +12,8 @@
 
 <%= render "events/rsvp", event: @event, your_rsvp: @event.rsvp_for(current_user) %>
 
+<%= render "buddy_check", event: @event, rsvp: @my_rsvp if current_user %>
+
 <%= render "events/guest_list", attendees: @going_attendees %>
 
 <%= render "location", event: @event %>

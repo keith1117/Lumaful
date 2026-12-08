@@ -79,6 +79,14 @@ When("I send a buddy request to {string}") do |name|
   within(discovery_buddy_match_row(name)) { click_button "Send buddy request" }
 end
 
+When("I accept the buddy request from {string}") do |name|
+  within("#buddy-requests li", text: name) { click_button "Accept" }
+end
+
+When("I decline the buddy request from {string}") do |name|
+  within("#buddy-requests li", text: name) { click_button "Decline" }
+end
+
 # --- Outcomes ----------------------------------------------------------------
 
 Then("I should see the buddy button {string}") do |label|
@@ -120,4 +128,8 @@ end
 
 Then("my buddies should include {string}") do |name|
   within("#my-buddies") { assert_text(name) }
+end
+
+Then("my buddies should not include {string}") do |name|
+  within("#my-buddies") { assert_no_text(name) }
 end

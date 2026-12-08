@@ -16,6 +16,7 @@ class Event < ApplicationRecord
   has_many :going_attendees, -> { merge(EventRsvp.going) }, through: :event_rsvps, source: :user
   has_many :event_posts, dependent: :destroy
   has_many :saved_events, dependent: :delete_all
+  has_many :buddy_requests, dependent: :delete_all
   has_one_attached :graphic
 
   validates :title, presence: true

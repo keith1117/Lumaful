@@ -1,4 +1,4 @@
-@wip @discovery @attendee_matching
+@discovery @attendee_matching
 Feature: Attendee Matching / Buddy Check
   As a student going to an event
   I want to find other attendees who share my interests
@@ -107,6 +107,24 @@ Feature: Attendee Matching / Buddy Check
       When I open the buddy matches for "Robotics Hackathon"
       Then the buddy match "Priya Shah" should show "Request pending"
       And I should not be able to send a buddy request to "Priya Shah"
+
+    @am3 @happy
+    Scenario: The receiver accepts a buddy request
+      Given I have already sent "Priya Shah" a buddy request for "Robotics Hackathon"
+      When I am signed in to Lumaful as "Priya Shah"
+      And I open the buddy matches for "Robotics Hackathon"
+      And I accept the buddy request from "Jacob Elordi"
+      Then Lumaful should tell me "You and Jacob Elordi are now buddies."
+      And my buddies should include "Jacob Elordi"
+
+    @am3 @sad
+    Scenario: The receiver declines a buddy request
+      Given I have already sent "Priya Shah" a buddy request for "Robotics Hackathon"
+      When I am signed in to Lumaful as "Priya Shah"
+      And I open the buddy matches for "Robotics Hackathon"
+      And I decline the buddy request from "Jacob Elordi"
+      Then Lumaful should tell me "Buddy request from Jacob Elordi declined."
+      And my buddies should not include "Jacob Elordi"
 
     @am3 @edge
     Scenario: An accepted request shows the buddy under my buddies
