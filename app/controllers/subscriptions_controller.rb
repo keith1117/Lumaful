@@ -22,21 +22,25 @@ class SubscriptionsController < ApplicationController
     @subscription = current_user.subscription
   end
 
+  # Switch to Free: Premium stays until the paid period ends.
   def destroy
-    subscription = current_user.subscription
-    Billing.gateway.cancel_at_period_end(subscription)
-    subscription.update!(cancel_at_period_end: true)
-    redirect_to subscription_path
+    change_renewal(cancel_at_period_end: true) { |gateway, subscription| gateway.cancel_at_period_end(subscription) }
   end
 
   def resume
-    subscription = current_user.subscription
-    Billing.gateway.resume(subscription)
-    subscription.update!(cancel_at_period_end: false)
-    redirect_to subscription_path
+    change_renewal(cancel_at_period_end: false) { |gateway, subscription| gateway.resume(subscription) }
   end
 
   private
+
+  # Tell Stripe first, then store the same setting locally so the page shows
+  # it right away. Stripe's subscription.updated webhook confirms it later.
+  def change_renewal(cancel_at_period_end:)
+    subscription = current_user.subscription
+    yield Billing.gateway, subscription
+    subscription.update!(cancel_at_period_end: cancel_at_period_end)
+    redirect_to subscription_path
+  end
 
   def require_free
     redirect_to subscription_path, alert: "You already have Premium." if current_user.premium?
