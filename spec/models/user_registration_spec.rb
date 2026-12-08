@@ -99,6 +99,38 @@ RSpec.describe User, "registration" do
     end
   end
 
+  describe "accounts saved before these checks existed" do
+    let(:older) { create(:user) }
+
+    it "can save other changes with a blank name already stored" do
+      older.update_columns(name: "")
+
+      expect(older.update(phone_number: "+12125550101")).to be(true)
+    end
+
+    it "can save other changes with an invalid email already stored" do
+      older.update_columns(email: "not-an-email")
+
+      expect(older.update(phone_number: "+12125550101")).to be(true)
+    end
+
+    it "still can't change the name to blank" do
+      expect(older.update(name: "")).to be(false)
+      expect(older.errors.full_messages).to include("Name can't be blank")
+    end
+
+    it "still can't change the email to an invalid one" do
+      expect(older.update(email: "casey@")).to be(false)
+      expect(older.errors.full_messages).to include("Email is invalid")
+    end
+
+    it "still can't take an email another account uses" do
+      create(:user, email: "taken@campus.test")
+
+      expect(older.update(email: "TAKEN@campus.test")).to be(false)
+    end
+  end
+
   describe "account access" do
     it { is_expected.to belong_to(:plan).optional }
 
