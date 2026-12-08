@@ -228,4 +228,82 @@ RSpec.describe "Attendee matching", type: :request do
       expect(BuddyRequest.count).to eq(0)
     end
   end
+
+  describe "PATCH /events/:event_id/buddy_requests/:id" do
+    let(:sam) { student("Sam Lee", %w[Tech]) }
+    let(:buddy_request) do
+      rsvp(jacob, open_to_buddies: true)
+      rsvp(priya, open_to_buddies: true)
+      BuddyRequest.create!(event: event, sender: jacob, receiver: priya)
+    end
+
+    it "shows requests sent to me with Accept and Decline buttons" do
+      buddy_request
+      log_in(priya)
+
+      get event_buddies_path(event)
+
+      incoming = page_html.at_css("#buddy-requests li")
+      expect(incoming.text).to include("Jacob Elordi")
+      expect(incoming.css("button").map(&:text)).to contain_exactly("Accept", "Decline")
+    end
+
+    it "lets the receiver accept, and the sender shows under my buddies" do
+      log_in(priya)
+
+      patch event_buddy_request_path(event, buddy_request), params: { status: "accepted" }
+
+      expect(buddy_request.reload).to be_accepted
+      expect(response).to redirect_to(event_buddies_path(event))
+      follow_redirect!
+      expect(response.body).to include("You and Jacob Elordi are now buddies.")
+      expect(page_html.css("#my-buddies").text).to include("Jacob Elordi")
+    end
+
+    it "lets the receiver decline" do
+      log_in(priya)
+
+      patch event_buddy_request_path(event, buddy_request), params: { status: "declined" }
+
+      expect(buddy_request.reload).to be_declined
+      follow_redirect!
+      expect(response.body).to include("Buddy request from Jacob Elordi declined.")
+      expect(page_html.css("#my-buddies").text).not_to include("Jacob Elordi")
+    end
+
+    it "does not let the sender accept their own request" do
+      log_in(jacob)
+
+      patch event_buddy_request_path(event, buddy_request), params: { status: "accepted" }
+
+      expect(response).to have_http_status(:forbidden)
+      expect(buddy_request.reload).to be_pending
+    end
+
+    it "does not let another student change the request" do
+      log_in(sam)
+
+      patch event_buddy_request_path(event, buddy_request), params: { status: "declined" }
+
+      expect(response).to have_http_status(:forbidden)
+      expect(buddy_request.reload).to be_pending
+    end
+
+    it "ignores a status that isn't accept or decline" do
+      log_in(priya)
+
+      patch event_buddy_request_path(event, buddy_request), params: { status: "nonsense" }
+
+      expect(buddy_request.reload).to be_pending
+      follow_redirect!
+      expect(response.body).to include("That buddy request can&#39;t be changed.")
+    end
+
+    it "sends a visitor to sign in without changing anything" do
+      patch event_buddy_request_path(event, buddy_request), params: { status: "accepted" }
+
+      expect(response).to redirect_to(new_user_session_path)
+      expect(buddy_request.reload).to be_pending
+    end
+  end
 end
