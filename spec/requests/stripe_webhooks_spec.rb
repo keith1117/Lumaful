@@ -16,10 +16,14 @@ RSpec.describe "Stripe webhooks", type: :request do
     { id: "evt_#{SecureRandom.hex(4)}", object: "event", type: type, data: { object: object } }
   end
 
-  def checkout_completed(for_user: user)
+  def checkout_completed(for_user: user, subscription: "sub_1")
     stripe_event("checkout.session.completed",
-      id: "cs_1", object: "checkout.session", mode: "subscription",
-      client_reference_id: for_user.id.to_s, customer: "cus_1", subscription: "sub_1")
+      id: "cs_#{subscription}", object: "checkout.session", mode: "subscription",
+      client_reference_id: for_user.id.to_s, customer: "cus_1", subscription: subscription)
+  end
+
+  def subscription_event(type, id, **fields)
+    stripe_event("customer.subscription.#{type}", { id: id, object: "subscription" }.merge(fields))
   end
 
   def deliver(event, signed_with: secret)
@@ -102,6 +106,44 @@ RSpec.describe "Stripe webhooks", type: :request do
       expect(response).to have_http_status(:ok)
       expect(user.reload).not_to be_premium
       expect(user.plan).to eq(Plan.free)
+    end
+  end
+
+  describe "late and repeated events" do
+    it "ignores a redelivery of an event it already handled, even after two cancellations" do
+      first_checkout = checkout_completed(subscription: "sub_1")
+      deliver(first_checkout)
+      deliver(subscription_event("deleted", "sub_1", status: "canceled"))
+      deliver(checkout_completed(subscription: "sub_2"))
+      deliver(subscription_event("deleted", "sub_2", status: "canceled"))
+
+      deliver(first_checkout)
+
+      expect(response).to have_http_status(:ok)
+      expect(user.reload).not_to be_premium
+      expect(user.subscription.status).to eq("canceled")
+    end
+
+    it "doesn't restore Premium when a checkout confirmation repeats while payment is past due" do
+      deliver(checkout_completed)
+      deliver(subscription_event("updated", "sub_1", status: "past_due", cancel_at_period_end: false,
+        current_period_end: 20.days.from_now.to_i))
+
+      deliver(checkout_completed)
+
+      expect(user.reload.subscription.status).to eq("past_due")
+      expect(user).not_to be_premium
+    end
+
+    it "doesn't reopen a canceled subscription when a late update arrives" do
+      deliver(checkout_completed)
+      deliver(subscription_event("deleted", "sub_1", status: "canceled"))
+
+      deliver(subscription_event("updated", "sub_1", status: "active", cancel_at_period_end: false,
+        current_period_end: 20.days.from_now.to_i))
+
+      expect(user.reload.subscription.status).to eq("canceled")
+      expect(user.subscription).not_to be_open
     end
   end
 
