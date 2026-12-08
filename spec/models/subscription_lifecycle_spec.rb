@@ -49,6 +49,16 @@ RSpec.describe Subscription, "starting and ending Premium" do
       expect(Subscription.where(user: user).count).to eq(1)
       expect(user.reload).to be_premium
     end
+
+    it "keeps a canceled subscription canceled when its old checkout is confirmed again" do
+      Subscription.activate!(user: user, stripe_customer_id: "cus_1", stripe_subscription_id: "sub_1").end!
+
+      Subscription.activate!(user: user, stripe_customer_id: "cus_1", stripe_subscription_id: "sub_1")
+
+      expect(user.reload.subscription.status).to eq("canceled")
+      expect(user).not_to be_premium
+      expect(user.plan).to eq(Plan.free)
+    end
   end
 
   describe "#end!" do
