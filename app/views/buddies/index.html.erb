@@ -33,6 +33,23 @@
   <p>Join buddy matching to see who else is looking for a buddy.</p>
 <% end %>
 
+<section id="buddy-requests">
+  <h2>Buddy requests for you</h2>
+  <% if @incoming_requests.empty? %>
+    <p>No buddy requests right now.</p>
+  <% else %>
+    <ul>
+      <% @incoming_requests.each do |buddy_request| %>
+        <li>
+          <strong><%= buddy_request.sender.name %></strong>
+          <%= button_to "Accept", event_buddy_request_path(@event, buddy_request), method: :patch, params: { status: "accepted" } %>
+          <%= button_to "Decline", event_buddy_request_path(@event, buddy_request), method: :patch, params: { status: "declined" } %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>
+
 <section id="my-buddies">
   <h2>Your buddies</h2>
   <% if @buddies.empty? %>

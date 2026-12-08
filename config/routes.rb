@@ -34,7 +34,7 @@ Rails.application.routes.draw do
     patch :cancel, on: :member
     resource :buddy_matching, only: %i[ create destroy ]
     resources :buddies, only: :index
-    resources :buddy_requests, only: :create
+    resources :buddy_requests, only: %i[ create update ]
   end
   resources :saved_events, only: %i[ index destroy ]
   get "me/communities", to: "communities#joined", as: :my_communities
