@@ -153,6 +153,16 @@ RSpec.describe "User interests", type: :request do
       expect(page_html.css("#recommended-events").text).to include("Robotics Hackathon")
     end
 
+    it "stops recommending an event once it is canceled" do
+      Event.find_by!(title: "Robotics Hackathon").cancel!
+      jacob.replace_interests!(%w[Tech])
+      log_in(jacob)
+
+      get events_path
+
+      expect(page_html.css("#recommended-events").text).not_to include("Robotics Hackathon")
+    end
+
     it "tells me when nothing matches my interests" do
       jacob.replace_interests!(%w[Sports])
       log_in(jacob)

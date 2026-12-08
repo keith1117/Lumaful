@@ -92,6 +92,13 @@ RSpec.describe User, type: :model do
       expect(user.recommended_events).to be_empty
     end
 
+    it "leaves out events the host canceled" do
+      create_event("Rained Out Hackathon", category: "Tech").cancel!
+      user.replace_interests!(%w[Tech])
+
+      expect(user.recommended_events).to be_empty
+    end
+
     it "still matches an interest that was saved in lowercase" do
       hackathon = create_event("Robotics Hackathon", category: "Tech")
       user.interests << Interest.create!(name: "tech")
