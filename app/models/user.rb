@@ -20,6 +20,13 @@ class User < ApplicationRecord
   has_many :received_buddy_requests, class_name: "BuddyRequest", foreign_key: :receiver_id,
     inverse_of: :receiver, dependent: :delete_all
 
+  normalizes :email, with: ->(email) { email.strip.downcase }
+
+  validates :name, presence: true
+  validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }, uniqueness: { case_sensitive: false }
+  validates :password, presence: true, length: { minimum: 8 }, confirmation: true, if: :password_required?
+  validates :password_confirmation, presence: true, unless: -> { password_confirmation.nil? }
+
   def school_verified?
     verified_school_id.present? && school_verified_at.present?
   end
@@ -55,5 +62,11 @@ class User < ApplicationRecord
     Event.visible_to(self).still_happening
       .where("LOWER(events.category) IN (?)", interests.select("LOWER(interests.name)"))
       .order(:starts_at)
+  end
+
+  private
+
+  def password_required?
+    !password.nil? || !password_confirmation.nil?
   end
 end
