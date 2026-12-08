@@ -142,6 +142,17 @@ RSpec.describe "User interests", type: :request do
       expect(recommended).not_to include("Jazz in the Park")
     end
 
+    it "saves a preset typed in lowercase as the preset and recommends its events" do
+      log_in(jacob)
+
+      patch "/profile/interests", params: { custom_interest: "tech" }
+      get user_path(jacob)
+      expect(page_html.css("#user-interests li").map(&:text)).to eq(%w[Tech])
+
+      get events_path
+      expect(page_html.css("#recommended-events").text).to include("Robotics Hackathon")
+    end
+
     it "tells me when nothing matches my interests" do
       jacob.replace_interests!(%w[Sports])
       log_in(jacob)

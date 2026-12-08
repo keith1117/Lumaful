@@ -92,6 +92,13 @@ RSpec.describe User, type: :model do
       expect(user.recommended_events).to be_empty
     end
 
+    it "still matches an interest that was saved in lowercase" do
+      hackathon = create_event("Robotics Hackathon", category: "Tech")
+      user.interests << Interest.create!(name: "tech")
+
+      expect(user.recommended_events).to eq([ hackathon ])
+    end
+
     it "is empty when the user has no interests" do
       create_event("Robotics Hackathon", category: "Tech")
 
