@@ -10,10 +10,15 @@ class Subscription < ApplicationRecord
   validates :status, inclusion: { in: STATUSES }
 
   # Called when Stripe confirms a checkout. Stripe can send the same event
-  # more than once, so an existing subscription is reused.
+  # more than once, so a known Stripe id is reused. Each user keeps one row:
+  # upgrading again after Premium ended moves that row to the new Stripe id.
   def self.activate!(user:, stripe_customer_id:, stripe_subscription_id:)
     transaction do
-      subscription = find_or_initialize_by(stripe_subscription_id: stripe_subscription_id)
+      subscription = find_by(stripe_subscription_id: stripe_subscription_id) || find_or_initialize_by(user: user)
+      if subscription.stripe_subscription_id != stripe_subscription_id
+        subscription.assign_attributes(stripe_subscription_id: stripe_subscription_id,
+          current_period_end: nil, cancel_at_period_end: false)
+      end
       subscription.update!(user: user, stripe_customer_id: stripe_customer_id, status: "active")
       user.update!(plan: Plan.premium)
       subscription
