@@ -39,7 +39,10 @@ class User < ApplicationRecord
   end
 
   # Upcoming events I'm allowed to see in the categories I'm interested in.
+  # Case doesn't matter, so an older "tech" interest still matches Tech events.
   def recommended_events
-    Event.visible_to(self).not_ended.where(category: interests.select(:name)).order(:starts_at)
+    Event.visible_to(self).not_ended
+      .where("LOWER(events.category) IN (?)", interests.select("LOWER(interests.name)"))
+      .order(:starts_at)
   end
 end
