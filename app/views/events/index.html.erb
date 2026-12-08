@@ -16,7 +16,6 @@
 
   <div id="events">
     <% @events.each do |event| %>
-      <h3><%= link_to event.title, event %></h3>
       <%= render event %>
       <p>
         <%= link_to "Show this event", event %>

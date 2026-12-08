@@ -91,7 +91,7 @@ class EventsController < ApplicationController
       return if Event.visible_to(current_user).exists?(@event.id)
 
       if current_user.nil? && request.format.html?
-        redirect_to new_user_session_path, alert: "Sign in to view this event."
+        redirect_to new_user_session_path, alert: t("events.sign_in_to_view")
       else
         deny_event_access
       end

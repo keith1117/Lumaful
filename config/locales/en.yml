@@ -32,6 +32,7 @@ en:
   events:
     not_authorized: "You are not authorized to manage this event."
     canceled: "Event was canceled."
+    sign_in_to_view: "Sign in to view this event."
   activerecord:
     errors:
       models:
