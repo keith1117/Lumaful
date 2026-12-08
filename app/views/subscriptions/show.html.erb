@@ -32,6 +32,8 @@
     <p>Renews on <%= billing_date(@subscription.current_period_end) %></p>
   <% end %>
   <%= button_to "Switch to Free", cancel_subscription_path, method: :get %>
+<% elsif current_user.subscription&.open? %>
+  <p><%= SubscriptionsController::PAST_DUE %></p>
 <% else %>
   <%= button_to "Upgrade to Premium", checkout_subscription_path, method: :get %>
 <% end %>

@@ -25,6 +25,11 @@ class Subscription < ApplicationRecord
     end
   end
 
+  # Stripe still has it (active or past due), so a new checkout would bill twice.
+  def open?
+    status != "canceled"
+  end
+
   # Premium while Stripe says active and the paid period hasn't run out.
   # Right after checkout Stripe hasn't sent the period end yet.
   def current?
