@@ -52,6 +52,14 @@ RSpec.describe "User registration" do
         expect(response.body).to include('value="Casey Doe"', 'value="casey@"')
       end
 
+      it "creates no account when the confirmation field is left out of the request" do
+        params = { user: valid_params.except(:password_confirmation) }
+
+        expect { post user_registration_path, params: params }.not_to change(User, :count)
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("Password confirmation can&#39;t be blank")
+      end
+
       it "does not refill the password fields" do
         sign_up(password_confirmation: "Different123!")
 
