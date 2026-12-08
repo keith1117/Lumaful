@@ -14,6 +14,11 @@ module EventsHelper
     image_tag source, alt: "Graphic for #{event.title}", width: 320
   end
 
+  def rsvp_counts_text(event)
+    counts = event.rsvp_counts
+    "#{counts[:going]} Going · #{counts[:maybe]} Maybe"
+  end
+
   def event_time_tag(time)
     return unless time
 
