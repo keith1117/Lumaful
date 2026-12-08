@@ -1,11 +1,11 @@
-@wip @dashboard_bdd @allow-rescue @activity_stream
+@dashboard_bdd @allow-rescue @activity_stream
 Feature: Event Activity Stream and Text Blasts
 
   Rule: Read updates for an event
 
     @as1 @happy
     Scenario: Recent activity comes first
-      Given I sign in as a Free member
+      Given I sign in to view event activity
       And another member hosts "Club Showcase"
       And I respond "Going" to "Club Showcase"
       And "Club Showcase" has these recorded entries:
@@ -24,7 +24,7 @@ Feature: Event Activity Stream and Text Blasts
     Scenario: A guest cannot read private activity
       Given a private event "Club Showcase" has a post "Members only update"
       When I visit the event details for "Club Showcase"
-      Then the request is denied
+      Then the activity stream sends me to sign in
       And I do not see "Members only update"
 
     @as1 @edge
@@ -42,7 +42,7 @@ Feature: Event Activity Stream and Text Blasts
 
     @as2 @happy
     Scenario: An attendee posts a question
-      Given I sign in as a Free member
+      Given I sign in to view event activity
       And another member hosts "Club Showcase"
       And I respond "Going" to "Club Showcase"
       When I visit the event details for "Club Showcase"
@@ -59,7 +59,7 @@ Feature: Event Activity Stream and Text Blasts
 
     @as2 @edge
     Scenario: A whitespace-only comment is rejected
-      Given I sign in as a Free member
+      Given I sign in to view event activity
       And another member hosts "Club Showcase"
       And I respond "Going" to "Club Showcase"
       When I visit the event details for "Club Showcase"
@@ -71,7 +71,7 @@ Feature: Event Activity Stream and Text Blasts
 
     @as3 @happy
     Scenario: Only eligible attendees get a queued text
-      Given I sign in as a Free member
+      Given I sign in to view event activity
       And I host "Club Showcase"
       And "Club Showcase" has these attendees and SMS preferences:
         | attendee | response | admission  | SMS opt-in | phone   |
@@ -92,7 +92,7 @@ Feature: Event Activity Stream and Text Blasts
 
     @as3 @sad
     Scenario: An attendee cannot send a host text blast
-      Given I sign in as a Free member
+      Given I sign in to view event activity
       And another member hosts "Club Showcase"
       And I respond "Going" to "Club Showcase"
       When I visit the event details for "Club Showcase"
@@ -101,7 +101,7 @@ Feature: Event Activity Stream and Text Blasts
 
     @as3 @edge
     Scenario: A host has RSVPs but none are eligible
-      Given I sign in as a Free member
+      Given I sign in to view event activity
       And I host "Club Showcase"
       And "Club Showcase" has these attendees and SMS preferences:
         | attendee | response | admission  | SMS opt-in | phone   |

@@ -1,8 +1,11 @@
 require "test_helper"
 
 class EventPostsControllerTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
+
   setup do
     @event_post = event_posts(:one)
+    sign_in @event_post.user
   end
 
   test "should get index" do
@@ -17,7 +20,7 @@ class EventPostsControllerTest < ActionDispatch::IntegrationTest
 
   test "should create event_post" do
     assert_difference("EventPost.count") do
-      post event_posts_url, params: { event_post: { body: @event_post.body, event_id: @event_post.event_id, user_id: @event_post.user_id } }
+      post event_posts_url, params: { event_post: { body: @event_post.body, event_id: @event_post.event_id } }
     end
 
     assert_redirected_to event_post_url(EventPost.last)
@@ -34,7 +37,7 @@ class EventPostsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should update event_post" do
-    patch event_post_url(@event_post), params: { event_post: { body: @event_post.body, event_id: @event_post.event_id, user_id: @event_post.user_id } }
+    patch event_post_url(@event_post), params: { event_post: { body: @event_post.body } }
     assert_redirected_to event_post_url(@event_post)
   end
 

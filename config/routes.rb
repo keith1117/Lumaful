@@ -1,6 +1,8 @@
 Rails.application.routes.draw do
   devise_for :users, only: :sessions
 
+  get "dashboard", to: "dashboard#show", as: :dashboard
+
   resource :school_verification, only: %i[ new create ] do
     get :confirm, action: :confirmation
     post :confirm, as: :submit_confirmation
@@ -29,8 +31,10 @@ Rails.application.routes.draw do
   post "webhooks/twilio/status", to: "twilio_statuses#create", as: :twilio_status
   resources :event_rsvps
   resources :events, except: :destroy do
+    resources :event_posts, only: :create
     resource :saved_event, only: :create
     resource :attendance, only: :update, controller: "event_attendances"
+    resource :text_blast, only: :create
     patch :cancel, on: :member
     resource :buddy_matching, only: %i[ create destroy ]
     resources :buddies, only: :index

@@ -78,6 +78,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_050000) do
     t.text "body"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "activity_kind", default: "comment", null: false
     t.index ["event_id"], name: "index_event_posts_on_event_id"
     t.index ["user_id"], name: "index_event_posts_on_user_id"
   end

@@ -112,8 +112,10 @@ module CommunityFixtureData
         yield
         raise ActiveRecord::Rollback
       end
+    ensure
+      # Reset the models before returning the connection that used the temporary schema.
+      connection.clear_cache! if changed_models.any?
+      changed_models.each(&:reset_column_information)
     end
-  ensure
-    changed_models.each(&:reset_column_information)
   end
 end

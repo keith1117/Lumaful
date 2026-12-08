@@ -53,6 +53,9 @@ en:
     verify_school: "Verify your school email to RSVP to this event."
     host: "Hosts cannot RSVP to their own event."
   activerecord:
+    attributes:
+      event_post:
+        body: "Comment"
     errors:
       models:
         event:

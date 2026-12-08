@@ -1,0 +1,8 @@
+<section id="event-text-blast" aria-labelledby="event-text-blast-heading">
+  <h2 id="event-text-blast-heading">Text blast queue preview</h2>
+  <%= form_with scope: :text_blast, url: event_text_blast_path(event) do |form| %>
+    <%= form.label :message, "Text message" %>
+    <%= form.text_area :message %>
+    <%= form.submit "Send Text Blast" %>
+  <% end %>
+</section>
