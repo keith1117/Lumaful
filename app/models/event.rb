@@ -41,9 +41,10 @@ class Event < ApplicationRecord
     visible_events.or(visibility_school_only.where(community_id: memberships.select(:community_id)))
   end
 
-  # Everything the events page filters by, soonest event first.
+  # Everything the events page filters by, soonest event first. Canceled
+  # events are left out since nobody can go to them.
   def self.discover(query: nil, category: nil, location: nil)
-    upcoming.search(query).in_category(category).near(location).order(:starts_at)
+    published.upcoming.search(query).in_category(category).near(location).order(:starts_at)
   end
 
   # Looks for the keyword in the title or description. Case and extra spaces
