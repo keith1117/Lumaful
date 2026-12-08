@@ -1,18 +1,19 @@
-@wip @event_map
+@event_map
 Feature: Event location and map view
   As a user
   I want to see where events are on a map
   So that I know how to get there and can find events near me
 
-  Addresses are geocoded through Mapbox when an event is saved. Mapbox is
-  stubbed in these scenarios, so no real requests are made.
+  Addresses are geocoded through OpenStreetMap's Nominatim when an event is
+  saved, and maps are drawn with Mapbox. The geocoder is stubbed in these
+  scenarios, so no real requests are made.
 
   Background:
-    Given Mapbox can locate these addresses:
+    Given the geocoder can locate these addresses:
       | address                              | latitude | longitude |
       | 70 Washington Square S, New York, NY | 40.7295  | -73.9972  |
       | 60 Washington Square S, New York, NY | 40.7290  | -73.9985  |
-    And Mapbox cannot find "123 Nowhere Lane, Atlantis"
+    And the geocoder cannot find "123 Nowhere Lane, Atlantis"
     And I am signed in to manage event maps as "host@example.com"
 
   # ---------------------------------------------------------------------------
@@ -36,8 +37,16 @@ Feature: Event location and map view
     And I press "Update Event"
     Then the event map should show a pin at 40.7290, -73.9985
 
+  @happy
+  Scenario: The host sees where the address was placed on the map
+    Given I am on "the new event page"
+    When I fill in the map event form with valid details for "Board Game Night"
+    And I press "Create Event"
+    Then I should see "Event was successfully created."
+    And I should see "Mapped to 70 Washington Square S, New York, NY. If that's not the right place, edit the address."
+
   @sad @edge
-  Scenario: An address Mapbox can't find is saved without a map
+  Scenario: An address the geocoder can't find is saved without a map
     Given I am on "the new event page"
     When I fill in the map event form with valid details for "Mystery Meetup"
     And I fill in "Location" with "123 Nowhere Lane, Atlantis"
@@ -49,15 +58,15 @@ Feature: Event location and map view
     And the "Get Directions" link should open directions to "123 Nowhere Lane, Atlantis" in a new tab
 
   @sad
-  Scenario: An event is still saved when Mapbox is unavailable
-    Given Mapbox is unavailable
+  Scenario: An event is still saved when the geocoder is unavailable
+    Given the geocoder is unavailable
     And I am on "the new event page"
     When I fill in the map event form with valid details for "Rainy Day Games"
     And I press "Create Event"
     Then I should see "Event was successfully created."
     And I should see "70 Washington Square S, New York, NY"
     And I should not see an event map
-    And Mapbox should have been asked to geocode "70 Washington Square S, New York, NY"
+    And the geocoder should have been asked to geocode "70 Washington Square S, New York, NY"
 
   @edge
   Scenario: An online event has no map or directions
@@ -68,7 +77,7 @@ Feature: Event location and map view
     Then I should see "Online event"
     And I should not see an event map
     And I should not see a "Get Directions" link
-    And Mapbox should not have been asked to geocode anything
+    And the geocoder should not have been asked to geocode anything
 
   @sad
   Scenario: An in-person event without venue details cannot offer directions

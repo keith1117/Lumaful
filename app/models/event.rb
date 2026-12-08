@@ -21,6 +21,19 @@ class Event < ApplicationRecord
   validate :starts_in_the_future, on: :create
   validate :graphic_is_a_small_image, if: -> { graphic.attached? }
 
+  # The NominatimGeocoder::Result from the last save that geocoded the location,
+  # so the controller can tell the host what happened. Not stored.
+  attr_reader :geocoding
+
+  scope :in_person, -> { where(online: false) }
+  scope :with_coordinates, -> { where.not(latitude: nil).where.not(longitude: nil) }
+  # Events still worth going to: not yet ended, or not yet started when there's no end time.
+  scope :not_ended, -> { where("COALESCE(events.ends_at, events.starts_at) > ?", Time.current) }
+  # Events that get a pin on the events map.
+  scope :mappable, -> { published.in_person.with_coordinates.not_ended }
+
+  before_save :geocode_location
+
   def self.visible_to(member)
     public_events = visibility_public
     return public_events unless member
@@ -59,6 +72,15 @@ class Event < ApplicationRecord
     save!
   end
 
+  # :found, :not_found or :error, or nil when the last save didn't geocode.
+  def geocode_result
+    geocoding&.status
+  end
+
+  def mappable?
+    !online? && latitude.present? && longitude.present?
+  end
+
   def accepts_rsvps?
     published? && starts_at&.future?
   end
@@ -74,6 +96,21 @@ class Event < ApplicationRecord
   end
 
   private
+
+  # Geocodes only when where the event happens has changed. Online events and
+  # cleared addresses lose their pin without geocoding.
+  def geocode_location
+    @geocoding = nil
+    return unless will_save_change_to_location? || will_save_change_to_online?
+
+    @geocoding = NominatimGeocoder.geocode(location) if needs_a_venue_pin?
+    self.latitude = geocoding&.latitude
+    self.longitude = geocoding&.longitude
+  end
+
+  def needs_a_venue_pin?
+    !online? && location.present?
+  end
 
   def starts_in_the_future
     errors.add(:base, :starts_in_the_past) if starts_at && starts_at <= Time.current

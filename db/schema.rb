@@ -96,6 +96,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_000025) do
     t.datetime "ends_at"
     t.integer "status", default: 0, null: false
     t.text "description"
+    t.boolean "online", default: false, null: false
+    t.decimal "latitude", precision: 10, scale: 6
+    t.decimal "longitude", precision: 10, scale: 6
     t.datetime "canceled_at"
     t.boolean "approval_required", default: false, null: false
     t.index ["community_id"], name: "index_events_on_community_id"
