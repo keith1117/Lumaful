@@ -117,6 +117,13 @@ RSpec.describe "Stripe webhooks", type: :request do
     expect(user.reload).to be_premium
   end
 
+  it "lets a unique-index error from the handling itself fail, so Stripe retries" do
+    allow(Subscription).to receive(:activate!).and_raise(ActiveRecord::RecordNotUnique)
+
+    expect { deliver(checkout_completed) }.to raise_error(ActiveRecord::RecordNotUnique)
+    expect(StripeEvent.count).to eq(0)
+  end
+
   describe "pending checkout" do
     let!(:pending) do
       CheckoutSession.create!(user: user, stripe_checkout_session_id: "cs_sub_1",
