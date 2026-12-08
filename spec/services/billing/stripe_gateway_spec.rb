@@ -59,6 +59,16 @@ RSpec.describe Billing::StripeGateway do
     end
   end
 
+  describe "#subscription" do
+    it "fetches the subscription's current state from Stripe" do
+      stub_request(:get, "https://api.stripe.com/v1/subscriptions/sub_1")
+        .to_return(stripe_json(id: "sub_1", object: "subscription", status: "active",
+          cancel_at_period_end: false, current_period_end: 1_800_000_000))
+
+      expect(gateway.subscription("sub_1")).to include(id: "sub_1", status: "active", current_period_end: 1_800_000_000)
+    end
+  end
+
   it "reads its keys from the environment by default" do
     stub_const("ENV", ENV.to_h.merge("STRIPE_SECRET_KEY" => "sk_test_env", "STRIPE_PREMIUM_PRICE_ID" => "price_env"))
 

@@ -109,6 +109,25 @@ RSpec.describe "Stripe webhooks", type: :request do
     end
   end
 
+  describe "events arriving out of order" do
+    let(:gateway) { Billing::FakeGateway.new }
+    let(:period_end) { 20.days.from_now.change(usec: 0) }
+
+    before { allow(Billing).to receive(:gateway).and_return(gateway) }
+
+    it "keeps the renewal date when the subscription update arrives before the checkout confirmation" do
+      gateway.stripe_subscriptions["sub_1"] = { id: "sub_1", status: "active", cancel_at_period_end: false,
+                                                current_period_end: period_end.to_i }
+      deliver(subscription_event("updated", "sub_1", status: "active", cancel_at_period_end: false,
+        current_period_end: period_end.to_i))
+
+      deliver(checkout_completed)
+
+      expect(user.reload.subscription.current_period_end).to eq(period_end)
+      expect(user).to be_premium
+    end
+  end
+
   describe "late and repeated events" do
     it "ignores a redelivery of an event it already handled, even after two cancellations" do
       first_checkout = checkout_completed(subscription: "sub_1")
