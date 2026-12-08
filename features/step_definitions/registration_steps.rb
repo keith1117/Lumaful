@@ -86,9 +86,8 @@ Then("{string} should have a Going RSVP for {string}") do |email, title|
   expect(rsvp.read_attribute_before_type_cast(:status)).to eq(AccountBddHelpers::RSVP_STATUSES.fetch("Going"))
 end
 
-# Any page behind sign-in works here. The interests page is one that exists on main.
-When("I visit a page that requires signing in") do
-  visit edit_interests_path
+When("I visit the protected dashboard") do
+  visit dashboard_path
 end
 
 Then("I should be on the sign-in page") do

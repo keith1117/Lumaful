@@ -120,7 +120,7 @@ Feature: User account registration
     When I register and sign out as "casey@campus.test"
     And I sign in as "casey@campus.test" with password "WrongPassword123!"
     Then I see "Invalid email or password."
-    When I visit a page that requires signing in
+    When I visit the protected dashboard
     Then I should be on the sign-in page
 
   @edge
