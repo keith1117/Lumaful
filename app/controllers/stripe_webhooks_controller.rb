@@ -1,6 +1,9 @@
 # Stripe calls this, not a browser, so there is no session or CSRF token.
 # The Stripe-Signature header proves the request came from Stripe.
 class StripeWebhooksController < ActionController::API
+  # Checkout payment statuses that mean the money is in (or none was needed).
+  PAID = %w[ paid no_payment_required ].freeze
+
   def create
     event = Stripe::Webhook.construct_event(request.raw_post, request.headers["Stripe-Signature"].to_s,
       ENV.fetch("STRIPE_WEBHOOK_SECRET"))
@@ -17,18 +20,23 @@ class StripeWebhooksController < ActionController::API
 
   private
 
+  def start_premium(session)
+    user = User.find_by(id: session.client_reference_id)
+    return unless user
+
+    subscription = Subscription.activate!(user: user, stripe_customer_id: session.customer,
+      stripe_subscription_id: session.subscription)
+    return unless subscription.saved_change_to_stripe_subscription_id? # a repeat, nothing new
+
+    # Updates that arrived before this had no row to land on, so take Stripe's current state.
+    subscription.sync_from_stripe!(Billing.gateway.subscription(subscription.stripe_subscription_id))
+  end
+
   def handle(type, object)
     case type
-    when "checkout.session.completed"
-      user = User.find_by(id: object.client_reference_id)
-      return unless user
-
-      subscription = Subscription.activate!(user: user, stripe_customer_id: object.customer,
-        stripe_subscription_id: object.subscription)
-      return unless subscription.saved_change_to_stripe_subscription_id? # a repeat, nothing new
-
-      # Updates that arrived before this had no row to land on, so take Stripe's current state.
-      subscription.sync_from_stripe!(Billing.gateway.subscription(subscription.stripe_subscription_id))
+    when "checkout.session.completed", "checkout.session.async_payment_succeeded"
+      # Delayed payment methods complete the checkout before the money arrives.
+      start_premium(object) if object.payment_status.in?(PAID)
     when "customer.subscription.updated"
       Subscription.find_by(stripe_subscription_id: object.id)&.sync_from_stripe!(object.to_hash)
     when "customer.subscription.deleted"
