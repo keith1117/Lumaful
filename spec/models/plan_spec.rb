@@ -44,6 +44,13 @@ RSpec.describe Plan, "limits" do
     expect(Plan.premium).to have_attributes(name: "Premium", max_active_events: 5, featured_events: true)
   end
 
+  it "uses the Premium plan a concurrent request just created" do
+    winner = Plan.create!(name: "Premium")
+    allow(Plan).to receive(:find_or_create_by!).and_raise(ActiveRecord::RecordNotUnique)
+
+    expect(Plan.premium).to eq(winner)
+  end
+
   it "reuses the Premium plan once it exists" do
     expect(Plan.premium).to eq(Plan.premium)
     expect(Plan.where(name: "Premium").count).to eq(1)
