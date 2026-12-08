@@ -1,5 +1,10 @@
 Rails.application.routes.draw do
   devise_for :users, only: :sessions
+  # Sign-up only. Account changes stay in UsersController, which checks ownership.
+  devise_scope :user do
+    get "users/sign_up", to: "users/registrations#new", as: :new_user_registration
+    post "users", to: "users/registrations#create", as: :user_registration
+  end
 
   get "dashboard", to: "dashboard#show", as: :dashboard
 

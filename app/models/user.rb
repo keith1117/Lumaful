@@ -1,7 +1,7 @@
 class User < ApplicationRecord
   MAX_INTERESTS = 10
 
-  devise :database_authenticatable
+  devise :database_authenticatable, :registerable
 
   enum :role, { user: 0, moderator: 1, admin: 2 }, validate: true
 
