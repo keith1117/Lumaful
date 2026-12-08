@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe User, "registration" do
+  subject { registering }
+
   def registering(**overrides)
     User.new({ name: "Casey Doe", email: "casey@campus.test",
                password: "CampusPass123!", password_confirmation: "CampusPass123!" }.merge(overrides))
@@ -90,6 +92,31 @@ RSpec.describe User, "registration" do
       expect(user.encrypted_password).to be_present
       expect(user.encrypted_password).not_to eq("CampusPass123!")
       expect(user.valid_password?("CampusPass123!")).to be(true)
+    end
+  end
+
+  describe "account access" do
+    it { is_expected.to belong_to(:plan).optional }
+
+    it "gives a new account the User role, not Moderator or Admin" do
+      user = registering
+      user.save!
+      expect(user.role).to eq("user")
+      expect(user).not_to be_moderator
+      expect(user).not_to be_admin
+    end
+
+    it "puts a new account on the Free plan" do
+      user = registering
+      user.save!
+      expect(user.plan).to eq(Plan.free)
+    end
+
+    it "keeps a plan that was already chosen" do
+      premium = Plan.create!(name: "Premium")
+      user = registering(plan: premium)
+      user.save!
+      expect(user.reload.plan).to eq(premium)
     end
   end
 
