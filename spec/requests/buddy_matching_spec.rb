@@ -211,6 +211,23 @@ RSpec.describe "Attendee matching", type: :request do
       expect(response.body).to include("You can&#39;t send a buddy request to Priya Shah.")
     end
 
+    it "shows the same message instead of an error when both people send at the same moment" do
+      rsvp(jacob, open_to_buddies: true)
+      rsvp(priya, open_to_buddies: true)
+      BuddyRequest.create!(event: event, sender: priya, receiver: jacob)
+      # Pretend Priya's request landed right after Jacob's validation ran.
+      allow_any_instance_of(BuddyRequest).to receive(:no_request_between_us_yet)
+      log_in(jacob)
+
+      expect do
+        post event_buddy_requests_path(event), params: { receiver_id: priya.id }
+      end.not_to change(BuddyRequest, :count)
+
+      expect(response).to redirect_to(event_buddies_path(event))
+      follow_redirect!
+      expect(response.body).to include("You can&#39;t send a buddy request to Priya Shah.")
+    end
+
     it "does not send a request to someone who isn't in buddy matching" do
       rsvp(jacob, open_to_buddies: true)
       rsvp(priya)

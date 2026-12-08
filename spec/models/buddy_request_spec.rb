@@ -64,6 +64,15 @@ RSpec.describe "BuddyRequest", type: :model do
       expect(reverse).not_to be_valid
       expect(reverse.errors[:receiver]).to include("already has a buddy request with you for this event")
     end
+
+    # Two requests sent at the same moment both pass the validation, so the
+    # database has to stop the second one.
+    it "has the database reject a request back the other way even without validations" do
+      build_request.save!
+      reverse = build_request(sender: priya, receiver: jacob)
+
+      expect { reverse.save(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
+    end
   end
 
   it "needs both people to be in buddy matching for the event" do
