@@ -82,6 +82,19 @@ RSpec.describe "User registration" do
       end
     end
 
+    context "when another sign-up takes the same email at the same moment" do
+      it "shows the usual taken message instead of an error page" do
+        # Both requests pass the uniqueness check before either one saves.
+        allow_any_instance_of(ActiveRecord::Validations::UniquenessValidator).to receive(:validate_each)
+        User.create!(valid_params)
+
+        expect { sign_up(name: "Other Casey") }.not_to change(User, :count)
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("Email has already been taken")
+        expect(response.body).to include('value="Other Casey"')
+      end
+    end
+
     context "when the request tries to pick a role or plan" do
       it "ignores them and gives the standard User role on the Free plan" do
         premium = Plan.create!(name: "Premium")
