@@ -1,0 +1,10 @@
+<p style="color: green"><%= notice %></p>
+
+<%= render @event_rsvp %>
+
+<div>
+  <%= link_to "Edit this event rsvp", edit_event_rsvp_path(@event_rsvp) %> |
+  <%= link_to "Back to event rsvps", event_rsvps_path %>
+
+  <%= button_to "Destroy this event rsvp", @event_rsvp, method: :delete %>
+</div>

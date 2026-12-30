@@ -1,0 +1,11 @@
+<p style="color: green"><%= notice %></p>
+
+<%= render @event_post %>
+
+<div>
+  <% if @event_post.editable_by?(current_user) %>
+    <%= link_to "Edit this event post", edit_event_post_path(@event_post) %> |
+    <%= button_to "Destroy this event post", @event_post, method: :delete %>
+  <% end %>
+  <%= link_to "Back to event posts", event_posts_path %>
+</div>

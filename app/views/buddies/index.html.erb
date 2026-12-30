@@ -1,0 +1,66 @@
+<% content_for :title, "Find a buddy" %>
+
+<p style="color: green"><%= notice %></p>
+<%= tag.p(alert, role: "alert") if alert %>
+
+<h1>Find a buddy for <%= @event.title %></h1>
+
+<% if @joined %>
+  <% if @matches.empty? %>
+    <p>No buddies match your interests yet. Check back closer to the event.</p>
+  <% end %>
+
+  <ul id="buddy-matches">
+    <% @matches.each do |match| %>
+      <li>
+        <strong><%= match.user.name %></strong>
+        <%= pluralize(match.shared_interests.size, "shared interest") %>: <%= match.shared_interests.join(", ") %>
+
+        <% case @request_status[match.user.id] %>
+        <% when nil %>
+          <%= button_to "Send buddy request", event_buddy_requests_path(@event), params: { receiver_id: match.user.id } %>
+        <% when "pending" %>
+          <span>Request pending</span>
+        <% when "accepted" %>
+          <span>Buddies</span>
+        <% else %>
+          <span>Request declined</span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p>Join buddy matching to see who else is looking for a buddy.</p>
+<% end %>
+
+<section id="buddy-requests">
+  <h2>Buddy requests for you</h2>
+  <% if @incoming_requests.empty? %>
+    <p>No buddy requests right now.</p>
+  <% else %>
+    <ul>
+      <% @incoming_requests.each do |buddy_request| %>
+        <li>
+          <strong><%= buddy_request.sender.name %></strong>
+          <%= button_to "Accept", event_buddy_request_path(@event, buddy_request), method: :patch, params: { status: "accepted" } %>
+          <%= button_to "Decline", event_buddy_request_path(@event, buddy_request), method: :patch, params: { status: "declined" } %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>
+
+<section id="my-buddies">
+  <h2>Your buddies</h2>
+  <% if @buddies.empty? %>
+    <p>No buddies yet.</p>
+  <% else %>
+    <ul>
+      <% @buddies.each do |buddy| %>
+        <li><%= buddy.name %></li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>
+
+<%= link_to "Back to event", event_path(@event) %>

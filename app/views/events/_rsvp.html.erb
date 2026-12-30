@@ -1,0 +1,12 @@
+<section id="<%= dom_id(event, :rsvp) %>" aria-label="RSVP">
+  <p><%= rsvp_counts_text(event) %></p>
+  <%= tag.p("Your RSVP: #{your_rsvp.label}") if your_rsvp %>
+  <%= tag.p(t("rsvps.event_canceled")) if event.canceled? %>
+
+  <% if event.shows_rsvp_buttons_to?(current_user) %>
+    <% EventRsvp::LABELS.each do |status, label| %>
+      <%= button_to label, event_attendance_path(event), method: :put, params: { status: status },
+            disabled: event.canceled?, aria: { pressed: your_rsvp&.status == status } %>
+    <% end %>
+  <% end %>
+</section>

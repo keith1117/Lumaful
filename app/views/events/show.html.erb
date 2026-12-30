@@ -1,0 +1,34 @@
+<p style="color: green"><%= notice %></p>
+<%= render "shared/alert" %>
+<p><%= flash[:location] %></p>
+
+<%= render @event %>
+<%= tag.p(@event.description) if @event.description.present? %>
+
+<%= event_status_tag(@event) %>
+
+<%= button_to "Save event", event_saved_event_path(@event) %>
+<%= link_to "Saved Events", saved_events_path if current_user %>
+
+<%= render "events/rsvp", event: @event, your_rsvp: @event.rsvp_for(current_user) %>
+
+<%= render "buddy_check", event: @event, rsvp: @my_rsvp if current_user %>
+
+<%= render "events/guest_list", attendees: @going_attendees %>
+
+<%= render "location", event: @event %>
+
+<%= render "activity_stream", event: @event, activities: @event.activity_entries.to_a %>
+<%= render "text_blast_form", event: @event if current_user&.id == @event.user_id %>
+
+<div>
+  <% if @event.editable_by?(current_user) %>
+    <%= link_to "Edit this event", edit_event_path(@event) %> |
+  <% end %>
+  <%= link_to "Back to events", events_path %>
+
+  <% if @event.cancelable_by?(current_user) %>
+    <%= button_to "Cancel Event", cancel_event_path(@event), method: :patch,
+          data: { turbo_confirm: "Cancel this event? Guests will see it as canceled." } %>
+  <% end %>
+</div>

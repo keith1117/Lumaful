@@ -1,0 +1,38 @@
+<% content_for :title, "Dashboard" %>
+
+<h1>Dashboard</h1>
+
+<section id="hosting-events" aria-labelledby="hosting-heading">
+  <h2 id="hosting-heading">Hosting</h2>
+  <% if @hosted_events.empty? %>
+    <p>You are not hosting any events.</p>
+  <% else %>
+    <ul>
+      <% @hosted_events.each do |event| %>
+        <li data-event-id="<%= event.id %>">
+          <%= event.title %>
+          <%= link_to "Edit Event", edit_event_path(event) if event.editable_by?(current_user) %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>
+
+<section id="attending-events" aria-labelledby="attending-heading">
+  <h2 id="attending-heading">Attending</h2>
+  <% if @attending_rsvps.empty? %>
+    <p>You have no upcoming RSVPs.</p>
+  <% else %>
+    <ul>
+      <% @attending_rsvps.each do |rsvp| %>
+        <li data-event-id="<%= rsvp.event_id %>">
+          <%= rsvp.event.title %>
+          <span><%= rsvp.label %></span>
+          <% if rsvp.event.accepts_rsvp_from?(current_user) %>
+            <%= link_to "Change RSVP", event_path(rsvp.event, anchor: dom_id(rsvp.event, :rsvp)) %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

@@ -1,0 +1,71 @@
+# Files in the config/locales directory are used for internationalization and
+# are automatically loaded by Rails. If you want to use locales other than
+# English, add the necessary files in this directory.
+#
+# To use the locales, use `I18n.t`:
+#
+#     I18n.t "hello"
+#
+# In views, this is aliased to just `t`:
+#
+#     <%= t("hello") %>
+#
+# To use a different locale, set it with `I18n.locale`:
+#
+#     I18n.locale = :es
+#
+# This would use the information in config/locales/es.yml.
+#
+# To learn more about the API, please read the Rails Internationalization guide
+# at https://guides.rubyonrails.org/i18n.html.
+#
+# Be aware that YAML interprets the following case-insensitive strings as
+# booleans: `true`, `false`, `on`, `off`, `yes`, `no`. Therefore, these strings
+# must be quoted to be interpreted as strings. For example:
+#
+#     en:
+#       "yes": yup
+#       enabled: "ON"
+
+en:
+  hello: "Hello world"
+  events:
+    map:
+      mapped_to: "Mapped to %{place}. If that's not the right place, edit the address."
+      address_not_found: "We couldn't find that address on the map. Check the address and try again."
+      unmapped_note:
+        one: "%{count} listed event isn't on the map."
+        other: "%{count} listed events aren't on the map."
+    not_authorized: "You are not authorized to manage this event."
+    canceled: "Event was canceled."
+    sign_in_to_view: "Sign in to view this event."
+    verify_school_to_view: "Verify your school email to view this event."
+  subscriptions:
+    stripe_unavailable: "We couldn't reach Stripe. Nothing was charged. Please try again."
+    past_due: "Your Premium payment is past due. Update your payment details with Stripe instead of starting a new checkout."
+  rsvps:
+    going: "You're going!"
+    saved: "Your RSVP was saved."
+    updated: "Your RSVP was updated."
+    waitlisted: "You're on the waitlist."
+    pending: "The host will review your RSVP."
+    sign_in_required: "You need to sign in to RSVP."
+    closed: "RSVPs are closed for this event."
+    event_canceled: "This event was canceled."
+    sign_in_to_see_guests: "Sign in to see who's going"
+    no_guests: "No one has RSVPed yet. Be the first!"
+    verify_school: "Verify your school email to RSVP to this event."
+    host: "Hosts cannot RSVP to their own event."
+  activerecord:
+    attributes:
+      event_post:
+        body: "Comment"
+    errors:
+      models:
+        event:
+          attributes:
+            base:
+              starts_in_the_past: "Start time must be in the future"
+            graphic:
+              not_an_image: "must be a JPEG or PNG image"
+              too_large: "must be smaller than 5 MB"

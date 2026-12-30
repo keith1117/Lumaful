@@ -1,0 +1,14 @@
+<section id="buddy-check">
+  <h2>Buddy Check</h2>
+
+  <% if rsvp&.status == EventRsvp::GOING %>
+    <% if rsvp.open_to_buddies? %>
+      <%= button_to "Leave buddy matching", event_buddy_matching_path(event), method: :delete %>
+    <% else %>
+      <%= button_to "Find a buddy", event_buddy_matching_path(event) %>
+    <% end %>
+    <%= link_to "See buddy matches", event_buddies_path(event) %>
+  <% else %>
+    <p>RSVP as Going to find a buddy.</p>
+  <% end %>
+</section>

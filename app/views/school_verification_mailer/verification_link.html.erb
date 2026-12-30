@@ -1,0 +1,3 @@
+<p>Open this link to confirm your school email before it expires.</p>
+<p><%= link_to "Confirm school email",
+  confirm_school_verification_url(token: @verification_request.confirmation_token) %></p>
