@@ -2,7 +2,17 @@
 
 Lumaful helps students find campus events, save plans and meet people who share their interests. Hosts can publish an event, manage RSVPs and waitlists, check in attendees and send updates.
 
-This repository contains a public snapshot of a collaborative software engineering project. The application and test suites were built by the project team. The original Git history, course submissions, team identifiers and deployment credentials are excluded for privacy.
+A student team built Lumaful. The [project history](https://github.com/keith1117/Lumaful/commits/project-history/) preserves the dates and merge relationships of all 548 commits.
+
+For privacy, teammates appear under aliases. We removed course submissions, screenshots and private configuration from the public history. This changed the commit hashes and left some records without a visible diff.
+
+## Selected contributions by [@keith1117](https://github.com/keith1117/Lumaful/commits/project-history/?author=keith1117)
+
+| Feature | What changed |
+| --- | --- |
+| User dashboard | [Show upcoming RSVPs](https://github.com/keith1117/Lumaful/commit/e2c945e9158b54dbd1f9a1ef08dce6a631017c82) and [link members to each event’s RSVP form](https://github.com/keith1117/Lumaful/commit/240e957c34cef1408ce302540cf044ec7731d117) from the dashboard. |
+| Event activity | [Let signed-in participants comment on events](https://github.com/keith1117/Lumaful/commit/00e9c51c23ca1abe1bb78de30e2947a8b057f0cb) and [queue message previews for eligible attendees](https://github.com/keith1117/Lumaful/commit/ff346b3d8ac139537d6871e08ec566d681539e6a). |
+| Featured events | [Add a database flag and Cucumber acceptance scenarios](https://github.com/keith1117/Lumaful/commit/eb35e5e22d560e1df63c870d75e89302794cd658) for featuring events. |
 
 ## Run locally
 
