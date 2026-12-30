@@ -2,9 +2,7 @@
 
 Lumaful helps students find campus events, save plans and meet people who share their interests. Hosts can publish an event, manage RSVPs and waitlists, check in attendees and send updates.
 
-A student team built Lumaful. The [project history](https://github.com/keith1117/Lumaful/commits/project-history/) preserves the dates and merge relationships of all 548 commits.
-
-For privacy, teammates appear under aliases. We removed course submissions, screenshots and private configuration from the public history. This changed the commit hashes and left some records without a visible diff.
+Our student team built Lumaful with Ruby on Rails and PostgreSQL.
 
 ## Selected contributions by [@keith1117](https://github.com/keith1117/Lumaful/commits/project-history/?author=keith1117)
 
